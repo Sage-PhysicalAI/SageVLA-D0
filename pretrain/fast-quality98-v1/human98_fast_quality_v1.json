@@ -1,0 +1,18 @@
+{
+  "policy": "disable-fast-on-hand-qc-degradation-v1",
+  "user_approved": true,
+  "state_dim": 98,
+  "action_dim": 98,
+  "horizon": 50,
+  "degradation_field": "hand_qc_degraded",
+  "degraded_window_FAST": "omit_before_chat_construction",
+  "stale_FAST_products": "remove",
+  "undegraded_FAST": "unchanged",
+  "preserve_valid_auxiliary_text_and_video": true,
+  "preserve_valid_wrist_and_hand_continuous_loss": true,
+  "knowledge_insulation": false,
+  "full_model_action_to_VLM_gradient_gate_required": true,
+  "no_new_embedding": true,
+  "diagnostic_stats_allowed_for_training": false,
+  "training_release": false
+}

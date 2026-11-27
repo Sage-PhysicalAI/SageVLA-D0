@@ -57,9 +57,9 @@ def rope_apply(x: torch.Tensor, grid_sizes: torch.Tensor, freqs: torch.Tensor) -
     @lru_cache(maxsize=256)
     def _make_freq_grid(f: int, h: int, w: int):
         fi = torch.cat([
-            fpart[:f].view(f, 1, 1, -1).expand(f, h, w, -1),   # [f,h,w,c_f]
-            hpart[:h].view(1, h, 1, -1).expand(f, h, w, -1),   # [f,h,w,c_h]
-            wpart[:w].view(1, 1, w, -1).expand(f, h, w, -1),   # [f,h,w,c_w]
+            fpart[:f].view(f, 1, 1, c_f).expand(f, h, w, c_f),   # [f,h,w,c_f]
+            hpart[:h].view(1, h, 1, c_h).expand(f, h, w, c_h),   # [f,h,w,c_h]
+            wpart[:w].view(1, 1, w, c_w).expand(f, h, w, c_w),   # [f,h,w,c_w]
         ], dim=-1).reshape(f*h*w, 1, -1)          # [seq_len,1,C]
         return fi.contiguous()
 

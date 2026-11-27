@@ -1,0 +1,429 @@
+{
+  "robot_key": "multi_panda_with_allegro",
+  "version": "allegro-bench-native46-core32-v1-candidate",
+  "joints": [
+    {
+      "name": "panda_joint1",
+      "slot": 0,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "panda_joint1"
+    },
+    {
+      "name": "panda_joint2",
+      "slot": 1,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "panda_joint2"
+    },
+    {
+      "name": "panda_joint3",
+      "slot": 2,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "panda_joint3"
+    },
+    {
+      "name": "panda_joint4",
+      "slot": 3,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "panda_joint4"
+    },
+    {
+      "name": "panda_joint5",
+      "slot": 4,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "panda_joint5"
+    },
+    {
+      "name": "panda_joint6",
+      "slot": 5,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "panda_joint6"
+    },
+    {
+      "name": "panda_joint7",
+      "slot": 6,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "panda_joint7"
+    },
+    {
+      "name": "joint_0_0",
+      "slot": 51,
+      "sign": -1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "ring_MCP_AA"
+    },
+    {
+      "name": "joint_1_0",
+      "slot": 50,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "ring_MCP_FE"
+    },
+    {
+      "name": "joint_2_0",
+      "slot": 52,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "ring_PIP_FE"
+    },
+    {
+      "name": "joint_3_0",
+      "slot": 53,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "ring_DIP_FE"
+    },
+    {
+      "name": "joint_4_0",
+      "slot": 46,
+      "sign": -1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "middle_MCP_AA"
+    },
+    {
+      "name": "joint_5_0",
+      "slot": 45,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "middle_MCP_FE"
+    },
+    {
+      "name": "joint_6_0",
+      "slot": 47,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "middle_PIP_FE"
+    },
+    {
+      "name": "joint_7_0",
+      "slot": 48,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "middle_DIP_FE"
+    },
+    {
+      "name": "joint_8_0",
+      "slot": 41,
+      "sign": -1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "index_MCP_AA"
+    },
+    {
+      "name": "joint_9_0",
+      "slot": 40,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "index_MCP_FE"
+    },
+    {
+      "name": "joint_10_0",
+      "slot": 42,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "index_PIP_FE"
+    },
+    {
+      "name": "joint_11_0",
+      "slot": 43,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "index_DIP_FE"
+    },
+    {
+      "name": "joint_12_0",
+      "slot": 35,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "thumb_CMC_AA"
+    },
+    {
+      "name": "joint_13_0",
+      "slot": 34,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "thumb_CMC_FE"
+    },
+    {
+      "name": "joint_14_0",
+      "slot": 36,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "thumb_MCP_FE"
+    },
+    {
+      "name": "joint_15_0",
+      "slot": 38,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "thumb_IP_FE"
+    },
+    {
+      "name": "multi_panda_joint1",
+      "slot": 8,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "panda_joint1"
+    },
+    {
+      "name": "multi_panda_joint2",
+      "slot": 9,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "panda_joint2"
+    },
+    {
+      "name": "multi_panda_joint3",
+      "slot": 10,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "panda_joint3"
+    },
+    {
+      "name": "multi_panda_joint4",
+      "slot": 11,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "panda_joint4"
+    },
+    {
+      "name": "multi_panda_joint5",
+      "slot": 12,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "panda_joint5"
+    },
+    {
+      "name": "multi_panda_joint6",
+      "slot": 13,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "panda_joint6"
+    },
+    {
+      "name": "multi_panda_joint7",
+      "slot": 14,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "panda_joint7"
+    },
+    {
+      "name": "multi_joint_0_0",
+      "slot": 73,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "index_MCP_AA"
+    },
+    {
+      "name": "multi_joint_1_0",
+      "slot": 72,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "index_MCP_FE"
+    },
+    {
+      "name": "multi_joint_2_0",
+      "slot": 74,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "index_PIP_FE"
+    },
+    {
+      "name": "multi_joint_3_0",
+      "slot": 75,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "index_DIP_FE"
+    },
+    {
+      "name": "multi_joint_4_0",
+      "slot": 78,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "middle_MCP_AA"
+    },
+    {
+      "name": "multi_joint_5_0",
+      "slot": 77,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "middle_MCP_FE"
+    },
+    {
+      "name": "multi_joint_6_0",
+      "slot": 79,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "middle_PIP_FE"
+    },
+    {
+      "name": "multi_joint_7_0",
+      "slot": 80,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "middle_DIP_FE"
+    },
+    {
+      "name": "multi_joint_8_0",
+      "slot": 83,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "ring_MCP_AA"
+    },
+    {
+      "name": "multi_joint_9_0",
+      "slot": 82,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "ring_MCP_FE"
+    },
+    {
+      "name": "multi_joint_10_0",
+      "slot": 84,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "ring_PIP_FE"
+    },
+    {
+      "name": "multi_joint_11_0",
+      "slot": 85,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "ring_DIP_FE"
+    },
+    {
+      "name": "multi_joint_12_0",
+      "slot": 67,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "thumb_CMC_AA"
+    },
+    {
+      "name": "multi_joint_13_0",
+      "slot": 66,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "thumb_CMC_FE"
+    },
+    {
+      "name": "multi_joint_14_0",
+      "slot": 68,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "thumb_MCP_FE"
+    },
+    {
+      "name": "multi_joint_15_0",
+      "slot": 70,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "thumb_IP_FE"
+    }
+  ],
+  "evidence": {
+    "source": "ALLEGRO_URDF_EVIDENCE.json combined and individual left/right plus named official actuator groups",
+    "sides": "Unprefixed panda/joints match official LEFT hand thumb origin/axis and left_allegro actuator. multi_ prefix is RIGHT. Do not assume prefixes meanleft.",
+    "finger_order": "Combined left thumb at y-negative: native8 group nearest thumb=index,4middle,0ring; right thumb y-positive:0index,4middle,8ring. No pinky.",
+    "axes": "Nonthumb base0/4/8 localZ is AA, subsequentY threehinges are MCP/PIP/DIP FE; positivebaseZ moves flexed tip toward+y, so leftAA-1/rightAA+1towardthumb.",
+    "thumb": "12 transversebase opposition->1;13 baseorthogonalflex->0;14/15 parallelY terminalflex->2/4. Mechanical-to-anatomical approximation explicit; no fictitious MCPAA or pinky.",
+    "mimic": "No URDF mimic; preserve46 officialnative targets.",
+    "reference_note": "Historical profile-reference/allegro_faas_profile_v1.json uses other slot semantics and is not copied to current anatomicalCore32 contract."
+  }
+}

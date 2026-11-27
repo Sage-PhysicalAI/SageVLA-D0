@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 from copy import deepcopy
 from dataclasses import dataclass, replace
@@ -11,17 +12,18 @@ import torch
 import torch.nn.functional as F
 from PIL import Image
 from transformers import AutoProcessor
-from transformers.models.qwen3_5 import Qwen3_5Tokenizer
 from transformers.models.qwen3_vl import Qwen3VLProcessor
 from transformers.utils import cached_file
 
 from lerobot.dataset_schemas import get_schema
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 from lerobot.datasets.streaming_dataset import StreamingLeRobotDataset
-from lerobot.policies.internvla_a1_5.action_tokens import ensure_qwen35_action_tokens
+
+FAST_ACTION_VOCAB_SIZE = 2048
 from lerobot.transforms.constants import DEFAULT_IMAGE_TOKEN, SYSTEM_MESSAGE
 from lerobot.transforms.core import DataDict, DataTransformFn
 from lerobot.utils.constants import ACTION, OBS_IMAGES, OBS_STATE, OBS_STR
+from lerobot.policies.internvla_a1_5.sequence_policy import fixed_length, sequence_stats
 
 LABEL_MODE_NONE = 0
 LABEL_MODE_TEXT = 1
@@ -86,11 +88,54 @@ class InternVLAA15ChatProcessorTransformFn(DataTransformFn):
         return replace(self, action_mode=getattr(schema, "action_mode", "joint"))
 
     def __post_init__(self):
+        if self.pretrained_model_name_or_path == "Qwen/Qwen3.5-2B":
+            self.pretrained_model_name_or_path = os.environ.get(
+                "INTERNVLA_QWEN_PATH", self.pretrained_model_name_or_path
+            )
         self.processor = Qwen3VLProcessor.from_pretrained(self.pretrained_model_name_or_path)
-        ensure_qwen35_action_tokens(self.processor.tokenizer)
         self.vision_start_token_id = self.processor.vision_start_token_id
         self.vision_end_token_id = self.processor.vision_end_token_id
         self.image_token_id = self.processor.image_token_id
+
+    def _numeric_action_ids(self, data: DataDict, action_text: str) -> list[int]:
+        raw = data.get("action.fast_tokens")
+        if raw is None:
+            raw = [int(x) for x in re.findall(r"<robot_action_(\d+)>", action_text)]
+        if isinstance(raw, torch.Tensor):
+            raw = raw.detach().cpu().reshape(-1).tolist()
+        raw = [int(x) for x in raw]
+        if not raw or any(x < 0 or x >= FAST_ACTION_VOCAB_SIZE for x in raw):
+            raise ValueError("FAST action IDs are empty or outside [0, 2047]")
+        expected_text = self._fast_tokens_to_text(raw) if hasattr(self, "_fast_tokens_to_text") else "".join(
+            f"<robot_action_{x}>" for x in raw
+        )
+        if action_text and expected_text != action_text:
+            raise ValueError("FAST action text and raw IDs disagree; refusing target substitution")
+        mapped = [self.action_token_min + x for x in raw]
+        if max(mapped) > self.action_token_max:
+            raise ValueError("Mapped FAST action ID exceeds the fixed A1.5 interval")
+        return mapped
+
+    def _tokenize_with_numeric_actions(self, text_full: str, action_text: str, data: DataDict, images):
+        marker = re.compile(r"(?:<robot_action_\d+>)+")
+        matches = list(marker.finditer(text_full))
+        if len(matches) != 1:
+            raise ValueError("Expected exactly one contiguous FAST action span in rendered chat")
+        m = matches[0]
+        before, after = text_full[:m.start()], text_full[m.end():]
+        before_inputs = self.processor(
+            text=[before], images=images, do_rescale=False, return_tensors="pt", padding=False,
+        )
+        before_ids = before_inputs.input_ids[0].tolist()
+        after_ids = self.processor.tokenizer(after, add_special_tokens=False)["input_ids"]
+        if after_ids and isinstance(after_ids[0], list):
+            after_ids = after_ids[0]
+        action_ids = self._numeric_action_ids(data, action_text)
+        ids = before_ids + action_ids + list(after_ids)
+        input_ids, attention_mask = fixed_length(
+            self.processor.tokenizer, ids, self.max_length, self.padding, True,
+        )
+        return before_inputs, input_ids, attention_mask, ids
 
     def _encode_state(self, data: DataDict) -> str:
         if not self.tokenize_state or OBS_STATE not in data:
@@ -166,19 +211,25 @@ class InternVLAA15ChatProcessorTransformFn(DataTransformFn):
             text_full = self.processor.apply_chat_template(
                 messages_full, tokenize=False, add_generation_prompt=False
             )
-            inputs_full = self.processor(
-                text=[text_full], images=images, do_rescale=False,
-                return_tensors="pt", padding="max_length",
-                max_length=self.max_length, truncation=True,
-            )
-            input_ids = inputs_full.input_ids[0]
-            attention_mask = inputs_full.attention_mask[0]
+            if has_fast:
+                inputs_full, input_ids, attention_mask, full_ids = self._tokenize_with_numeric_actions(
+                    text_full, data[self.action_text_key], data, images
+                )
+            else:
+                # Official TEXT-only robot path has no FAST span.
+                inputs_full = self.processor(
+                    text=[text_full], images=images, do_rescale=False,
+                    return_tensors="pt", padding=False, truncation=False,
+                )
+                full_ids = inputs_full.input_ids[0].tolist()
+                input_ids, attention_mask = fixed_length(
+                    self.processor.tokenizer, full_ids, self.max_length, self.padding, True,
+                )
             labels = input_ids.clone()
 
             if label_mode == LABEL_MODE_FAST:
-                # Only supervise action token positions
-                act_mask = (input_ids >= self.action_token_min) & (input_ids <= self.action_token_max)
-                act_pos = act_mask.nonzero(as_tuple=False)
+                # Match the official mask: include the retained end markers.
+                act_pos = ((input_ids >= self.action_token_min) & (input_ids <= self.action_token_max)).nonzero(as_tuple=False)
                 if act_pos.numel() > 0:
                     labels[:act_pos[0].item()] = -100
                 else:
@@ -212,8 +263,7 @@ class InternVLAA15ChatProcessorTransformFn(DataTransformFn):
                 )
                 inputs_full = self.processor(
                     text=[text_prompt], images=images, do_rescale=False,
-                    return_tensors="pt", padding=self.padding,
-                    max_length=self.max_length, truncation=self.truncation,
+                    return_tensors="pt", padding=False, truncation=False,
                 )
             else:
                 messages = [
@@ -229,6 +279,11 @@ class InternVLAA15ChatProcessorTransformFn(DataTransformFn):
                 )
             input_ids = inputs_full.input_ids[0]
             attention_mask = inputs_full.attention_mask[0]
+            full_ids = input_ids.tolist()
+            if self.mode == "train":
+                input_ids, attention_mask = fixed_length(
+                    self.processor.tokenizer, full_ids, self.max_length, self.padding, self.truncation,
+                )
             labels = torch.full_like(input_ids, -100)
 
         # Disable attention for masked image slots
@@ -259,6 +314,10 @@ class InternVLAA15ChatProcessorTransformFn(DataTransformFn):
         data["VQA.labels"] = labels
         data["vqa_type"] = torch.tensor(2 if label_mode != LABEL_MODE_NONE else 0, dtype=torch.long)
         data["label_mode"] = torch.tensor(label_mode, dtype=torch.long)
+        data["a15_sequence_stats"] = sequence_stats(
+            full_ids, input_ids, attention_mask, labels, self.action_token_min,
+            self.action_token_max, has_fast and self.mode == "train",
+        )
         return data
 
 
@@ -274,8 +333,11 @@ class InternVLAA15VQAProcessorTransformFn(DataTransformFn):
     padding: str = "max_length"
 
     def __post_init__(self) -> None:
+        if self.pretrained_model_name_or_path == "Qwen/Qwen3.5-2B":
+            self.pretrained_model_name_or_path = os.environ.get(
+                "INTERNVLA_QWEN_PATH", self.pretrained_model_name_or_path
+            )
         self.processor = Qwen3VLProcessor.from_pretrained(self.pretrained_model_name_or_path)
-        ensure_qwen35_action_tokens(self.processor.tokenizer)
         self.vision_start_token_id = self.processor.vision_start_token_id
         self.vision_end_token_id = self.processor.vision_end_token_id
         self.image_token_id = self.processor.image_token_id
@@ -336,9 +398,8 @@ class InternVLAA15VQAProcessorTransformFn(DataTransformFn):
             text=[text_full],
             images=pil_images,
             return_tensors="pt",
-            padding=self.padding,
-            max_length=self.max_length,
-            truncation=self.truncation,
+            padding=False,
+            truncation=False,
         )
         inputs_prompt = self.processor(
             text=[text_prompt],
@@ -347,8 +408,10 @@ class InternVLAA15VQAProcessorTransformFn(DataTransformFn):
             padding=False,
         )
 
-        input_ids = inputs_full.input_ids[0]
-        attention_mask = inputs_full.attention_mask[0]
+        full_ids = inputs_full.input_ids[0].tolist()
+        input_ids, attention_mask = fixed_length(
+            self.processor.tokenizer, full_ids, self.max_length, self.padding, self.truncation,
+        )
         labels = input_ids.clone()
         labels[: inputs_prompt.input_ids.shape[1]] = -100
         labels[attention_mask == 0] = -100
@@ -360,6 +423,9 @@ class InternVLAA15VQAProcessorTransformFn(DataTransformFn):
         data[f"{OBS_STR}.fast_token_mask"] = torch.zeros_like(input_ids, dtype=torch.bool)
         data["VQA.labels"] = labels
         data["label_mode"] = torch.tensor(LABEL_MODE_TEXT, dtype=torch.long)
+        data["a15_sequence_stats"] = sequence_stats(
+            full_ids, input_ids, attention_mask, labels, 248077, 250124, False,
+        )
         return data
 
 
@@ -370,6 +436,8 @@ class FASTInternVLAA15ActionTokenizerTransformFn(DataTransformFn):
     action_tokenizer_name: str = "physical-intelligence/fast"
     qwen35_model_name: str = "Qwen/Qwen3.5-2B"
     max_action_tokens: int = 256
+    fast_action_clip_min: float = -1.0
+    fast_action_clip_max: float = 1.0
     chunk_size: int = 50
     max_action_dim: int = 32
     
@@ -383,6 +451,10 @@ class FASTInternVLAA15ActionTokenizerTransformFn(DataTransformFn):
     stop_token_2: int = 198     # Second stop token (newline)
     
     def __post_init__(self):
+        if self.action_tokenizer_name == "physical-intelligence/fast":
+            self.action_tokenizer_name = os.environ.get(
+                "INTERNVLA_FAST_TOKENIZER_PATH", self.action_tokenizer_name
+            )
         logging.info("Loading FAST tokenizer from %s", self.action_tokenizer_name)
         self.action_tokenizer = AutoProcessor.from_pretrained(
             self.action_tokenizer_name,
@@ -392,10 +464,6 @@ class FASTInternVLAA15ActionTokenizerTransformFn(DataTransformFn):
         self.action_tokenizer.time_horizon = self.chunk_size
         self.action_tokenizer.action_dim = self.max_action_dim
         # Load Qwen3.5 tokenizer
-        self.qwen35_tokenizer = Qwen3_5Tokenizer.from_pretrained(
-            self.qwen35_model_name
-        )
-        ensure_qwen35_action_tokens(self.qwen35_tokenizer)
         # Initialize assistant_end_tokens if not set
         if self.assistant_end_tokens is None:
             self.assistant_end_tokens = [248045, 74455, 198, 248068, 271, 248069, 271]
@@ -418,6 +486,9 @@ class FASTInternVLAA15ActionTokenizerTransformFn(DataTransformFn):
         elif isinstance(tokens, np.ndarray):
             tokens = torch.from_numpy(tokens)
         
+        tokens = tokens.to(dtype=torch.long)
+        if tokens.numel() == 0 or bool((tokens < 0).any()) or bool((tokens >= FAST_ACTION_VOCAB_SIZE).any()):
+            raise ValueError("FAST emitted an ID outside its fixed 2048-token vocabulary")
         return self.action_token_min + tokens
     
     def _fast_tokens_to_text(self, fast_tokens: list[int]) -> str:
@@ -569,6 +640,9 @@ class FASTInternVLAA15ActionTokenizerTransformFn(DataTransformFn):
             action = action.unsqueeze(0)
         
         chunk_size, action_dim = action.shape
+
+        if action_dim > self.max_action_dim or not torch.isfinite(action).all():
+            raise ValueError(f"Invalid FAST action input: shape={tuple(action.shape)}")
         
         # Pad action dimension if needed
         if action_dim < self.max_action_dim:
@@ -580,9 +654,13 @@ class FASTInternVLAA15ActionTokenizerTransformFn(DataTransformFn):
             pad_len = self.chunk_size - chunk_size
             action = torch.cat([action, action[-1:].repeat(pad_len, 1)], dim=0)
         elif chunk_size > self.chunk_size:
-            # Truncate to chunk_size
-            action = action[:self.chunk_size]
+            raise ValueError(
+                f"Action target length {chunk_size} exceeds configured chunk_size {self.chunk_size}; "
+                "refusing to crop action targets."
+            )
         
+        # Historical FAST preprocessing only; data[ACTION] remains unchanged.
+        action = action.clamp(self.fast_action_clip_min, self.fast_action_clip_max)
         # Convert to numpy for FAST tokenizer (expects [batch, time, dim])
         action_np = action.cpu().numpy().astype(np.float32)
         action_np = action_np[np.newaxis, :, :]  # Add batch dimension: (1, chunk_size, action_dim)
@@ -592,21 +670,20 @@ class FASTInternVLAA15ActionTokenizerTransformFn(DataTransformFn):
             batch_fast_tokens = self.action_tokenizer(action_np)
             fast_tokens = batch_fast_tokens[0] if isinstance(batch_fast_tokens, list) else batch_fast_tokens
         except Exception as e:
-            logging.warning(f"FAST tokenization failed: {e}. Using empty tokens.")
-            fast_tokens = []
+            raise RuntimeError("FAST tokenization failed; refusing an empty action target") from e
         
         if len(fast_tokens) == 0:
-            # Create empty tokens if tokenization failed
-            data["action.fast_tokens"] = torch.zeros(self.max_action_tokens, dtype=torch.long, device=device)
-            data["action.qwen35_tokens"] = torch.zeros(self.max_action_tokens, dtype=torch.long, device=device)
-            data["action.action_text"] = ""
-            data["action.token_mask"] = torch.zeros(self.max_action_tokens, dtype=torch.bool, device=device)
+            raise RuntimeError("FAST produced no tokens; refusing an empty action target")
         else:
             # Flatten if needed
             if isinstance(fast_tokens, torch.Tensor) and fast_tokens.dim() > 1:
                 fast_tokens = fast_tokens.flatten()
             elif isinstance(fast_tokens, np.ndarray):
                 fast_tokens = fast_tokens.flatten().tolist()
+
+            # Historical max_action_tokens=256 is an empty-placeholder size,
+            # not an upper bound on valid FAST encoder output. The complete
+            # chat is truncated to650 by the processor-compatible policy above.
             
             # Convert to Qwen3.5 special action tokens
             qwen35_tokens = self._act_tokens_to_qwen35_tokens(fast_tokens)

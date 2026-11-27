@@ -1,4 +1,5 @@
 import logging
+import os
 from dataclasses import dataclass, field, replace
 from typing import Sequence
 
@@ -65,6 +66,8 @@ class InternVLAA15DatasetConfig(DatasetConfig):
 
     def __post_init__(self):
         super().__post_init__()
+        qwen_path = os.environ.get("INTERNVLA_QWEN_PATH", "Qwen/Qwen3.5-2B")
+        fast_path = os.environ.get("INTERNVLA_FAST_TOKENIZER_PATH", "physical-intelligence/fast")
         inputs = list(self.data_transforms.inputs)
         has_delta = any(isinstance(t, DeltaActionTransformFn) for t in inputs)
         if self.action_mode == "delta" and not has_delta:
@@ -75,6 +78,7 @@ class InternVLAA15DatasetConfig(DatasetConfig):
             inputs = [t for t in inputs if not isinstance(t, DeltaActionTransformFn)]
 
         processor = InternVLAA15ChatProcessorTransformFn(
+            pretrained_model_name_or_path=qwen_path,
             tokenize_state=self.tokenize_state,
             max_state_dim=self.max_state_dim,
             max_length=self.max_prompt_length,
@@ -96,6 +100,7 @@ class InternVLAA15DatasetConfig(DatasetConfig):
 
         for t in inputs:
             if isinstance(t, FASTInternVLAA15ActionTokenizerTransformFn):
+                t.action_tokenizer_name = fast_path
                 t.chunk_size = self.chunk_size
                 break
 
@@ -147,6 +152,7 @@ class UnifyInternVLAA15InputsTransformFn(DataTransformFn):
             "VQA.labels": data["VQA.labels"],
             "label_mode": label_mode,
             video_key: video_frames,
+            "a15_sequence_stats": data["a15_sequence_stats"],
         }
 
 
@@ -191,6 +197,7 @@ class UnifyInternVLAA15VQAInputsTransformFn(DataTransformFn):
             "VQA.labels": data["VQA.labels"],
             "label_mode": label_mode,
             "observation.video_frames": video_frames,
+            "a15_sequence_stats": data["a15_sequence_stats"],
         }
 
 
@@ -232,6 +239,7 @@ class InternVLAA15VQADatasetConfig(VQADatasetConfig):
     )
 
     def __post_init__(self):
+        qwen_path = os.environ.get("INTERNVLA_QWEN_PATH", "Qwen/Qwen3.5-2B")
         inputs = list(self.data_transforms.inputs)
         processor_type = InternVLAA15VQAProcessorTransformFn
         inputs = [t for t in inputs if not isinstance(t, processor_type)]
@@ -243,7 +251,7 @@ class InternVLAA15VQADatasetConfig(VQADatasetConfig):
             ),
             len(inputs),
         )
-        inputs.insert(insert_idx, InternVLAA15VQAProcessorTransformFn())
+        inputs.insert(insert_idx, InternVLAA15VQAProcessorTransformFn(pretrained_model_name_or_path=qwen_path))
         self.data_transforms = replace(self.data_transforms, inputs=inputs)
 
 

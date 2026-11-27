@@ -1,154 +1,97 @@
-# InternVLA-A1.5: Unifying Understanding, Latent Foresight, and Action for Compositional Generalization
+# InternVLA-D0
 
-![InternVLA-A1.5 teaser](assets/teaser.png)
+This branch contains the 98-dimensional InternVLA-D0 pretraining model and the inference code used for DexJoCo, DexVerse, Bench2Dex and LIBERO. Each benchmark uses its own action representation, statistics and checkpoint. Select the benchmark before starting its policy.
 
-[![Paper](https://img.shields.io/badge/Paper-arXiv-red.svg)](https://arxiv.org/pdf/2607.04988)
-[![Project Page](https://img.shields.io/badge/Website-Pages-blue.svg)](https://internrobotics.github.io/internvla-a15.github.io)
-[![HuggingFace](https://img.shields.io/badge/Data-HuggingFace-blue?logo=huggingface)](https://huggingface.co/collections/InternRobotics/internvla-a15)
-[![ModelScope](https://img.shields.io/badge/ModelScope-Model-blue?logo=modelscope)](https://www.modelscope.cn/collections/InternRobotics/InternVLA-A15)
-[![License](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-lightgrey.svg)](LICENSE)
+## Checkpoints
 
-> [!NOTE]
-> The InternVLA-A1 code has moved to the `InternVLA-A1` branch.
+The object-store prefix is `eailab_ft:linchengyu/checkpoints/InternVLA-D0/release_D0/`. On PT it is mounted at `/path/to/private-resource`. Set `D0_CKPT_ROOT` when using another filesystem mount. Keep `COMPLETE.json` beside each `checkpoint.pt`. The files are trusted PyTorch training checkpoints and include optimizer state. The inference loaders select the model and the corresponding statistics.
 
-## Highlights
+| Model | Initialization → saved step | Path below the prefix | Model input and output |
+|---|---|---|---|
+| Pretrain | PT v6, 485k | `pretrain/485000/checkpoint.pt` | Text state, 98D student, 951 entries. Last complete save before the voluntary pause. |
+| Pretrain | PT v4, 350k | `pretrain/350000/checkpoint.pt` | Text state. Initialization used by the DexJoCo and LIBERO branches. |
+| DexJoCo | 350k → 200k | `bench/dexjoco/checkpoint.pt` | Continuous state, trained projection, 953 entries. One checkpoint for single and dual arms. |
+| DexVerse | 200k → 60k | `bench/dexverse/checkpoint.pt` | Shared 19-task text-state policy. Shadow wrist and finger commands. |
+| Bench2Dex | 200k or 310k → 10k | `bench/bench2dex/taskNN/checkpoint.pt` | 26 single-task policies with robot-specific joint maps. Tasks 26 and 32 use 200k. The remaining 24 use 310k. |
+| LIBERO | 350k → 200k | `bench/libero/checkpoint.pt` | Continuous state, four suites, native 7D actions. |
 
-> **InternVLA-A1.5** unifies vision-language **understanding**, visual **foresight**, and **action** generation in one policy.
+`manifest.json` in the checkpoint prefix records file sizes and source paths. The Bench2Dex [task index](evaluation/Bench2Dex/tasks.json) binds task, robot, checkpoint, inference code, native dimension and anchors. DexVerse and Bench2Dex also have an external copy of their training statistics beside the checkpoint.
 
-![InternVLA-A1.5 model](assets/model.png)
+## PT environment
 
-- *The Core:* Attaches a lightweight unified action expert to a native Qwen3.5-2B VLM backbone through shared full-attention layers, while preserving modality-specific Gated DeltaNet processing.
-- *The Foresight:* Uses learnable foresight tokens to query task-relevant future dynamics from the shared multimodal context, supervised by a frozen WAN2.2-5B video generation model during training.
-- *The Output:* Discards the video branch at inference and predicts continuous action chunks through flow matching, keeping deployment latency practical.
-
-> **InternVLA-A1.5** delivers strong performance across broad simulation benchmarks and real-world manipulation settings.
-
-| RoboTwin 2.0 | LIBERO | LIBERO-Plus | SimplerEnv | DOMINO | EBench |
-|--------------|--------|-------------|------------|--------|--------|
-| 93.2 | 98.9 | 84.8 | 80.8| 27.7 | 35.2|
-
-| Model | HuggingFace | ModelScope |
-|-------|-------------|------------|
-| InternVLA-A1.5-base | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/InternRobotics/InternVLA-A1.5-base) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-blue?logo=modelscope)](https://www.modelscope.cn/models/InternRobotics/InternVLA-A1.5-base) |
-| InternVLA-A1.5-RoboTwin | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/InternRobotics/InternVLA-A1.5-RoboTwin) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-blue?logo=modelscope)](https://www.modelscope.cn/models/InternRobotics/InternVLA-A1.5-RoboTwin) |
-| InternVLA-A1.5-Libero | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/InternRobotics/InternVLA-A1.5-Libero) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-blue?logo=modelscope)](https://www.modelscope.cn/models/InternRobotics/InternVLA-A1.5-Libero) |
-| InternVLA-A1.5-DOMINO | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/InternRobotics/InternVLA-A1.5-DOMINO) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-blue?logo=modelscope)](https://www.modelscope.cn/models/InternRobotics/InternVLA-A1.5-DOMINO) |
-
-## TODO List
-
-- [x] Release InternVLA-A1.5 training and evaluation code
-- [x] Release pre-training and fine-tuning tutorials
-- [x] Release simulation evaluation entries for RoboTwin, LIBERO, LIBERO-Plus, DOMINO, and SimplerEnv
-- [ ] Combine InternVLA-A1, InternVLA-A1.5 and more VLAs and WAMs in the repo
-- [ ] Release the example VQA data and training tutorials
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Playground](#playground)
-- [Pre-training](#pre-training)
-- [Fine-tuning](#fine-tuning)
-  - [Fine-tuning on LeRobot V2.1 dataset](#fine-tuning-on-lerobot-v21-dataset)
-  - [Fine-tuning on RoboTwin 2.0](#fine-tuning-on-robotwin-20)
-- [Evaluation & Inference](#evaluation--inference)
-
----
-
-## Installation
-
-This repository has been tested on **Python 3.11**, **CUDA 12.8**, and **PyTorch 2.10.0**.
-We recommend using **conda** to create an isolated environment.
-
-Please refer to the [Installation Tutorial](tutorials/installation.md) to prepare your environment, install dependencies, and patch the required HuggingFace Transformers modules for Qwen3.5 and the robot-learning policies.
-
----
-
-## Playground
-
-### Quick start with `lerobot/pusht`
-
-#### One-line command
+The policy and simulator use separate interpreters. The PT policy environment used for this release has PyTorch 2.10.0, torchvision 0.25.0 and Transformers 5.2.0. The DexJoCo simulator uses MuJoCo 3.4.0, NumPy 1.26.4 and PyOpenGL 3.1.10. Set the paths below for a different installation. Model assets, native simulators and drivers are external dependencies.
 
 ```bash
-bash launch/internvla_a15_finetune.sh lerobot/pusht abs false
+export D0_POLICY_PYTHON=/path/to/private-resource
+export D0_SIM_PYTHON=/path/to/private-resource
+export D0_ACTIVATE=/path/to/private-resource
+export INTERNVLA_QWEN_PATH=/path/to/private-resource
+export D0_WAN_PATH=/path/to/private-resource
+export INTERNVLA_FAST_TOKENIZER_PATH=/path/to/private-resource
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 CUDA_VISIBLE_DEVICES=0
 ```
 
-Here, **`abs`** indicates using **absolute actions**, and **`false`** means that the training script will use the **statistics file (`stats.json`) provided by `lerobot/pusht` itself**.
+Use the local Qwen processor/tokenizer and Wan checkpoint index, three diffusion shards and VAE. The pretraining constructor additionally accepts `D0_A15_BASE`, the directory containing the original A1.5 `model.safetensors`. Stock A1.5 training and other benchmark launchers have been removed from this release branch.
 
----
+## Pretraining
 
-## Pre-Training
+`pretrain/fullpool-v210-resume-v6/` contains the deployed training loop, sampler, checkpoint writer, source-service reader and text-state model constructor. The sampler uses 85% trajectory and 15% M1 inputs. The checkpoint predates the randomized abs/delta candidate. Full training requires the private PT manifests, GPFS packs, dataset adapters, calibration and eight-node runtime. The release includes the original recipe and resume binding for inspection. The following command constructs the actual model on one GPU, loads the complete 485k student and checks every saved tensor against the loaded value:
 
-Please refer to the [Pre-training Tutorial](tutorials/pretrain_internvla_a1_5_with_interndata_a1.md) for instructions on pretraining InternVLA-A1.5 with the [**InternData-A1**](https://huggingface.co/datasets/InternRobotics/InternData-A1) dataset.
-
-The pre-training entry uses `launch/internvla_a15_pretrain.sh`, discovers LeRobot-format datasets under `data/a1`, applies `configs/weight_rules_pretrain.yaml`, and trains the `internvla_a1_5` policy with Qwen3.5-2B, FAST action tokens, and the WAN video auxiliary branch.
-
----
-
-## Fine-tuning
-
-### Fine-tuning on LeRobot V2.1 dataset
-
-Please refer to the [LeRobot V2.1 Fine-tuning Tutorial](tutorials/finetune_on_lerobot_v21_dataset.md) to fine-tune InternVLA-A1.5 with real-world datasets in the LeRobot V2.1 format.
-
-This guide walks through the complete pipeline: download dataset -> convert to LeRobot V3.0 format -> compute delta-action statistics -> fine-tune InternVLA-A1.5.
-
-### Fine-tuning on RoboTwin 2.0
-
-Benchmark InternVLA-A1.5 on RoboTwin 2.0 with the [RoboTwin 2.0 Fine-tuning Tutorial](tutorials/finetune_internvla_a1_5_with_robotwin.md) and the [RoboTwin 2.0 Eval Tutorial](evaluation/RoboTwin/README.md).
-
----
-
-## Evaluation & Inference
-
-Please refer to the evaluation guides for the complete inference and benchmark workflow:
-
-- [RoboTwin Evaluation](evaluation/RoboTwin/README.md)
-- [LIBERO Evaluation](evaluation/LIBERO/README.md)
-- [LIBERO-Plus Evaluation](evaluation/LIBERO-plus/README.md)
-- [DOMINO Evaluation](evaluation/DOMINO/README.md)
-- [SimplerEnv Evaluation](evaluation/SimplerEnv/eval_simplerenv/README.md)
-
-For open-loop action prediction on LeRobot-format data, see [`tests/openloop_internvla_a1_5.py`](tests/openloop_internvla_a1_5.py).
-
-### Real-robot inference
-
-For real-robot deployment, we recommend using the optimized action-only inference backend. After loading the InternVLA-A1.5 config and before constructing the policy, add:
-
-```python
-config.inference_backend, config.action_loss_only = "optimized", True
+```bash
+source "$D0_ACTIVATE"
+"$D0_POLICY_PYTHON" -B pretrain/load_student.py
 ```
 
-This skips WAN video-branch loading and uses the low-latency optimized backend for action prediction. Keep the standard backend only when you need future-video visualization or WAN-related inference outputs.
+## DexJoCo
 
-## License and Citation
+Use one visible GPU, the complete DexJoCo simulation checkout including its assets and OpenPI client, and an EGL-capable driver. Set `DEXJOCO_ROOT` to the simulator root and `D0_WS_DEPS` to the policy environment's websocket package directory if needed. Both have PT defaults. On PT development machine `dev-d897457d-0`, enable its matching NVIDIA EGL userspace libraries before launching. On a machine with system EGL, omit this override.
 
-All code within this repo is released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Please consider citing our project if it helps your research.
-
-```BibTeX
-@article{internvla_a15,
-  title={InternVLA-A1.5: Unifying Understanding, Latent Foresight, and Action for Compositional Generalization},
-  author={Ma, Haoxiang and Cai, Junhao and Xu, Xiaoxu and Li, Hao and Yang, Yuyin and Tian, Yang and Cao, Jiafei and Zhu, Hongrui and Qiu, Zherui and others},
-  journal={arXiv preprint arXiv:2607.04988}
-  year={2026},
-}
-
-@article{internvla_a1,
-  title={InternVLA-A1: Unifying Understanding, Generation and Action for Robotic Manipulation},
-  author={Cai, Junhao and Cai, Zetao and Cao, Jiafei and Chen, Yilun and He, Zeyu and Jiang, Lei and Li, Hang and Li, Hengjie and Li, Yang and Liu, Yufei and others},
-  journal={arXiv preprint arXiv:2601.02456},
-  year={2026}
-}
+```bash
+export D0_EGL_ROOT=/path/to/private-resource
+bash evaluation/DexJoCo98/run_episode.sh pick_bucket "$PWD/bucket-result"
+bash evaluation/DexJoCo98/run_episode.sh bimanual_hanoi "$PWD/hanoi-result"
 ```
 
-## Contact
+Each command requires a new output directory. It starts a local policy, loads all 953 student entries, performs two warmups, resets the policy seed and runs one real `rand_obj` episode with seed 0. The FM policy makes 10 denoising steps and predicts 50×98 actions. The adapter returns 50×22 for the single arm or 50×44 for the dual arm. The asynchronous evaluator uses horizon 30 and replans when fewer than 24 actions remain. `episode/EVALUATION_CONTRACT.json` records the checked server identity, environment outcome and camera videos. A completed episode can have either outcome.
 
-If you have any questions, feel free to submit GitHub issues or email mahaoxiang@pjlab.org.cn.
+## DexVerse and Bench2Dex
 
-## Acknowledgments
+Launch the policy and the Isaac Sim 5.1 client in separate processes. The simulator connects to the policy on localhost. When running on two machines, forward the selected port. On PT the extra HDF5 Python package used by the policies is available at:
 
-- [LeRobot](https://github.com/huggingface/lerobot)
-- [openpi](https://github.com/Physical-Intelligence/openpi)
-- [InternVLA-A1](https://github.com/InternRobotics/InternVLA-A1)
-- [Qwen3.5](https://github.com/QwenLM/Qwen3.6)
-- [Wan](https://github.com/Wan-Video/Wan2.2)
+```bash
+export D0_POLICY_DEPS=/path/to/private-resource
+source "$D0_ACTIVATE"
+"$D0_POLICY_PYTHON" evaluation/serve_sim_policy.py DexVerse --output /tmp/new-dexverse-server
+# Or, for a Bench2Dex task:
+"$D0_POLICY_PYTHON" evaluation/serve_sim_policy.py Bench2Dex --task-id 44 --output /tmp/new-bench44-server
+```
+
+Use one server at a time per port. Both predict 50 steps and return 10 steps per observation. For DexVerse set `DEXVERSE_REPO` to the installed [DexVerse develop checkout](https://github.com/ycyao216/DexVerse/tree/develop) with the Shadow robot, scenes, meshes and textures. With its Isaac Python active:
+
+```bash
+export PYTHONPATH="$DEXVERSE_REPO/source/dexverse:$DEXVERSE_REPO/scripts/demo_tools"
+python evaluation/DexVerse/eval_task_v2.py --task Dexverse-BimanualLiftCarton-v0 \
+    --episode-start 0 --episodes 1 --port 19020 --device cuda:0 --headless --output /tmp/dexverse-episode
+```
+
+For Bench2Dex install the [native simulator and dataset](https://github.com/Bench2Dex/Bench2Dex) and set `BENCH2DEX_ROOT` to the checkout containing `run_policy.py`. The released scene must match the installed one. Extract the task's Ceph `assets/bench2dex/taskNN/anchors.tar.gz` into an anchor root. Use the Isaac Python environment, a single visible GPU and the physical renderer index. For example:
+
+```bash
+export BENCH_PHYSICAL_GPU=0
+python evaluation/Bench2Dex/run_episode.py --task-id 44 --channel none --port 19020 \
+    --anchor-root /path/to/extracted/anchors --output /tmp/new-bench44-episode
+```
+
+The client selects the task's native dimension, four-camera observations, original episode budget and seed. The channels are `none`, `cov_only`, `inv_only` and `inv_cov`. The first three use frozen anchors. The task servers preserve their original checkpoint bindings and inference configurations, including the distinct constructors used for the two 310k evaluation batches.
+
+## LIBERO
+
+The release includes the native policy loader, suite normalization, RGB observation encoder, live-pose action decoder and reference vector protocol. For a one-step native smoke, activate the LIBERO simulator environment and supply the task's official BDDL, initialization file and instruction. The smoke uses held-out initial state 20 and the same five settling steps as the frozen evaluation:
+
+```bash
+export PYTHONPATH="$PWD/evaluation/LIBERO-D0/policy:$PWD/src:$PWD/d0_runtime:$LIBERO_ROOT"
+python -m libero98.smoke --suite libero_spatial --bddl "$BDDL" \
+    --init-states "$INIT_STATES" --instruction "$INSTRUCTION"
+```
+
+The native LIBERO environment must include robosuite, simulator assets and its configuration. The PT reference used OSMesa for this benchmark. The DexJoCo checks above use NVIDIA EGL.

@@ -1,0 +1,6 @@
+{
+  "id": "44",
+  "single": true,
+  "joint": false,
+  "checkpoint": "bench/bench2dex/task44/checkpoint.pt"
+}

@@ -1,0 +1,554 @@
+{
+  "robot_key": "multi_ur5_shadow_hand_with_flange",
+  "version": "shadow-bench-native60-core32-v1-candidate",
+  "joints": [
+    {
+      "name": "L_arm_shoulder_pan_joint",
+      "slot": 0,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "ur5_shoulder_pan_joint"
+    },
+    {
+      "name": "L_arm_shoulder_lift_joint",
+      "slot": 1,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "ur5_shoulder_lift_joint"
+    },
+    {
+      "name": "L_arm_elbow_joint",
+      "slot": 2,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "ur5_elbow_joint"
+    },
+    {
+      "name": "L_arm_wrist_1_joint",
+      "slot": 3,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "ur5_wrist_1_joint"
+    },
+    {
+      "name": "L_arm_wrist_2_joint",
+      "slot": 4,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "ur5_wrist_2_joint"
+    },
+    {
+      "name": "L_arm_wrist_3_joint",
+      "slot": 5,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "ur5_wrist_3_joint"
+    },
+    {
+      "name": "l_WRJ2",
+      "slot": 6,
+      "sign": 1,
+      "active": true,
+      "kind": "aux_wrist",
+      "side": "left",
+      "role": "native_shadow_WRJ2"
+    },
+    {
+      "name": "l_WRJ1",
+      "slot": 7,
+      "sign": 1,
+      "active": true,
+      "kind": "aux_wrist",
+      "side": "left",
+      "role": "native_shadow_WRJ1"
+    },
+    {
+      "name": "l_THJ5",
+      "slot": 35,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_1"
+    },
+    {
+      "name": "l_THJ4",
+      "slot": 34,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_0"
+    },
+    {
+      "name": "l_THJ3",
+      "slot": 37,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_3"
+    },
+    {
+      "name": "l_THJ2",
+      "slot": 36,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_2"
+    },
+    {
+      "name": "l_THJ1",
+      "slot": 38,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_4"
+    },
+    {
+      "name": "l_LFJ5",
+      "slot": 54,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_20"
+    },
+    {
+      "name": "l_FFJ4",
+      "slot": 41,
+      "sign": -1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_7"
+    },
+    {
+      "name": "l_FFJ3",
+      "slot": 40,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_6"
+    },
+    {
+      "name": "l_FFJ2",
+      "slot": 42,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_8"
+    },
+    {
+      "name": "l_FFJ1",
+      "slot": 43,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_9"
+    },
+    {
+      "name": "l_MFJ4",
+      "slot": 46,
+      "sign": -1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_12"
+    },
+    {
+      "name": "l_MFJ3",
+      "slot": 45,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_11"
+    },
+    {
+      "name": "l_MFJ2",
+      "slot": 47,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_13"
+    },
+    {
+      "name": "l_MFJ1",
+      "slot": 48,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_14"
+    },
+    {
+      "name": "l_RFJ4",
+      "slot": 51,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_17"
+    },
+    {
+      "name": "l_RFJ3",
+      "slot": 50,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_16"
+    },
+    {
+      "name": "l_RFJ2",
+      "slot": 52,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_18"
+    },
+    {
+      "name": "l_RFJ1",
+      "slot": 53,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_19"
+    },
+    {
+      "name": "l_LFJ4",
+      "slot": 56,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_22"
+    },
+    {
+      "name": "l_LFJ3",
+      "slot": 55,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_21"
+    },
+    {
+      "name": "l_LFJ2",
+      "slot": 57,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_23"
+    },
+    {
+      "name": "l_LFJ1",
+      "slot": 58,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "FAAS_local_24"
+    },
+    {
+      "name": "shoulder_pan_joint",
+      "slot": 8,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "ur5_shoulder_pan_joint"
+    },
+    {
+      "name": "shoulder_lift_joint",
+      "slot": 9,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "ur5_shoulder_lift_joint"
+    },
+    {
+      "name": "elbow_joint",
+      "slot": 10,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "ur5_elbow_joint"
+    },
+    {
+      "name": "wrist_1_joint",
+      "slot": 11,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "ur5_wrist_1_joint"
+    },
+    {
+      "name": "wrist_2_joint",
+      "slot": 12,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "ur5_wrist_2_joint"
+    },
+    {
+      "name": "wrist_3_joint",
+      "slot": 13,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "ur5_wrist_3_joint"
+    },
+    {
+      "name": "WRJ2",
+      "slot": 14,
+      "sign": 1,
+      "active": true,
+      "kind": "aux_wrist",
+      "side": "right",
+      "role": "native_shadow_WRJ2"
+    },
+    {
+      "name": "WRJ1",
+      "slot": 15,
+      "sign": 1,
+      "active": true,
+      "kind": "aux_wrist",
+      "side": "right",
+      "role": "native_shadow_WRJ1"
+    },
+    {
+      "name": "THJ5",
+      "slot": 67,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_1"
+    },
+    {
+      "name": "THJ4",
+      "slot": 66,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_0"
+    },
+    {
+      "name": "THJ3",
+      "slot": 69,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_3"
+    },
+    {
+      "name": "THJ2",
+      "slot": 68,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_2"
+    },
+    {
+      "name": "THJ1",
+      "slot": 70,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_4"
+    },
+    {
+      "name": "LFJ5",
+      "slot": 86,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_20"
+    },
+    {
+      "name": "FFJ4",
+      "slot": 73,
+      "sign": -1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_7"
+    },
+    {
+      "name": "FFJ3",
+      "slot": 72,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_6"
+    },
+    {
+      "name": "FFJ2",
+      "slot": 74,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_8"
+    },
+    {
+      "name": "FFJ1",
+      "slot": 75,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_9"
+    },
+    {
+      "name": "MFJ4",
+      "slot": 78,
+      "sign": -1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_12"
+    },
+    {
+      "name": "MFJ3",
+      "slot": 77,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_11"
+    },
+    {
+      "name": "MFJ2",
+      "slot": 79,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_13"
+    },
+    {
+      "name": "MFJ1",
+      "slot": 80,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_14"
+    },
+    {
+      "name": "RFJ4",
+      "slot": 83,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_17"
+    },
+    {
+      "name": "RFJ3",
+      "slot": 82,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_16"
+    },
+    {
+      "name": "RFJ2",
+      "slot": 84,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_18"
+    },
+    {
+      "name": "RFJ1",
+      "slot": 85,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_19"
+    },
+    {
+      "name": "LFJ4",
+      "slot": 88,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_22"
+    },
+    {
+      "name": "LFJ3",
+      "slot": 87,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_21"
+    },
+    {
+      "name": "LFJ2",
+      "slot": 89,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_23"
+    },
+    {
+      "name": "LFJ1",
+      "slot": 90,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "FAAS_local_24"
+    }
+  ],
+  "evidence": {
+    "source": "SHADOW_URDF_EVIDENCE.json combined Multi_UR5_shadow_hand_with_flange.urdf; official matching spawner; prior Shadow FAAS slot nomenclature",
+    "native_wrist": "UR5 six joints followed by Shadow forearm WRJ2 and WRJ1 chain retained in stock0:8/8:16; neither dropped nor inserted into finger slots",
+    "thumb": "THJ5 opposition CMC_AA1; THJ4 proximal CMC_FE0; THJ3 short-range transverse MCP_AA3; THJ2 orthogonal MCP_FE2; THJ1 terminal IP_FE4. Mechanical axes approximate anatomical coordinates, not a learned anatomical calibration. Mirrored native positive thumb convention retained.",
+    "fingers": "J3/J2/J1 MCP/PIP/DIP FE positive X closing both sides. J4 AA mirrored axes: FF/MF positive goes away from thumb, sign-1; RF/LF positive toward thumb, sign+1. LFJ5 separate palm-metacarpal cupping maps20.",
+    "mimic": "Combined URDF has no mimic; preserve every actual independently actuated target; runtime exact-name/active comparison required.",
+    "status": "candidate pending runtime and released-data validation"
+  }
+}

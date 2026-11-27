@@ -1,0 +1,337 @@
+{
+  "robot_key": "multi_ur5_rh56dfx_with_flange",
+  "version": "rh56dfx-anatomical-core32-v1-candidate",
+  "joints": [
+    {
+      "name": "L_arm_shoulder_pan_joint",
+      "slot": 0,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "UR5_serial_joint1"
+    },
+    {
+      "name": "L_arm_shoulder_lift_joint",
+      "slot": 1,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "UR5_serial_joint2"
+    },
+    {
+      "name": "L_arm_elbow_joint",
+      "slot": 2,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "UR5_serial_joint3"
+    },
+    {
+      "name": "L_arm_wrist_1_joint",
+      "slot": 3,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "UR5_serial_joint4"
+    },
+    {
+      "name": "L_arm_wrist_2_joint",
+      "slot": 4,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "UR5_serial_joint5"
+    },
+    {
+      "name": "L_arm_wrist_3_joint",
+      "slot": 5,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "left",
+      "role": "UR5_serial_joint6"
+    },
+    {
+      "name": "left_index_1_joint",
+      "slot": 40,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "index_MCP_FE"
+    },
+    {
+      "name": "left_index_2_joint",
+      "slot": 42,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "index_PIP_FE"
+    },
+    {
+      "name": "left_middle_1_joint",
+      "slot": 45,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "middle_MCP_FE"
+    },
+    {
+      "name": "left_middle_2_joint",
+      "slot": 47,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "middle_PIP_FE"
+    },
+    {
+      "name": "left_ring_1_joint",
+      "slot": 50,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "ring_MCP_FE"
+    },
+    {
+      "name": "left_ring_2_joint",
+      "slot": 52,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "ring_PIP_FE"
+    },
+    {
+      "name": "left_little_1_joint",
+      "slot": 55,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "little_MCP_FE"
+    },
+    {
+      "name": "left_little_2_joint",
+      "slot": 57,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "little_PIP_FE"
+    },
+    {
+      "name": "left_thumb_1_joint",
+      "slot": 35,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "thumb_CMC_AA"
+    },
+    {
+      "name": "left_thumb_2_joint",
+      "slot": 34,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "thumb_CMC_FE"
+    },
+    {
+      "name": "left_thumb_3_joint",
+      "slot": 36,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "thumb_MCP_FE"
+    },
+    {
+      "name": "left_thumb_4_joint",
+      "slot": 38,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "left",
+      "role": "thumb_IP_FE"
+    },
+    {
+      "name": "shoulder_pan_joint",
+      "slot": 8,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "UR5_serial_joint1"
+    },
+    {
+      "name": "shoulder_lift_joint",
+      "slot": 9,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "UR5_serial_joint2"
+    },
+    {
+      "name": "elbow_joint",
+      "slot": 10,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "UR5_serial_joint3"
+    },
+    {
+      "name": "wrist_1_joint",
+      "slot": 11,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "UR5_serial_joint4"
+    },
+    {
+      "name": "wrist_2_joint",
+      "slot": 12,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "UR5_serial_joint5"
+    },
+    {
+      "name": "wrist_3_joint",
+      "slot": 13,
+      "sign": 1,
+      "active": true,
+      "kind": "arm",
+      "side": "right",
+      "role": "UR5_serial_joint6"
+    },
+    {
+      "name": "right_index_1_joint",
+      "slot": 72,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "index_MCP_FE"
+    },
+    {
+      "name": "right_index_2_joint",
+      "slot": 74,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "index_PIP_FE"
+    },
+    {
+      "name": "right_middle_1_joint",
+      "slot": 77,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "middle_MCP_FE"
+    },
+    {
+      "name": "right_middle_2_joint",
+      "slot": 79,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "middle_PIP_FE"
+    },
+    {
+      "name": "right_ring_1_joint",
+      "slot": 82,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "ring_MCP_FE"
+    },
+    {
+      "name": "right_ring_2_joint",
+      "slot": 84,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "ring_PIP_FE"
+    },
+    {
+      "name": "right_little_1_joint",
+      "slot": 87,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "little_MCP_FE"
+    },
+    {
+      "name": "right_little_2_joint",
+      "slot": 89,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "little_PIP_FE"
+    },
+    {
+      "name": "right_thumb_1_joint",
+      "slot": 67,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "thumb_CMC_AA"
+    },
+    {
+      "name": "right_thumb_2_joint",
+      "slot": 66,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "thumb_CMC_FE"
+    },
+    {
+      "name": "right_thumb_3_joint",
+      "slot": 68,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "thumb_MCP_FE"
+    },
+    {
+      "name": "right_thumb_4_joint",
+      "slot": 70,
+      "sign": 1,
+      "active": true,
+      "kind": "hand",
+      "side": "right",
+      "role": "thumb_IP_FE"
+    }
+  ],
+  "evidence": {
+    "source": "RH56DFX_URDF_EVIDENCE.json + USD_ACTUATOR_ANATOMY.json + RH56DFX_RUNTIME_R1_OBSERVATION.json",
+    "thumb_inference": "base opposition axis joint1 orthogonal to three parallel flexion axes: joint2 at metacarpal base=C\uff2dC_FE; joint3 proximal=MCP_FE; joint4 distal=IP_FE. Thus local slots1,0,2,4; no parallel flex joint mapped to MCP_AA. Mirrored axes with positive closing range give +1 both sides.",
+    "nonthumb": "base->proximal and proximal->distal flexion; slots MCP_FE/PIP_FE; no invented DIP target",
+    "mimic": "URDF mimic retained as evidence; actual official USD runtime exposes all24 hand joints as ImplicitActuator targets. Preserve all36 native targets, no synthetic coupling or physics edits.",
+    "status": "candidate pending real inverse/render validation"
+  }
+}

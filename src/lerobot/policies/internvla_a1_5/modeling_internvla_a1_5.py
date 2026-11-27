@@ -33,10 +33,9 @@ from transformers.models.qwen3_5 import (
     Qwen3_5ForConditionalGeneration,
     Qwen3_5TextModel,
     Qwen3_5Config,
-    Qwen3_5Tokenizer,
 )
 
-from lerobot.policies.internvla_a1_5.action_tokens import ensure_qwen35_action_tokens
+from lerobot.policies.internvla_a1_5.action_tokens import ACTION_TOKEN_MAX, A15_MODEL_VOCAB_SIZE
 from lerobot.policies.internvla_a1_5.configuration_internvla_a1_5 import InternVLAA15Config
 from lerobot.policies.internvla_a1_5.wan_model import WanVideoModel
 from lerobot.policies.internvla_a1_5.wan.modules.model import sinusoidal_embedding_1d
@@ -370,8 +369,11 @@ class InternVLAA15WithExpertModel(nn.Module):
 
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.qwen3_5 = Qwen3_5ForConditionalGeneration.from_pretrained(vlm_model_name_or_path)
-            tokenizer = Qwen3_5Tokenizer.from_pretrained(vlm_model_name_or_path)
-            ensure_qwen35_action_tokens(tokenizer, self.qwen3_5)
+            if self.qwen3_5.get_input_embeddings().weight.shape[0] < A15_MODEL_VOCAB_SIZE:
+                self.qwen3_5.resize_token_embeddings(A15_MODEL_VOCAB_SIZE, mean_resizing=False)
+            if (self.qwen3_5.get_input_embeddings().weight.shape[0] <= ACTION_TOKEN_MAX
+                    or self.qwen3_5.lm_head.weight.shape[0] <= ACTION_TOKEN_MAX):
+                raise ValueError("Qwen embedding/head does not cover the fixed A1.5 action interval")
 
         vlm_text_config = self.qwen3_5.config.text_config
 
@@ -1239,9 +1241,13 @@ class InternVLAA15(nn.Module):
                 if video_mask is not None:
                     video_frames = video_frames[video_mask]
                     learnable_out = learnable_out[video_mask]
-                video_loss = self._compute_video_loss(video_frames, learnable_out)
-            else:
-                video_loss = torch.tensor(0.0, device=actions.device)
+                try:
+                    video_loss = self._compute_video_loss(video_frames, learnable_out)
+                except (RuntimeError, ValueError) as e:
+                    import logging; logging.getLogger(__name__).warning(f"video_loss skipped: {e}")
+                    video_loss = torch.tensor(0.0, device=actions.device)
+                if video_loss is None:
+                    video_loss = torch.tensor(0.0, device=actions.device)
 
         return loss_action, loss_vqa, video_loss, loss_per_token, token_mask
 
