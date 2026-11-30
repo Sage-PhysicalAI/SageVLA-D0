@@ -1,0 +1,17 @@
+id: pi0-ae-down-short-sm120-source
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  component: ae
+  semantics: linear plus residual, no adaptive residual gate
+  source_M_N_K: [64, 1024, 4096]
+  source_block_M_N_K: [16, 32, 256]
+  source_weight_layout: K_by_N
+  source_warps_stages: [4, 4]
+  hardware: capability_12_0
+  source_input: Pi0, empty prompt, chunk 63, two or three views
+  cache_role: current denoising-step activations, not reusable prefix K/V
+implementation_ref: src/vla_inference/ops/backends/triton/linear.py:linear
+numerical_evidence: []
+performance_evidence: []

@@ -1,0 +1,13 @@
+id: protected-attention
+title: Preserve sensitive attention precision and isolate numerical failures
+stage: d
+patterns: [attention, numerical_protection, fp32, precision_island]
+components: [vlm, ae]
+preconditions:
+  - Freeze the native precision policy before proposing lower-precision replacements.
+  - Diagnose large logits, adaptive styles, causal masks and cache behavior separately.
+source:
+  notice_ids: [APACHE-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants: [variants/reference/math-fp32.yaml]

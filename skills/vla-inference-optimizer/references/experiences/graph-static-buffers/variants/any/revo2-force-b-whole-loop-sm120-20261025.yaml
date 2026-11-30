@@ -1,0 +1,36 @@
+id: revo2-force-b-whole-loop-sm120-20261025
+parent_variant: revo2-whole-loop-capture
+backend: any
+status: experimental
+conditions:
+  native_step_work_preserved: true
+  component: ae
+  model: revo2_force
+  feature: whole_loop
+  batch: 1
+  horizon: 50
+  steps: 10
+  prefix_lengths:
+  - 358
+  - 365
+  - 377
+  - 383
+  ae_length: 110
+  shape_evidence: Historical candidate range only; rediscover and validate current
+    input families
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+  cache_lifetime: request-local; suffix overwritten; serial; owned public output
+  precision: native BF16 intermediates; FP32 noise/Euler/output; FP64 time basis
+  candidate_probe_prefix: 377
+numerical_evidence: []
+performance_evidence: []
+notes: Retained candidate; rebuild model integration and validate numerics, benefit
+  and service independently. Historical records are archived; no accepted deployment
+  combination is supplied. See cases/revo2-lessons.md.
+historical_validation:
+  status: target_validated
+  archive_id: internvla_a15_before_readaptation_20261025
+  original_variant: toolkit_before/skills/vla-inference-optimizer/references/experiences/graph-static-buffers/variants/any/revo2-force-b-whole-loop-sm120-20261025.yaml
+  sha256: 5ceb4dfb9ae0565715affe398a781c31cd5e855a9a168e1042cd3e337e762592
+  scope: Historical integration only; not current adaptation acceptance
+recipe_ref: ../../cases/revo2-lessons.md

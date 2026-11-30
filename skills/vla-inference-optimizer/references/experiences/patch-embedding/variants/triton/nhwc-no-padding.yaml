@@ -1,0 +1,12 @@
+id: patch-embedding-triton-nhwc-no-padding
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  semantics: "NHWC images[B,H,W,C]; P divides H/W; W[P*P*C,N] flattened in y,x,c order"
+  dtype: FP16/BF16; FP32 additionally supported for non-GEMM kernels
+  layout: contiguous
+  evidence_scope: CPU tests only; no measured target GPU performance
+implementation_ref: src/vla_inference/ops/backends/triton/vision.py:patch_embed
+numerical_evidence: []
+performance_evidence: []

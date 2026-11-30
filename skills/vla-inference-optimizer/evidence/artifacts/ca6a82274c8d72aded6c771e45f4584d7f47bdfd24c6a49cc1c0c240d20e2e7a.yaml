@@ -1,0 +1,20 @@
+id: internvla-revo2-base-ae-native-factor-graph-sm120
+parent_variant: adaptive-norm-triton-shared-rms
+backend: triton
+status: target_validated
+conditions:
+  component: ae
+  model: InternVLA-A1.5 Revo2 Base 040000
+  shapes: [[1, 100, 1024], [1, 100, 2, 256]]
+  semantics: FP32 Torch mean-square and rsqrt; FP32 multiplication by 1+BF16 weight; final BF16 cast
+  epsilon: 0.000001
+  layout: Contiguous only; sliced Q-norm inputs remain native
+  runtime: Stateless native-factor/affine call inside CUDA Graph with static input copy and owned output clone
+  scope: At most two shape buckets per call site; ten unchanged Euler steps
+  platform: RTX5090 SM120, Torch2.7.1+cu128, Triton3.3.1
+implementation_ref: src/vla_inference/adapters/internvla_a15/execution.py:install
+numerical_evidence:
+  - experiments/a15_revo2_20261023/base/d_graph_contiguous/graph_mlp_cache_containers_norm_graph_ae/numerics.json
+performance_evidence:
+  - experiments/a15_revo2_20261023/base/d_graph_contiguous/decisions.json
+notes: Direct reduction and eager native-factor variants have separate rejected evidence. This model gain requires the Graph boundary; no VLM or Force conclusion transfers.

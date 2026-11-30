@@ -1,0 +1,12 @@
+id: qkv-rope-triton-source
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  - "X[M,K], W[K,(Hq+2Hkv)D]; Hq divisible by Hkv, D divisible by 32."
+  - "Q/K use adjacent even/odd rotary pairs; explicit cos/sin[M,D/2]; V is not rotated."
+  - "No bias, Q/K norm, partial rotary or dynamic RoPE scaling is implemented by this variant."
+implementation_ref: src/vla_inference/ops/backends/triton/rope.py:qkv_rope
+numerical_evidence: []
+performance_evidence: []
+notes: Locally implemented; CPU checks do not establish target GPU benefit.

@@ -1,0 +1,27 @@
+id: revo2-request-local-core
+parent_variant: null
+related_variants:
+- revo2-whole-loop-capture
+- prefix-kv-reuse-any-source
+backend: any
+status: experimental
+conditions:
+  component: ae
+  sequence:
+  - 100
+  - 110
+  batch: 1
+  horizon: 50
+  steps: 10
+  cache: Pristine request prefix KV; changing suffix buffers overwritten every step
+  group: Cache containers, attention buffers, request conditioning and masks form
+    an atomic adapter
+  exclusions: No numerical or performance conclusion for the individual internals
+    of this group
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+numerical_evidence: []
+performance_evidence: []
+notes: Retained candidate; rebuild model integration and validate numerics, benefit
+  and service independently. Historical records are archived; no accepted deployment
+  combination is supplied. See cases/revo2-lessons.md.
+recipe_ref: ../../cases/revo2-lessons.md

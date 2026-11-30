@@ -1,0 +1,12 @@
+id: residual-norm-triton-rounded-sum
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  semantics: "Residual matches X.shape; sum rounds to input dtype before FP32 norm statistics; two owned outputs"
+  dtype: FP16/BF16; FP32 additionally supported for non-GEMM kernels
+  layout: contiguous
+  evidence_scope: CPU tests only; no measured target GPU performance
+implementation_ref: src/vla_inference/ops/backends/triton/norm.py:normalize
+numerical_evidence: []
+performance_evidence: []

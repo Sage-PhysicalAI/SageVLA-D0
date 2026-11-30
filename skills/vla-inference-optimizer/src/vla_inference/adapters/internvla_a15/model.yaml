@@ -1,0 +1,14 @@
+model: internvla_a15
+status: onboarding_required
+components: [preprocessing, vision, vlm, ae, postprocessing]
+variants: [revo2_base, revo2_force]
+source_contract:
+  source_root: externally_configured
+  imported_module_file: must_be_observed
+  shapes: must_be_traced_per_checkpoint_and_variant
+onboarding:
+  - Read deployment handoff and confirm checkpoint-matched source snapshot.
+  - Record native, existing optimized and selected production paths separately.
+  - Include force/history inputs and outputs when enabled.
+  - Inventory AE and VLM sequence, matrix and cache shapes separately.
+  - Implement ModelAdapter; no checkpoint loading or performance claim is supplied here.

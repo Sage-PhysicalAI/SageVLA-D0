@@ -1,0 +1,12 @@
+id: prefix-kv-reuse-any-source
+parent_variant: null
+backend: any
+status: experimental
+conditions:
+  - "Frozen prefix cannot attend changing action tokens and has invariant per-layer K/V."
+  - "Begin a fresh request for each observation; key includes layer, positions, mask and weights revision."
+  - "Never cache changing suffix K/V; check whether the native model already reuses prefix K/V."
+implementation_ref: src/vla_inference/runtime/reuse.py:RequestKVCache
+numerical_evidence: []
+performance_evidence: []
+notes: Locally implemented; CPU checks do not establish target GPU benefit.

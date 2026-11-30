@@ -1,0 +1,11 @@
+id: stream-pipeline
+title: "Overlap independent prefix and action preparation branches"
+stage: c
+patterns: ["multi_stream","scheduling"]
+components: ["vlm","ae"]
+preconditions: ["Independent branches have explicit input/output lifetimes and no shared-buffer mutation.","Create streams outside graph capture; persistent graph plans need a separate adapter."]
+source:
+  notice_ids: [MIT-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants: [variants/any/variant.yaml]

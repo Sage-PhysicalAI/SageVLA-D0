@@ -1,0 +1,39 @@
+id: adaptive-norm
+title: Fuse adaptive RMSNorm or LayerNorm with scale and shift
+stage: d
+patterns:
+- adarmsnorm
+- adalayernorm
+- adaptive_norm
+- norm_fusion
+components:
+- ae
+- vlm
+preconditions:
+- Match exact tensor layout, precision, operation order and dependency scope.
+- Validate numerical equivalence and repeated target timings before selection.
+source:
+  notice_ids:
+  - MIT-01
+  - APACHE-01
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/triton/revo2-native-order-rms-ae.yaml
+- variants/triton/revo2-native-order-rms-vlm.yaml
+- variants/triton/shared-rms.yaml
+- variants/triton/rowwise-rms.yaml
+- variants/triton/shared-layer.yaml
+- variants/triton/rowwise-layer.yaml
+- variants/triton/internvla-base-native-factor-graph.yaml
+- variants/triton/internvla-force-native-factor-graph.yaml
+- variants/triton/revo2-base-d-resnorm-sm120-20261025.yaml
+- variants/triton/revo2-base-d-rms-ae-sm120-20261025.yaml
+- variants/triton/revo2-base-d-rms-vlm-sm120-20261025.yaml
+- variants/triton/revo2-force-d-resnorm-sm120-20261025.yaml
+- variants/triton/revo2-force-d-rms-ae-sm120-20261025.yaml
+- variants/triton/revo2-force-d-rms-vlm-sm120-20261025.yaml
+- variants/triton/readapt-revo2_base-rms_ae-20261025.yaml
+- variants/triton/readapt-revo2_base-rms_vlm_expanded-20261025.yaml
+- variants/triton/readapt-revo2_force-rms_ae-20261025.yaml
+- variants/triton/readapt-revo2_force-rms_vlm_expanded-20261025.yaml

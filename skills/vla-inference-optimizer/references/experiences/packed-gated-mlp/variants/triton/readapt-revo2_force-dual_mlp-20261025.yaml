@@ -1,0 +1,58 @@
+id: readapt-revo2_force-dual_mlp-20261025
+parent_variant: revo2-dual-mlp-ae-rounded
+backend: triton
+status: target_validated
+conditions:
+  model: revo2_force
+  component: ae
+  batch: 1
+  horizon: 50
+  steps: 10
+  prefix_lengths:
+  - 358
+  - 359
+  - 360
+  - 362
+  ae_length: 110
+  precision: native BF16 intermediate; FP32 noise/Euler/output; FP64 time basis
+  hardware: RTX5090 sm120
+  torch: 2.7.1+cu128
+  triton: 3.3.1
+  transformers: 5.2.0
+  fla: 0.5.2
+  feature: dual_mlp
+  cache: fresh request prefix; serial multtoken AE use_cache=False; no cross-request
+    result reuse
+  performance_scope: Independent/incremental/removal candidate benefit uses fixture0,
+    prefix358. All four families have exact candidate numerical checks and final-combination
+    model/service timing; no isolated per-candidate gain guarantee is inferred for
+    other prefixes.
+  shape_evidence: operators.yaml and acceptance/frontend_operators.yaml; explicit
+    native fallback outside validated operator families
+  shape_contract:
+    x:
+    - 1
+    - 110
+    - 1024
+    gate_up_weight:
+    - 3072
+    - 1024
+    M: 110
+    N: 3072
+    K: 1024
+    activation: native rounded BF16 SiLU and multiply; separate rounded projection
+      accumulations
+implementation_ref: src/vla_inference/adapters/internvla_a15/readaptation.py:OperatorChanges
+numerical_evidence:
+- path: experiments/revo2_readapt_20261025/force/candidate_trials_verified_dual_mlp.json
+  sha256: 18a9d34e095b3ed12b673e745287d4de921dab35b936ba094b4662e179306e54
+  scope: 'independent candidate: all10states/all32; checkpoint-specific'
+- path: experiments/revo2_readapt_20261025/force/acceptance/numerics.json
+  sha256: ad386dc2be6f504d7ad6fa6f267bf544c50f7ccbf3a10b1e0a7be497e10cdd05
+  scope: 'final combination: all10states/all32 and physical service outputs; checkpoint-specific'
+performance_evidence:
+- path: experiments/revo2_readapt_20261025/force/acceptance/ablations.json
+  sha256: 239e590687db72611fac7d4127ae303e326924673a785d9f852a10fdf6f2e385
+  scope: fresh independent/incremental/removal; model and actual service
+notes: New readaptation validation only. Previous model knowledge was a candidate.
+  No evidence transfers to other checkpoints, shapes, compilers or backends.

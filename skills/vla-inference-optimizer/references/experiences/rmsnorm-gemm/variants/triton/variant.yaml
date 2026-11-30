@@ -1,0 +1,12 @@
+id: rmsnorm-gemm-triton-source
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  - "X[M,K], folded weight[K,N], literal gamma or explicit offset=1; contiguous FP16/BF16."
+  - "Y=(X @ folded_weight)*rsqrt(mean(X**2)+eps)+bias; no normalized-X tensor."
+  - "Two launches (factor plus GEMM), not a one-kernel fusion; moving native low-precision casts requires target validation."
+implementation_ref: src/vla_inference/ops/backends/triton/linear.py:rms_norm_linear
+numerical_evidence: []
+performance_evidence: []
+notes: Locally implemented; CPU checks do not establish target GPU benefit.

@@ -1,0 +1,24 @@
+id: revo2-qknorm-partial-rope
+parent_variant: qkv-rope-triton-source
+backend: triton
+status: experimental
+conditions:
+  component: ae
+  sequence:
+  - 100
+  - 110
+  heads: Q8-KV2
+  head_dim: 256
+  rotary_dim: 64
+  rounding: Norm rounds to BF16; two rotary products round independently; no FMA
+  layout: Actual sliced Q strides; no QKV projection packing
+  models:
+  - Revo2-Base-040000
+  - Revo2-Force-040000
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+implementation_ref: src/vla_inference/ops/recipes/revo2/triton/exact.py:exact_rms
+numerical_evidence: []
+performance_evidence: []
+notes: Retained candidate; rebuild model integration and validate numerics, benefit
+  and service independently. Historical records are archived; no accepted deployment
+  combination is supplied. See cases/revo2-lessons.md.

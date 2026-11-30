@@ -1,0 +1,14 @@
+id: concat-position
+title: "Fuse state future action concatenation and position addition"
+stage: d
+patterns: [concat, position_embedding, layout, copy_reduction]
+components: [ae]
+preconditions:
+  - Match exact tensor layout, precision, operation order and dependency scope.
+  - Validate numerical equivalence and repeated target timings before selection.
+source:
+  notice_ids: [APACHE-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+  - variants/triton/action-local-position.yaml

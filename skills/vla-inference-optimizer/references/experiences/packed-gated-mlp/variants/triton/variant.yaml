@@ -1,0 +1,12 @@
+id: packed-gated-mlp-triton-source
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  - "Gate/up weights both [K,N]; pack interleaved columns offline as gate0,up0,gate1,up1."
+  - "GELU-tanh only for this variant; SiLU is a related child variant; bias/exact GELU need others."
+  - "Fuses gate/up projections and product only; down projection remains separate; casts move."
+implementation_ref: src/vla_inference/ops/backends/triton/gated_mlp.py:packed_gate_up
+numerical_evidence: []
+performance_evidence: []
+notes: Locally implemented; CPU checks do not establish target GPU benefit.

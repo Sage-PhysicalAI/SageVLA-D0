@@ -1,0 +1,17 @@
+id: pi0-vlm-down-prefix-sm120-source
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  component: vlm
+  semantics: linear plus residual
+  source_M_N_K_cases: [[512, 2048, 16384], [768, 2048, 16384]]
+  source_block_M_N_K: [64, 64, 64]
+  source_weight_layout: K_by_N
+  source_warps_stages: [4, 3]
+  hardware: capability_12_0
+  source_input: Pi0, empty prompt, chunk 63, two or three views
+  cache_role: prefix construction before denoising reuse
+implementation_ref: src/vla_inference/ops/backends/triton/linear.py:linear
+numerical_evidence: []
+performance_evidence: []

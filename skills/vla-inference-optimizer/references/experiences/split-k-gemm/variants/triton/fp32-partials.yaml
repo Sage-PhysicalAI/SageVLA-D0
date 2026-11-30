@@ -1,0 +1,12 @@
+id: split-k-gemm-triton-fp32-partials
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  semantics: "split_k in [2,4,8]; scratch [split_k,M,N] float32; merge epilogue applied exactly once"
+  dtype: FP16/BF16; FP32 additionally supported for non-GEMM kernels
+  layout: contiguous
+  evidence_scope: CPU tests only; no measured target GPU performance
+implementation_ref: src/vla_inference/ops/backends/triton/linear.py:linear
+numerical_evidence: []
+performance_evidence: []

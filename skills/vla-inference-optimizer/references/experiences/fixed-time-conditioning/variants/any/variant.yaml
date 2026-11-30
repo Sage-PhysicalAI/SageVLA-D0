@@ -1,0 +1,12 @@
+id: fixed-time-conditioning-any-source
+parent_variant: null
+backend: any
+status: experimental
+conditions:
+  - "Only frozen weights and a fixed time schedule may influence the precomputed branch."
+  - "Key includes weights revision, full schedule, dtype, device and conditioning variant."
+  - "Rowwise action-prefix time, observation, force/history or state conditioning must remain dynamic."
+implementation_ref: src/vla_inference/runtime/reuse.py:ConditioningTable
+numerical_evidence: []
+performance_evidence: []
+notes: Locally implemented; CPU checks do not establish target GPU benefit.

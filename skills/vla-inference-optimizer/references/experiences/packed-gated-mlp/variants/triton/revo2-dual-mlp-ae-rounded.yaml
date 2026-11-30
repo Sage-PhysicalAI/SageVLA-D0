@@ -1,0 +1,28 @@
+id: revo2-dual-mlp-ae-rounded
+parent_variant: packed-gated-mlp-triton-silu
+backend: triton
+status: experimental
+conditions:
+  component: ae
+  M:
+  - 100
+  - 110
+  N: 3072
+  K: 1024
+  tile:
+  - 32
+  - 64
+  - 64
+  rounding: Two independent FP32 GEMMs; gate/up and SiLU each round to BF16; no FMA
+  layout: Native contiguous weights N-by-K; no wider packed projection
+  exclusions: VLM is a separate slower case and is not selected
+  models:
+  - Revo2-Base-040000
+  - Revo2-Force-040000
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+implementation_ref: src/vla_inference/ops/recipes/revo2/triton/exact.py:dual_mlp
+numerical_evidence: []
+performance_evidence: []
+notes: Retained candidate; rebuild model integration and validate numerics, benefit
+  and service independently. Historical records are archived; no accepted deployment
+  combination is supplied. See cases/revo2-lessons.md.

@@ -1,0 +1,962 @@
+[
+  {
+    "observation.state": {
+      "shape": [
+        1,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        32,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "task": [
+      {
+        "kind": "non_tensor",
+        "description": "'Insert the stick into the round hole'"
+      }
+    ],
+    "observation.force": {
+      "shape": [
+        1,
+        10,
+        6
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        60,
+        6,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image0": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image0_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image1": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image1_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image2": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image2_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.input_ids": {
+      "shape": [
+        1,
+        358
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        358,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.attention_mask": {
+      "shape": [
+        1,
+        358
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        358,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.pixel_values": {
+      "shape": [
+        1,
+        768,
+        1536
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        1179648,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.image_grid_thw": {
+      "shape": [
+        1,
+        3,
+        3
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        9,
+        3,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.fast_token_mask": {
+      "shape": [
+        1,
+        358
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        358,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "VQA.labels": {
+      "shape": [
+        1,
+        358
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        358,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "vqa_type": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "label_mode": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    }
+  },
+  {
+    "observation.state": {
+      "shape": [
+        1,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        32,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "task": [
+      {
+        "kind": "non_tensor",
+        "description": "'Insert the stick carefully into the round hole'"
+      }
+    ],
+    "observation.force": {
+      "shape": [
+        1,
+        10,
+        6
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        60,
+        6,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image0": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image0_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image1": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image1_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image2": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image2_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.input_ids": {
+      "shape": [
+        1,
+        360
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        360,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.attention_mask": {
+      "shape": [
+        1,
+        360
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        360,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.pixel_values": {
+      "shape": [
+        1,
+        768,
+        1536
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        1179648,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.image_grid_thw": {
+      "shape": [
+        1,
+        3,
+        3
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        9,
+        3,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.fast_token_mask": {
+      "shape": [
+        1,
+        360
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        360,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "VQA.labels": {
+      "shape": [
+        1,
+        360
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        360,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "vqa_type": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "label_mode": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    }
+  },
+  {
+    "observation.state": {
+      "shape": [
+        1,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        32,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "task": [
+      {
+        "kind": "non_tensor",
+        "description": "'Insert the stick into the round hole'"
+      }
+    ],
+    "observation.force": {
+      "shape": [
+        1,
+        10,
+        6
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        60,
+        6,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image0": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image0_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image1": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image1_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image2": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image2_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.input_ids": {
+      "shape": [
+        1,
+        359
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        359,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.attention_mask": {
+      "shape": [
+        1,
+        359
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        359,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.pixel_values": {
+      "shape": [
+        1,
+        768,
+        1536
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        1179648,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.image_grid_thw": {
+      "shape": [
+        1,
+        3,
+        3
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        9,
+        3,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.fast_token_mask": {
+      "shape": [
+        1,
+        359
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        359,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "VQA.labels": {
+      "shape": [
+        1,
+        359
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        359,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "vqa_type": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "label_mode": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    }
+  },
+  {
+    "observation.state": {
+      "shape": [
+        1,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        32,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "task": [
+      {
+        "kind": "non_tensor",
+        "description": "'Move the stick towards the hole and align it carefully'"
+      }
+    ],
+    "observation.force": {
+      "shape": [
+        1,
+        10,
+        6
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        60,
+        6,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image0": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image0_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image1": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image1_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image2": {
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        150528,
+        50176,
+        224,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.images.image2_mask": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.input_ids": {
+      "shape": [
+        1,
+        362
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        362,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.attention_mask": {
+      "shape": [
+        1,
+        362
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        362,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.pixel_values": {
+      "shape": [
+        1,
+        768,
+        1536
+      ],
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "strides": [
+        1179648,
+        1536,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.image_grid_thw": {
+      "shape": [
+        1,
+        3,
+        3
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        9,
+        3,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "observation.fast_token_mask": {
+      "shape": [
+        1,
+        362
+      ],
+      "dtype": "torch.bool",
+      "device": "cuda:0",
+      "strides": [
+        362,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "VQA.labels": {
+      "shape": [
+        1,
+        362
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        362,
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "vqa_type": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    },
+    "label_mode": {
+      "shape": [
+        1
+      ],
+      "dtype": "torch.int64",
+      "device": "cuda:0",
+      "strides": [
+        1
+      ],
+      "contiguous": true,
+      "layout": "contiguous"
+    }
+  }
+]

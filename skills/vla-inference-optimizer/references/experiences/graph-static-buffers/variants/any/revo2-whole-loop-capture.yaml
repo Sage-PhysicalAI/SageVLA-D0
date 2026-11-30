@@ -1,0 +1,20 @@
+id: revo2-whole-loop-capture
+parent_variant: graph-static-buffers-any-source
+backend: any
+status: experimental
+conditions:
+  component: ae
+  stage: b
+  scope: Native ten-step denoise_step, original copies/masks/conditioning; static
+    literal storage only
+  precision: BF16 with native FP32 noise/Euler/output and FP64 time basis
+  models:
+  - Revo2-Base-040000
+  - Revo2-Force-040000
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+numerical_evidence: []
+performance_evidence: []
+notes: Retained candidate; rebuild model integration and validate numerics, benefit
+  and service independently. Historical records are archived; no accepted deployment
+  combination is supplied. See cases/revo2-lessons.md.
+recipe_ref: ../../cases/revo2-lessons.md

@@ -1,0 +1,33 @@
+id: revo2-native-order-rms-vlm
+parent_variant: adaptive-norm-triton-shared-rms
+backend: triton
+status: experimental
+conditions:
+  component: vlm
+  shapes:
+  - - 1
+    - 358
+    - 2048
+  - - 1
+    - 365
+    - 2048
+  - - 1
+    - 377
+    - 2048
+  - - 1
+    - 383
+    - 2048
+  reduction: Torch2.7.1 four accumulators and ascending warp shuffles
+  rounding: Native FP32 affine with 1+weight; final BF16
+  epsilon: 1.0e-06
+  layout: Inspected last stride1 including Q/K256
+  models:
+  - Revo2-Base-040000
+  - Revo2-Force-040000
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+implementation_ref: src/vla_inference/ops/recipes/revo2/triton/exact.py:exact_rms
+numerical_evidence: []
+performance_evidence: []
+notes: Retained candidate; rebuild model integration and validate numerics, benefit
+  and service independently. Historical records are archived; no accepted deployment
+  combination is supplied. See cases/revo2-lessons.md.

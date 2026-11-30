@@ -1,0 +1,36 @@
+id: revo2-force-c-skip-ae-state-sm120-20261025
+parent_variant: revo2-request-local-core
+backend: any
+status: experimental
+conditions:
+  model: revo2_force
+  prefix_lengths:
+  - 358
+  - 365
+  - 377
+  - 383
+  batch: 1
+  steps: 10
+  horizon: 50
+  backend: any
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+  precision: native BF16 intermediates; FP32 noise/Euler/output; FP64 time basis
+  component: ae
+  feature: skip_ae_state
+  ae_length: 110
+  shape_evidence: Historical candidate range only; rediscover and validate current
+    input families
+  cache_lifetime: request-local; suffix overwritten; serial; owned public output
+  candidate_probe_prefix: 377
+numerical_evidence: []
+performance_evidence: []
+notes: Retained candidate; rebuild model integration and validate numerics, benefit
+  and service independently. Historical records are archived; no accepted deployment
+  combination is supplied. See cases/revo2-lessons.md.
+historical_validation:
+  status: target_validated
+  archive_id: internvla_a15_before_readaptation_20261025
+  original_variant: toolkit_before/skills/vla-inference-optimizer/references/experiences/denoising-execution-structure/variants/any/revo2-force-c-skip-ae-state-sm120-20261025.yaml
+  sha256: 72e8f7120c185abe5385d2f2b9d9ddcd50ce1bf888618f7fba6d0eb226f32af2
+  scope: Historical integration only; not current adaptation acceptance
+recipe_ref: ../../cases/revo2-lessons.md

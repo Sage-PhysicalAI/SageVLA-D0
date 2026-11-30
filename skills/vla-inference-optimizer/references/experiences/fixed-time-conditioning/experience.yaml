@@ -1,0 +1,11 @@
+id: fixed-time-conditioning
+title: "Precompute fixed time-only conditioning"
+stage: c
+patterns: ["time_conditioning","invariant_hoisting"]
+components: ["ae"]
+preconditions: ["Conditioning depends only on frozen weights and fixed denoising times.","No observation, action, force/history, RNG or mutable state dependency."]
+source:
+  notice_ids: [MIT-01, APACHE-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants: [variants/any/variant.yaml]

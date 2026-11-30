@@ -1,0 +1,13 @@
+id: packed-gated-mlp-triton-silu
+parent_variant: packed-gated-mlp-triton-source
+backend: triton
+status: experimental
+conditions:
+  activation: silu
+  weight_layout: interleaved_gate_up_K_by_2N
+  original_layout_conversion: For native Linear weights [N,K], transpose and make contiguous before packing.
+  difference: Same shared-input projection pattern, different nonlinearity; GELU evidence does not transfer.
+  component: vlm
+implementation_ref: src/vla_inference/ops/backends/triton/gated_mlp.py:packed_gate_up
+numerical_evidence: []
+performance_evidence: []

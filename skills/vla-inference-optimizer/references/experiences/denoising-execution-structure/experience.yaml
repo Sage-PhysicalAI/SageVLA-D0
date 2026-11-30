@@ -1,0 +1,40 @@
+id: denoising-execution-structure
+title: Request-local state organization and partition graphs for repeated denoising
+stage: c
+patterns:
+- cross_step_reuse
+- copy_reduction
+- invariant_hoisting
+- state_update
+- cuda_graph
+components:
+- vision
+- vlm
+- ae
+preconditions:
+- Prove request/step lifetimes, consumed cache fields, masks and positions from actual
+  source.
+- Keep every changing observation injected; do not reuse image or prefix results across
+  requests.
+- Validate the atomic storage adaptation as a group; optional hoists and dead-state
+  removal need separate ablations.
+source:
+  notice_ids:
+  - MIT-01
+  - MIT-02
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/any/revo2-core.yaml
+- variants/any/revo2-base-c-gdn-constant-sm120-20261025.yaml
+- variants/any/revo2-base-c-skip-ae-state-sm120-20261025.yaml
+- variants/any/revo2-base-c-vision-graph-sm120-20261025.yaml
+- variants/any/revo2-base-c-vlm-graph-sm120-20261025.yaml
+- variants/any/revo2-force-c-gdn-constant-sm120-20261025.yaml
+- variants/any/revo2-force-c-skip-ae-state-sm120-20261025.yaml
+- variants/any/revo2-force-c-vision-graph-sm120-20261025.yaml
+- variants/any/revo2-force-c-vlm-graph-sm120-20261025.yaml
+- variants/any/readapt-revo2_base-vlm_graph-20261025.yaml
+- variants/any/readapt-revo2_base-vision_graph-20261025.yaml
+- variants/any/readapt-revo2_force-vlm_graph-20261025.yaml
+- variants/any/readapt-revo2_force-vision_graph-20261025.yaml

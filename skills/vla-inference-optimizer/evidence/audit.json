@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "verify_external": false,
+  "checked_utc": "2026-11-30T12:18:15.448371+00:00",
+  "integrity": {
+    "verified": 59,
+    "external_not_checked": 12
+  },
+  "external_integrity": {},
+  "current_target_validation": "not_run",
+  "issues": []
+}

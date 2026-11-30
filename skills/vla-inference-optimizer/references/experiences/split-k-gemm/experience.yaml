@@ -1,0 +1,14 @@
+id: split-k-gemm
+title: "Increase short-row GEMM parallelism with FP32 Split-K"
+stage: d
+patterns: [gemm, split_k, short_m]
+components: [vision, ae, vlm]
+preconditions:
+  - Match exact tensor layout, precision, operation order and dependency scope.
+  - Validate numerical equivalence and repeated target timings before selection.
+source:
+  notice_ids: [MIT-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+  - variants/triton/fp32-partials.yaml

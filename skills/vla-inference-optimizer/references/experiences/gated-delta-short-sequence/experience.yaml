@@ -1,0 +1,31 @@
+id: gated-delta-short-sequence
+title: Exact short-sequence DeltaNet projections, layout and dead-state work
+stage: d
+patterns:
+- gated_delta_net
+- linear_attention
+- state_update
+- layout
+- dual_projection
+components:
+- ae
+preconditions:
+- Inspected cache read/write lifecycle
+- Native chunk and rounding retained
+source:
+  notice_ids:
+  - MIT-01
+  - MIT-02
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/triton/revo2.yaml
+- variants/triton/revo2-base-d-gdn-dual-sm120-20261025.yaml
+- variants/triton/revo2-base-d-gdn-layout-sm120-20261025.yaml
+- variants/triton/revo2-base-d-short-h-sm120-20261025.yaml
+- variants/triton/revo2-force-d-gdn-dual-sm120-20261025.yaml
+- variants/triton/revo2-force-d-gdn-layout-sm120-20261025.yaml
+- variants/triton/revo2-force-d-short-h-sm120-20261025.yaml
+- variants/triton/readapt-revo2_base-dual_ab-20261025.yaml
+- variants/triton/readapt-revo2_base-split_l2-20261025.yaml
+- variants/triton/readapt-revo2_force-dual_ab-20261025.yaml
