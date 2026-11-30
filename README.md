@@ -4,16 +4,15 @@ This branch contains the 98-dimensional InternVLA-D0 pretraining model and the i
 
 ## Checkpoints
 
-The object-store prefix is `eailab_ft:linchengyu/checkpoints/InternVLA-D0/release_D0/`. On PT it is mounted at `/path/to/private-resource`. Set `D0_CKPT_ROOT` when using another filesystem mount. Keep `COMPLETE.json` beside each `checkpoint.pt`. The files are trusted PyTorch training checkpoints and include optimizer state. The inference loaders select the model and the corresponding statistics.
+The four directories are `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Each Bench2Dex task directory contains its checkpoint, training statistics, completion receipt and anchors. The object-store prefix is `eailab_ft:linchengyu/checkpoints/InternVLA-D0/release_D0/`. On PT it is mounted at `/path/to/private-resource`. Set `D0_CKPT_ROOT` when using another filesystem mount. Keep `COMPLETE.json` beside each `checkpoint.pt`. The files are trusted PyTorch training checkpoints and include optimizer state. The inference loaders select the model and the corresponding statistics.
 
 | Model | Initialization → saved step | Path below the prefix | Model input and output |
 |---|---|---|---|
 | Pretrain | PT v6, 485k | `pretrain/485000/checkpoint.pt` | Text state, 98D student, 951 entries. Last complete save before the voluntary pause. |
 | Pretrain | PT v4, 350k | `pretrain/350000/checkpoint.pt` | Text state. Initialization used by the DexJoCo and LIBERO branches. |
-| DexJoCo | 350k → 200k | `bench/dexjoco/checkpoint.pt` | Continuous state, trained projection, 953 entries. One checkpoint for single and dual arms. |
-| DexVerse | 200k → 60k | `bench/dexverse/checkpoint.pt` | Shared 19-task text-state policy. Shadow wrist and finger commands. |
-| Bench2Dex | 200k or 310k → 10k | `bench/bench2dex/taskNN/checkpoint.pt` | 26 single-task policies with robot-specific joint maps. Tasks 26 and 32 use 200k. The remaining 24 use 310k. |
-| LIBERO | 350k → 200k | `bench/libero/checkpoint.pt` | Continuous state, four suites, native 7D actions. |
+| DexJoCo | 350k → 200k | `dexjoco/checkpoint.pt` | Continuous state, trained projection, 953 entries. One checkpoint for single and dual arms. |
+| DexVerse | 200k → 60k | `dexverse/checkpoint.pt` | Shared 19-task text-state policy. Shadow wrist and finger commands. |
+| Bench2Dex | 200k or 310k → 10k | `bench2dex/taskNN/checkpoint.pt` | 26 single-task policies with robot-specific joint maps. Tasks 26 and 32 use 200k. The remaining 24 use 310k. |
 
 `manifest.json` in the checkpoint prefix records file sizes and source paths. The Bench2Dex [task index](evaluation/Bench2Dex/tasks.json) binds task, robot, checkpoint, inference code, native dimension and anchors. DexVerse and Bench2Dex also have an external copy of their training statistics beside the checkpoint.
 
@@ -74,7 +73,7 @@ python evaluation/DexVerse/eval_task_v2.py --task Dexverse-BimanualLiftCarton-v0
     --episode-start 0 --episodes 1 --port 19020 --device cuda:0 --headless --output /tmp/dexverse-episode
 ```
 
-For Bench2Dex install the [native simulator and dataset](https://github.com/Bench2Dex/Bench2Dex) and set `BENCH2DEX_ROOT` to the checkout containing `run_policy.py`. The released scene must match the installed one. Extract the task's Ceph `assets/bench2dex/taskNN/anchors.tar.gz` into an anchor root. Use the Isaac Python environment, a single visible GPU and the physical renderer index. For example:
+For Bench2Dex install the [native simulator and dataset](https://github.com/Bench2Dex/Bench2Dex) and set `BENCH2DEX_ROOT` to the checkout containing `run_policy.py`. The released scene must match the installed one. Extract the task's Ceph `bench2dex/taskNN/anchors.tar.gz` into an anchor root. Use the Isaac Python environment, a single visible GPU and the physical renderer index. For example:
 
 ```bash
 export BENCH_PHYSICAL_GPU=0
@@ -86,7 +85,7 @@ The client selects the task's native dimension, four-camera observations, origin
 
 ## LIBERO
 
-The release includes the native policy loader, suite normalization, RGB observation encoder, live-pose action decoder and reference vector protocol. For a one-step native smoke, activate the LIBERO simulator environment and supply the task's official BDDL, initialization file and instruction. The smoke uses held-out initial state 20 and the same five settling steps as the frozen evaluation:
+The LIBERO checkpoint is available separately at `eailab_ft:linchengyu/checkpoints/libero-c350-bs4-200k-resume180k-v9/200000/checkpoint.pt`. Keep its `COMPLETE.json` alongside it and set `D0_LIBERO_CHECKPOINT` if using a different local mount. The release includes the native policy loader, suite normalization, RGB observation encoder, live-pose action decoder and reference vector protocol. For a one-step native smoke, activate the LIBERO simulator environment and supply the task's official BDDL, initialization file and instruction. The smoke uses held-out initial state 20 and the same five settling steps as the frozen evaluation:
 
 ```bash
 export PYTHONPATH="$PWD/evaluation/LIBERO-D0/policy:$PWD/src:$PWD/d0_runtime:$LIBERO_ROOT"

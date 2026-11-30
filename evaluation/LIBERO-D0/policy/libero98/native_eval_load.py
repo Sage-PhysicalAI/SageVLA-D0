@@ -5,12 +5,16 @@ Actual checkpoint loading is restricted to the assigned CUDA evaluation worker.
 """
 from pathlib import Path
 import json
+import os
 import torch
 from ego98_joint_cont.contract import require_complete_student_shapes
 
 SUITES = ('libero_spatial', 'libero_object', 'libero_goal', 'libero_10')
-from release_paths import CHECKPOINT_ROOT, QWEN as QWEN_PATH, WAN as WAN_PATH
-CHECKPOINT = str(CHECKPOINT_ROOT / "bench/libero/checkpoint.pt")
+from release_paths import QWEN as QWEN_PATH, WAN as WAN_PATH
+CHECKPOINT = os.environ.get(
+    "D0_LIBERO_CHECKPOINT",
+    "/path/to/private-resource",
+)
 QWEN, WAN = str(QWEN_PATH), str(WAN_PATH)
 SCHEMA = 'libero_c350_cont_loss111_bs4_complete_v6'
 RECIPE_SCHEMA = 'libero_c350_cont_loss111_bs4_200k_v6'

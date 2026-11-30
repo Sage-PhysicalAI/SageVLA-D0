@@ -2,5 +2,5 @@
   "id": "80",
   "single": true,
   "joint": false,
-  "checkpoint": "bench/bench2dex/task80/checkpoint.pt"
+  "checkpoint": "bench2dex/task80/checkpoint.pt"
 }

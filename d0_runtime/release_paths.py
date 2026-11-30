@@ -11,4 +11,4 @@ QWEN = Path(os.getenv("INTERNVLA_QWEN_PATH", MODEL_ROOT / "models--Qwen--Qwen3.5
 def dexjoco_checkpoint(step):
     if type(step) is not int or step != 200000:
         raise ValueError("DexJoCo release requires C350/post200000")
-    return str(CHECKPOINT_ROOT / "bench/dexjoco/checkpoint.pt")
+    return str(CHECKPOINT_ROOT / "dexjoco/checkpoint.pt")
