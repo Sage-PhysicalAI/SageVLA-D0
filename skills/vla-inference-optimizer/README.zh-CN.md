@@ -28,76 +28,66 @@ shape/语义/平台差异，探索关联变体。保留方案同时进入实现�
 - `experiments/`：实际配置及测量记录，默认不提交大型运行产物。
 - `tests/`、`benchmarks/`、`examples/`：行为验证、测量入口和接入示例。
 
-包含 19 类独立经验，以及通用和 Revo2 专用 Triton 实现：RMSNorm/LayerNorm、自适应及残差
-归一化、GEMM 后处理/FP32 Split-K、RMS 因子与 GEMM、packed 门控 MLP、
-QKV+RoPE、动态前缀 softmax、位置拼接及视觉 patch projection。另有权重转换、
-时间条件预计算、请求内 KV 缓存与独立分支 stream 调度工具，以及 FP32 attention
-参考和精度保护经验。
+内置优化经验库及 CUDA Graph、执行结构和算子优化工具。Codex 会根据目标模型检索
+适用方案，并通过实际验证决定是否采用。实现范围与限制见[本地实现索引](references/source-map.md)，
+验证方法见[验证说明](docs/validation.md)。
 
-本工具包的实现、案例元数据和适用条件均保存在本目录。通用工具无需取得原项目；
-模型专用入口仍需外部模型源码、权重及服务 API，部分历史证据原件不随包发布。通用经验族保持
-`experimental`；模型子变体按独立证据记录状态。CPU 解释器与离线 CUDA 编译不等于
-GPU 数值/性能验证。
-详见 [本地实现索引](references/source-map.md)、
-[算子契约](docs/operator_contracts.md) 和 [验证记录](docs/portable_validation.md)。
-Revo2 保留独立的原生接入、整轮 Graph/缓存结构经验及保持原生舍入的算子候选；
-早期完整优化 adapter 和最优配置已归档；本目录包含后续重新适配的实现及部分历史证据，
-这些历史结果不表示新目标模型已经通过验收。
-当前没有完整 Pi05 加载适配，也未提供 TileLang 核；后端缺失会明确报错。
+## 如何调用
 
-例如在模型环境中测试 AE 的归一化与 GEMM 候选：
+可以直接让 Codex 阅读 skill：
 
-```bash
-python benchmarks/benchmark_fusions.py --backend triton --device cuda --dtype bfloat16 \
-  --component ae --m 50 --k 1024 --n 2560 --atol 0.03 --rtol 0.03 \
-  --samples 100 --repeats 3 --output experiments/probe/rms_gemm.json
+```text
+请阅读 /path/to/skills/vla-inference-optimizer/SKILL.md，
+使用这个 skill 优化我的模型推理。模型仓库位于 /path/to/my-model。
 ```
 
-上面容差仅为合成数据演示参数，需按目标模型预先约定。微基准会先比较数值，失败则
-不计时；记录原始时延样本及环境，完整阶段的六项耗时仍需由模型和服务实际测量。
+也可以先注册 skill，再通过 `$vla-inference-optimizer` 调用。
+注册方式和 Python 包安装步骤见[安装说明](docs/installation.md)。
+环境检查、所需依赖确认和经验检索可由 Codex 在执行任务时完成。
 
-## 开始使用
+## 适配 D0 或自定义模型
 
-以下相对命令均从本 skill 目录执行，即包含 `SKILL.md` 和 `pyproject.toml` 的目录。
-从模型仓库根目录调用时，为脚本路径添加 `skills/vla-inference-optimizer/` 前缀。
+将下面的示例请求发给 Codex，并替换成你的模型资源路径即可。
+Codex 会检查已有推理代码，按需实现适配层，并执行优化和验证；用户无需提前编写
+adapter 或启动服务。如果未自动发现 skill，可让 Codex 按绝对路径阅读其 `SKILL.md`。
 
-在目标模型的 Python 环境中安装，保留已有 torch/CUDA 版本。已有兼容依赖时可用
-`python -m pip install -e . --no-deps`；新的环境按需安装 `[reference]`、`[triton]`、
-`[tilelang]` 或 `[test]` 可选依赖。代码包安装与 skill 安装是两个步骤。
+### 本仓库的 D0
 
-```bash
-python scripts/doctor.py
-python scripts/install_skill.py --destination /path/to/path/to/private-resource
-python scripts/search_experiences.py --component ae --pattern norm_gemm --backend triton
-python scripts/search_experiences.py --validate
-python -m pytest -q
+下面以 D0 的 DexVerse 推理为例。路径仅展示一种本地目录安排，使用时替换为实际环境、
+检查点和录制的观测，并按模型要求约定数值容限。其他 D0 基准填写对应名称及资源即可。
+
+```text
+请使用 /path/to/private-resource 下的
+$vla-inference-optimizer，优化 D0 的 DexVerse 推理。
+
+仓库：/workspace/InternVLA-D0
+Python：/opt/venvs/d0/bin/python
+环境配置脚本：/path/to/private-resource
+D0_CKPT_ROOT：/path/to/private-resource
+检查点：/path/to/private-resource
+录制的观测：/path/to/private-resource
+实验输出：/path/to/private-resource
+原生服务入口：evaluation/serve_sim_policy.py DexVerse
+
+请阅读仓库 README 和原生入口，检查模型资源、实际源码导入、检查点统计量、
+预处理及动作解码。按需实现适配层和观测读取器，建立新的原生基线，再按 a-e 五阶段优化。
+保持原生 dtype、动作长度、去噪步数和基准语义不变。
+本示例要求输出为有限值，解码动作相对原生结果满足 atol=0.001、rtol=0.001，
+同时验证中间输出和完整去噪轨迹。
+使用离线观测，在测量完整服务耗时时按需启动本地原生/优化服务，不启动仿真 episode。
+每轮预热 10 次、测量 100 次，共两轮，并反转原生/优化的测量顺序。
+报告六项耗时、p50/p95、数值结果、支持的输入形状、最终配置及已验证的原生回退。
 ```
 
-发现目录必须显式指定为 skill 目录以外的位置，例如
-`install_skill.py --destination <workspace>/.agents/skills`，或直接让 Codex 阅读本目录
-`SKILL.md`。安装工具拒绝覆盖已有不同 skill。
-链接指向包含源码和经验库的完整 skill；移动后重新建立链接。脚本可直接从源码运行。
-迁移来源、外部实验证据和旧模型入口的范围见 [迁移说明](docs/migration.md)。
+实际推理需要模型权重、配套资源和兼容环境。直接调用模型无需启动服务；
+测量完整服务耗时时才需要运行服务，由 Codex 按需启动。
 
-## 以 InternVLA 为例
+模型结构和输入输出约定兼容时，Codex 可以跨 D0 任务或检查点复用适配层及优化方案，
+并使用所选权重和输入重新验证。只需调整不兼容的部分，不会因为更换基准就从头适配。
 
-在 Codex 任务中明确本 skill 根目录、目标仓库和实际模型源码根目录，三者分别解析。
-包含本 skill 的仓库不会自动成为 Revo2 adapter 的目标。InternVLA 的 Revo2 可能使用
-checkpoint 配套源码快照，必须核对实际导入路径，不能仅按根目录的同名源码推断。
+用户自己的模型也是类似的方式调用 skill 即可。
 
-先阅读 [接入示例](examples/internvla_a15/README.md)，然后让 Codex 使用
-`$vla-inference-optimizer` 按阶段执行。只需初始化实验和新增 adapter；初始化器生成
-pending 记录，完全不会加载模型、测量耗时或声称已冻结基线。
-当前入口与历史归档见 [重新适配指南](docs/revo2_readaptation.md)。
-模型入口的必填资源参数、批量任务清单与报告输入见
-[Revo2 入口说明](references/models/revo2.md)。运行入口不再使用旧部署模块的默认模型路径。
-重新建立原生基线、实现模型 adapter 并做独立和组合消融，区分 Graph 总收益、
-新增算子收益与经验对适配过程的帮助，不继承历史配置或耗时验收。
-
-历史证据的文件位置、哈希和适用条件见 [证据索引](evidence/index.json)。
-`python scripts/check_evidence.py` 校验随 skill 保存的证据；拥有外部原件的用户可通过
-`--verify-external --source-root ... --history-root ...` 校验原件。公开包不提供外部原件的下载地址，
-也不包含原机器路径。历史完整性不等于当前模型已验证，详见 [证据与报告说明](docs/evidence.md)。
+Codex 会按 skill 工作流程初始化实验记录，并在实际运行后记录验证结果与优化前后的耗时。
 
 详细规则见 [设计](docs/design_zh.md)、[安装](docs/installation.md)、
 [经验格式](docs/experience_schema.md)、[验证口径](docs/validation.md)。

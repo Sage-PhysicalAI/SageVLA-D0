@@ -75,63 +75,75 @@ timing and records raw latency samples and environment details. Numerical
 failure prevents timing. All six stage metrics still require actual model and
 service measurements.
 
-## Getting started
+## How to invoke
 
-Run the following relative commands from this skill directory, which contains
-`SKILL.md` and `pyproject.toml`. When invoking scripts from the enclosing model
-repository, prefix their paths with `skills/vla-inference-optimizer/`.
+You can ask Codex to read the skill directly:
 
-Install in the target model's Python environment, preserving its existing
-PyTorch/CUDA versions. With compatible dependencies already installed, use
-`python -m pip install -e . --no-deps`. In a new environment, install the
-`[reference]`, `[triton]`, `[tilelang]`, or `[test]` extras as needed. Installing
-the Python package and registering the skill are separate steps.
-
-```bash
-python scripts/doctor.py
-python scripts/install_skill.py --destination /path/to/path/to/private-resource
-python scripts/search_experiences.py --component ae --pattern norm_gemm --backend triton
-python scripts/search_experiences.py --validate
-python -m pytest -q
+```text
+Read /path/to/skills/vla-inference-optimizer/SKILL.md and use it to optimize
+my model's inference. The model repository is /path/to/my-model.
 ```
 
-Explicitly choose a discovery directory outside the skill, such as
-`install_skill.py --destination <workspace>/.agents/skills`, or ask Codex to read
-this directory's `SKILL.md` directly. The installer refuses to replace a different
-existing skill. The link includes the source and experience library; recreate it
-after moving the directory. Scripts also run directly from source. See
-[migration scope](docs/migration.md) for provenance, external experiment evidence,
-and the scope of retained model entrypoints.
+Alternatively, register the skill and invoke it as `$vla-inference-optimizer`.
+See [installation](docs/installation.md) for registration and package setup.
+Codex can check the environment, identify required dependencies, and search the
+experience library as part of the task.
 
-## InternVLA example
+## Adapting D0 or a custom model
 
-Specify the skill root, target repository, and actual model source root
-separately in the Codex task. The repository containing this skill is not
-automatically selected as the Revo2 adapter's target. InternVLA's Revo2 may use
-source snapshots supplied with a checkpoint: verify actual import paths rather
-than inferring them from similarly named source in the repository root.
+Paste a request like the example below into Codex. Replace the
+paths with your model's resources. Codex inspects the existing inference code,
+implements any required adapter, and runs optimization and validation; you do
+not need to write an adapter or start a service beforehand. If the skill is not
+discovered automatically, ask Codex to read its `SKILL.md` by absolute path.
 
-Read the [integration example](examples/internvla_a15/README.md), then ask Codex
-to use `$vla-inference-optimizer` through the stages. Start by initializing an
-experiment and adding a model adapter as needed. The initializer creates pending
-records; it does not load a model, measure latency, or freeze a baseline. See the
-[re-adaptation guide](docs/revo2_readaptation.md) for current entrypoints and
-historical archives, and [Revo2 entrypoints](references/models/revo2.md) for
-required resources, batch manifests, and report inputs. Runtime entrypoints no
-longer use the old deployment module's default model paths.
+### D0 in this repository
 
-Establish a fresh native baseline, implement the model adapter, and run
-independent and combined ablations. Distinguish total Graph gains, incremental
-operator gains, and the value of experience reuse during adaptation. Historical
-configurations and timing acceptance do not transfer automatically.
+This example uses D0 on DexVerse. The paths describe an illustrative local setup;
+use your actual environment, checkpoint, and recorded observations, and agree on
+numerical tolerances for your model. For another D0 benchmark, specify its name
+and corresponding resources.
 
-The [evidence index](evidence/index.json) records historical artifact locations,
-hashes, and applicability conditions. Run `python scripts/check_evidence.py` to
-verify bundled evidence. With access to external originals, add
-`--verify-external --source-root ... --history-root ...`. The public bundle
-contains neither download locations for external originals nor machine-local
-paths. Historical integrity is separate from current-model acceptance; see
-[evidence and reports](docs/evidence.md).
+```text
+Use $vla-inference-optimizer at
+/path/to/private-resource to optimize D0 DexVerse.
+
+Repository: /workspace/InternVLA-D0
+Python: /opt/venvs/d0/bin/python
+Environment setup: /path/to/private-resource
+D0_CKPT_ROOT: /path/to/private-resource
+Checkpoint: /path/to/private-resource
+Recorded observations: /path/to/private-resource
+Run output: /path/to/private-resource
+Native service entrypoint: evaluation/serve_sim_policy.py DexVerse
+
+Read the repository README and native entrypoint. Check model resources, actual
+source imports, checkpoint statistics, preprocessing, and action decoding.
+Implement any required adapter and observation reader, establish a fresh native
+baseline, and follow stages a-e. Preserve native dtype, action horizon, denoising
+steps, and benchmark semantics. For this example, require finite outputs and
+compare decoded actions with atol=0.001 and rtol=0.001; also validate intermediate
+outputs and the full denoising trajectory.
+Use offline observations. Start local native/optimized services as needed for
+full-service measurements; do not launch simulator episodes.
+Measure 100 requests per round after 10 warmups, with two rounds in reversed
+baseline/optimized order. Report all six latency metrics, p50/p95, numerical
+results, supported shapes, final configuration, and tested native fallback.
+```
+
+Model inference requires the actual weights, model assets, and a compatible
+environment. A running server is needed for full-service measurements, but not
+for direct model calls; Codex handles service startup when needed.
+
+When model structure and input/output contracts remain compatible, Codex can
+reuse the adapter and optimization recipes across D0 tasks or checkpoints and
+revalidate them with the selected weights and inputs. Only incompatible paths
+need adaptation; a different benchmark does not by itself require starting over.
+
+You can invoke the skill in a similar way for your own model.
+
+Codex initializes experiment records as part of the skill workflow and records
+validation results and before/after latency measurements after actual execution.
 
 Further details: [design](docs/design.md), [installation](docs/installation.md),
 [experience schema](docs/experience_schema.md), and
