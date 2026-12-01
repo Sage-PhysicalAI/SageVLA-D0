@@ -13,7 +13,7 @@ from vla_inference.experience import load_catalog
 from vla_inference.validation.evidence import audit_index
 
 
-FILES = {'.gitignore', 'AGENTS.md', 'LICENSE', 'README.md', 'SKILL.md',
+FILES = {'.gitignore', 'AGENTS.md', 'LICENSE', 'README.md', 'README.zh-CN.md', 'SKILL.md',
          'THIRD_PARTY_NOTICES.md', 'migration-source.json', 'pyproject.toml',
          'LICENSES/Apache-2.0.txt', 'LICENSES/MIT-Dexmal.txt', 'LICENSES/MIT-FLA.txt',
          'agents/openai.yaml'}
