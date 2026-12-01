@@ -1,0 +1,22 @@
+id: internvla-revo2-force-cache-containers-sm120
+parent_variant: prefix-kv-reuse-any-source
+backend: any
+status: target_validated
+conditions:
+  component: ae
+  model: InternVLA-A1.5 Revo2 Force 040000
+  prefix_lengths: [358, 365, 377]
+  suffix_shape: [1, 110, 1024]
+  force_history: [1, 10, 6]
+  precision: Native BF16 with FP32 and FP64 islands, ten unchanged Euler steps
+  ownership: Original prefix tensors immutable; new object and four list containers each step
+  update_contract: Attention concatenates new K/V; multi-token DeltaNet replaces conv/recurrent state
+  invalidation: No cross-request reuse; single-token, cache-producing or absent-cache calls use original wrapper
+  platform: RTX5090, Torch2.7.1+cu128, Transformers5.2.0, FLA0.5.2
+implementation_ref: src/vla_inference/adapters/internvla_a15/execution.py:install
+numerical_evidence:
+  - experiments/a15_revo2_20261023/force/c_frozen/graph_mlp_cache_containers/numerics.json
+  - experiments/a15_revo2_20261023/force/c_frozen/graph_mlp_cache_containers/cache_integrity.json
+performance_evidence:
+  - experiments/a15_revo2_20261023/force/c_frozen/decisions.json
+notes: Same contract as the Base child, independently tested at Force suffix110 with a force-only changed-input case. Native prefix was already computed once.

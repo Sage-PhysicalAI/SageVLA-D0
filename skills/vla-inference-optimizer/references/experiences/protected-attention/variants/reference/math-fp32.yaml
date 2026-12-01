@@ -1,0 +1,12 @@
+id: protected-attention-reference-math-fp32
+parent_variant: null
+backend: reference
+status: experimental
+conditions:
+  semantics: Explicit MATH SDPA, autocast disabled, FP32 inputs and output, zero dropout.
+  heads: Hq divisible by Hkv; explicit grouped KV repetition.
+  mask: Boolean True=allowed or additive floating; explicit mask and implicit causality are exclusive.
+  scope: Numerical protection/reference, not a fast kernel or measured speedup.
+implementation_ref: src/vla_inference/ops/reference/attention.py:math_attention_fp32
+numerical_evidence: []
+performance_evidence: []

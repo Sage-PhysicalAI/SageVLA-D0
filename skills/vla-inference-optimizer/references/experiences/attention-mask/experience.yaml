@@ -1,0 +1,15 @@
+id: attention-mask
+title: "Use fixed-capacity attention with dynamic prefix length"
+stage: d
+patterns: [attention, masked_softmax, prefix_mask, dynamic_length]
+components: [vlm, ae]
+preconditions:
+  - Match exact tensor layout, precision, operation order and dependency scope.
+  - Validate numerical equivalence and repeated target timings before selection.
+source:
+  notice_ids: [APACHE-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+  - variants/triton/prefix-only.yaml
+  - variants/triton/prefix-suffix.yaml

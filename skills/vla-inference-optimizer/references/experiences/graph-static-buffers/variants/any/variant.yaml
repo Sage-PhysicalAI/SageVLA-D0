@@ -1,0 +1,12 @@
+id: graph-static-buffers-any-source
+parent_variant: null
+backend: any
+status: experimental
+conditions:
+  - "One CUDA device, stateless tensor callable, fixed shapes/strides/dtypes and unchanged computation."
+  - "Copy new inputs into stable buffers; clone returned outputs; test native fallback and repeated replay."
+  - "Stateful models require adapter-owned reset and cache wrappers; no fusion or packing in stage b."
+implementation_ref: src/vla_inference/runtime/cuda_graph.py:CudaGraphRunner
+numerical_evidence: []
+performance_evidence: []
+notes: Locally implemented; CPU checks do not establish target GPU benefit.

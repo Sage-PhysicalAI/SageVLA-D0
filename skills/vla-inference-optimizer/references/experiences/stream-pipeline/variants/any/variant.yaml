@@ -1,0 +1,12 @@
+id: stream-independent-any
+parent_variant: null
+backend: any
+status: experimental
+conditions:
+  - "Independent branches, explicit input lifetime and no shared-buffer mutation."
+  - "Local helper forks side streams and joins the caller; use outside CUDA Graph capture."
+  - "Layerwise K/V event pipelines and PDL are separate adapter-specific candidates, not implemented by this helper."
+implementation_ref: src/vla_inference/runtime/streams.py:run_independent
+numerical_evidence: []
+performance_evidence: []
+notes: Locally implemented; CPU checks do not establish target GPU benefit.

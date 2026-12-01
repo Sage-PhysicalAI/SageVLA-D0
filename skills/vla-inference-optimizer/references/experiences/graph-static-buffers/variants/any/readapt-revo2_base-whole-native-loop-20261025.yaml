@@ -1,0 +1,47 @@
+id: readapt-revo2_base-whole-native-loop-20261025
+parent_variant: revo2-whole-loop-capture
+backend: any
+status: target_validated
+conditions:
+  model: revo2_base
+  component: ae
+  batch: 1
+  horizon: 50
+  steps: 10
+  prefix_lengths:
+  - 358
+  - 359
+  - 360
+  - 362
+  ae_length: 100
+  precision: native BF16 intermediate; FP32 noise/Euler/output; FP64 time basis
+  hardware: RTX5090 sm120
+  torch: 2.7.1+cu128
+  triton: 3.3.1
+  transformers: 5.2.0
+  fla: 0.5.2
+  feature: whole_native_loop
+  cache: fresh request prefix; serial multtoken AE use_cache=False; no cross-request
+    result reuse
+  performance_scope: Independent/incremental/removal candidate benefit uses fixture0,
+    prefix358. All four families have exact candidate numerical checks and final-combination
+    model/service timing; no isolated per-candidate gain guarantee is inferred for
+    other prefixes.
+  shape_evidence: operators.yaml and acceptance/frontend_operators.yaml; explicit
+    native fallback outside validated operator families
+implementation_ref: src/vla_inference/adapters/internvla_a15/readaptation.py:NativeLoopGraphs
+numerical_evidence:
+- path: experiments/revo2_readapt_20261025/base_final_run/b_numerics.json
+  sha256: 79f53b4cc1b18c49207134cb9002cc3ec9297e42e74ee784e627e34830098063
+- path: experiments/revo2_readapt_20261025/base_final_run/b_lifecycle.json
+  sha256: 5bf7ff9bf8c937b9e9629928c26729f5a4a50c8fd9ee4b7b5b75364243e142a7
+- path: experiments/revo2_readapt_20261025/base_final_run/acceptance/process_service.json
+  sha256: 90e2b860745b6c16bc6a497000f5e7af53c4b5a95b08faf8efe880189322165a
+performance_evidence:
+- path: experiments/revo2_readapt_20261025/base_final_run/acceptance/ablations.json
+  sha256: f97f2a9b2ed253ea50cb0c846a8eef174bd51aeb721ff7cd18228ab1d242b709
+  scope: native a versus graph-only b; six actual metrics
+notes: Full unchanged10-step AE plus Euler, with per-step conditioning/masks/deepcopy
+  and native precision. Vision/VLM remain eager at b; their metadata/mask adaptations
+  belong to c. Static host literals use owned inputs and per-use clones. Separate
+  graph-only server accepted.

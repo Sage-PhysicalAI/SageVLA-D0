@@ -1,0 +1,36 @@
+id: revo2-force-d-vision-rope-sm120-20261025
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  model: revo2_force
+  prefix_lengths:
+  - 358
+  - 365
+  - 377
+  - 383
+  batch: 1
+  steps: 10
+  horizon: 50
+  backend: triton
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+  precision: native BF16 intermediates; FP32 noise/Euler/output; FP64 time basis
+  component: vision
+  feature: vision_rope
+  ae_length: 110
+  shape_evidence: Historical candidate range only; rediscover and validate current
+    input families
+  cache_lifetime: request-local; suffix overwritten; serial; owned public output
+  candidate_probe_prefix: 377
+implementation_ref: src/vla_inference/ops/recipes/revo2/triton/rotary.py:vision_rotary
+numerical_evidence: []
+performance_evidence: []
+notes: Retained candidate; rebuild model integration and validate numerics, benefit
+  and service independently. Historical records are archived; no accepted deployment
+  combination is supplied. See cases/revo2-lessons.md.
+historical_validation:
+  status: target_validated
+  archive_id: internvla_a15_before_readaptation_20261025
+  original_variant: toolkit_before/skills/vla-inference-optimizer/references/experiences/qkv-rope/variants/triton/revo2-force-d-vision-rope-sm120-20261025.yaml
+  sha256: 277d64850dee375b780cb32c20af49153cae101ce58cfe18ba86f69c27955c24
+  scope: Historical integration only; not current adaptation acceptance

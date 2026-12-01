@@ -1,0 +1,8 @@
+{
+  "frozen_before_candidates": true,
+  "numerics": {"normalized_all32_atol": 0, "normalized_all32_rtol": 0, "all10_trajectory_atol": 0, "all10_trajectory_rtol": 0, "physical_actions_atol": 0, "force_atol": 0, "finite_required": true},
+  "reason": "Use the active skill's retained native-order Revo2 bitwise standard; no precision or schedule changes authorized.",
+  "performance": {"operator_minimum_gain_fraction": 0.02, "partition_minimum_gain_fraction": 0.01, "model_minimum_gain_fraction": 0.01, "repeats": 2, "samples_per_repeat": 50, "warmups": 10, "service_maximum_regression_fraction": 0.02, "order": "alternating before-after, after-before; no simultaneous GPU benchmarks"},
+  "scope": "Batch1, three views, horizon50, native10 steps. Four freshly generated synthetic observations, fixture0 tuning, fixtures1-3 held-out; image 360x640 and 240x320. Discover token lengths, native fallback outside bounded graph pool. Offline service acceptance only; no hardware or task success claim.",
+  "exploration_budget": "Experience matches first. Independently screen cache-container sharing, learnable projection hoisting, Vision metadata capture, AE native-order RMS, separate VLM RMS, dual AE MLP; extend for measured residual hotspots and failures. Deferred items retain measured cost and rationale. No causal search-efficiency claim."
+}

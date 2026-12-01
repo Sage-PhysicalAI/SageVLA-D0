@@ -1,0 +1,26 @@
+id: graph-static-buffers
+title: Static buffers and CUDA Graph replay
+stage: b
+patterns:
+- cuda_graph
+- static_buffers
+components:
+- vision
+- vlm
+- ae
+preconditions:
+- Capture-safe fixed shape buckets and stable input/output ownership.
+- Model computation, cache policy, precision and sampling remain unchanged.
+source:
+  notice_ids:
+  - MIT-01
+  - APACHE-01
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/any/variant.yaml
+- variants/any/revo2-whole-loop-capture.yaml
+- variants/any/revo2-base-b-whole-loop-sm120-20261025.yaml
+- variants/any/revo2-force-b-whole-loop-sm120-20261025.yaml
+- variants/any/readapt-revo2_base-whole-native-loop-20261025.yaml
+- variants/any/readapt-revo2_force-whole-native-loop-20261025.yaml

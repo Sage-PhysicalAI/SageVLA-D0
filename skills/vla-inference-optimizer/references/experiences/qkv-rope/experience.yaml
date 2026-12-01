@@ -1,0 +1,30 @@
+id: qkv-rope
+title: Fuse QKV projection and RoPE output writes
+stage: d
+patterns:
+- qkv_rope
+- gemm
+- rope
+components:
+- vlm
+- ae
+- vision
+preconditions:
+- Projection layouts and Q/K/V head groups are known.
+- RoPE pairing, positions, scaling and mask conventions match the target.
+source:
+  notice_ids:
+  - MIT-01
+  - APACHE-01
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/triton/variant.yaml
+- variants/triton/revo2-qknorm-partial-rope.yaml
+- variants/triton/revo2-base-d-qknorm-rope-sm120-20261025.yaml
+- variants/triton/revo2-base-d-vision-rope-sm120-20261025.yaml
+- variants/triton/revo2-force-d-qknorm-rope-sm120-20261025.yaml
+- variants/triton/revo2-force-d-vision-rope-sm120-20261025.yaml
+- variants/triton/readapt-revo2_base-qknorm_rope_ae-20261025.yaml
+- variants/triton/readapt-revo2_base-vision_rope-20261025.yaml
+- variants/triton/readapt-revo2_force-qknorm_rope_ae-20261025.yaml

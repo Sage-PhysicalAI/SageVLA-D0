@@ -1,0 +1,6 @@
+interface:
+  display_name: "VLA Inference Optimizer"
+  short_description: "Profile, adapt and validate VLA inference optimizations"
+  default_prompt: "Use $vla-inference-optimizer to inspect the model, establish a frozen baseline, adapt CUDA Graph execution, then validate experience-guided structural and operator optimizations."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,276 @@
+{
+  "experiments/revo2_readapt_20261025/base_final_run": {
+    "schema_version": 1,
+    "facts": {
+      "model": "revo2_base",
+      "hardware": [
+        {
+          "name": "NVIDIA GeForce RTX 5090",
+          "compute_capability": null
+        }
+      ],
+      "packages": {
+        "fla-core": "0.5.2",
+        "flash-linear-attention": "0.5.2",
+        "torch": "2.7.1+cu128",
+        "transformers": "5.2.0",
+        "triton": "3.3.1"
+      },
+      "batch_sizes": [
+        1
+      ],
+      "prefix_lengths": [
+        358,
+        359,
+        360,
+        362
+      ],
+      "configured_horizon": 50,
+      "configured_steps": 10,
+      "configured_dtype": "bfloat16",
+      "observed_output_shapes": [
+        [
+          1,
+          50,
+          32
+        ]
+      ],
+      "observed_trajectory_lengths": [
+        10
+      ],
+      "checkpoint": {
+        "${CHECKPOINT_ROOT}/config.json": "4b05ed98b0f6a3f86406c71b4c30b38cfd0d9c95779ef190ff0dfee0b9c7e751",
+        "${CHECKPOINT_ROOT}/model.safetensors": "9a49a03b16c52540360f2a93eee0373b0e14f827b7eb936a565c62288993a138",
+        "${CHECKPOINT_ROOT}/stats.json": "13c883af7495228f9ece86a2ddfdf0feb68cd292234008c20b56b6b404e10aee",
+        "${CHECKPOINT_ROOT}/train_config.json": "d49f3001cf31bdf89d7950595780ebba0381541e480f4d3098844945d65dadb1"
+      },
+      "source_root": null,
+      "imported_source_manifest": "acceptance/provenance.json"
+    },
+    "numerics": {
+      "status": "recorded",
+      "passed": true,
+      "check_count": 429,
+      "max_abs": 0.0,
+      "atol_values": [
+        0
+      ],
+      "rtol_values": [
+        0
+      ]
+    },
+    "declared_criteria": {
+      "frozen_before_candidates": true,
+      "numerics": {
+        "normalized_all32_atol": 0,
+        "normalized_all32_rtol": 0,
+        "all10_trajectory_atol": 0,
+        "all10_trajectory_rtol": 0,
+        "physical_actions_atol": 0,
+        "force_atol": 0,
+        "finite_required": true
+      },
+      "reason": "Use the active skill's retained native-order Revo2 bitwise standard; no precision or schedule changes authorized.",
+      "performance": {
+        "operator_minimum_gain_fraction": 0.02,
+        "partition_minimum_gain_fraction": 0.01,
+        "model_minimum_gain_fraction": 0.01,
+        "repeats": 2,
+        "samples_per_repeat": 50,
+        "warmups": 10,
+        "service_maximum_regression_fraction": 0.02,
+        "order": "alternating before-after, after-before; no simultaneous GPU benchmarks"
+      },
+      "scope": "Batch1, three views, horizon50, native10 steps. Four freshly generated synthetic observations, fixture0 tuning, fixtures1-3 held-out; image 360x640 and 240x320. Discover token lengths, native fallback outside bounded graph pool. Offline service acceptance only; no hardware or task success claim.",
+      "exploration_budget": "Experience matches first. Independently screen cache-container sharing, learnable projection hoisting, Vision metadata capture, AE native-order RMS, separate VLM RMS, dual AE MLP; extend for measured residual hotspots and failures. Deferred items retain measured cost and rationale. No causal search-efficiency claim."
+    },
+    "missing_fields": [],
+    "sources": [
+      {
+        "path": "acceptance/provenance.json",
+        "sha256": "8cb938c72348144c3ac72a6fc25a0cf0c2386760aedc2283824c9870175d43f4"
+      },
+      {
+        "path": "inputs.json",
+        "sha256": "67fd9a719abfebbeac32f2535784d00afed0dc95e35cb91e30b01efe621d88c0"
+      },
+      {
+        "path": "acceptance/numerics.json",
+        "sha256": "a21a75e980977dcad0a44d6c65695325cf5c346405ce7445a322b91affedd111"
+      },
+      {
+        "path": "acceptance/shape_measurements.json",
+        "sha256": "b66e591698c28af164c764d984ae3f02a4743a3862bc9f052537014ef3d91f96"
+      },
+      {
+        "path": "isolated_operators.json",
+        "sha256": "838368548978c29cd3ff01f708feb6642641c44c2fbd5ed31bb766d158203c47"
+      },
+      {
+        "path": "acceptance/witness_measurements.json",
+        "sha256": "e5476603176360ec6e0846a5ee11bf4c7ab15721ad7f20e9c5b0a115e7f6e065"
+      },
+      {
+        "path": "acceptance/ablations.json",
+        "sha256": "f97f2a9b2ed253ea50cb0c846a8eef174bd51aeb721ff7cd18228ab1d242b709"
+      }
+    ],
+    "scope": "This run only; configured values are separate from observations",
+    "indexed_sources": [
+      "94fcf4102637dc112818faed",
+      "f97d6b4af2713d1932669e69",
+      "e42abdd0bdc7b67bd2368000",
+      "b864f80a36d34721e31c2d91",
+      "9317c9686e4e8fe94e506a78",
+      "696e437b9d5c3c8ee7a6ec01",
+      "64280bbf03b3b41a2ba151e8",
+      "b47926ffa7b73ca7dcbf9ca0"
+    ],
+    "current_target_validation": "not_run",
+    "publication": {
+      "kind": "sanitized_derived_context",
+      "changes": [
+        "Machine-local source root omitted.",
+        "Checkpoint paths replaced with symbolic root and basename; original file hashes retained."
+      ],
+      "original_sources": "See indexed_sources for hashes and external locators. This summary is not a raw evidence artifact."
+    }
+  },
+  "experiments/revo2_readapt_20261025/force": {
+    "schema_version": 1,
+    "facts": {
+      "model": "revo2_force",
+      "hardware": [
+        {
+          "name": "NVIDIA GeForce RTX 5090",
+          "compute_capability": null
+        }
+      ],
+      "packages": {
+        "fla-core": "0.5.2",
+        "flash-linear-attention": "0.5.2",
+        "torch": "2.7.1+cu128",
+        "transformers": "5.2.0",
+        "triton": "3.3.1"
+      },
+      "batch_sizes": [
+        1
+      ],
+      "prefix_lengths": [
+        358,
+        359,
+        360,
+        362
+      ],
+      "configured_horizon": 50,
+      "configured_steps": 10,
+      "configured_dtype": "bfloat16",
+      "observed_output_shapes": [
+        [
+          1,
+          50,
+          32
+        ]
+      ],
+      "observed_trajectory_lengths": [
+        10
+      ],
+      "checkpoint": {
+        "${CHECKPOINT_ROOT}/config.json": "3fefbe0948ff7ae394abc9ed291694d543ddd89925e2060ee555856c7057b842",
+        "${CHECKPOINT_ROOT}/model.safetensors": "86ae6a4a6395f73f2af37dc276de30d0c3412281338781bfda1d5f91478d20cc",
+        "${CHECKPOINT_ROOT}/stats.json": "cc9f81efe24c28a538981bddd8784da9754a5f9a77b346f2db3a44df76b9f868",
+        "${CHECKPOINT_ROOT}/train_config.json": "2019bfbcd0cd09cb4201a37024acc0c4084ffd43bc53bd835d8e4d032db147f6"
+      },
+      "source_root": null,
+      "imported_source_manifest": "acceptance/provenance.json"
+    },
+    "numerics": {
+      "status": "recorded",
+      "passed": true,
+      "check_count": 441,
+      "max_abs": 0.0,
+      "atol_values": [
+        0
+      ],
+      "rtol_values": [
+        0
+      ]
+    },
+    "declared_criteria": {
+      "frozen_before_candidates": true,
+      "numerics": {
+        "normalized_all32_atol": 0,
+        "normalized_all32_rtol": 0,
+        "all10_trajectory_atol": 0,
+        "all10_trajectory_rtol": 0,
+        "physical_actions_atol": 0,
+        "force_atol": 0,
+        "finite_required": true
+      },
+      "reason": "Use the active skill's retained native-order Revo2 bitwise standard; no precision or schedule changes authorized.",
+      "performance": {
+        "operator_minimum_gain_fraction": 0.02,
+        "partition_minimum_gain_fraction": 0.01,
+        "model_minimum_gain_fraction": 0.01,
+        "repeats": 2,
+        "samples_per_repeat": 50,
+        "warmups": 10,
+        "service_maximum_regression_fraction": 0.02,
+        "order": "alternating before-after, after-before; no simultaneous GPU benchmarks"
+      },
+      "scope": "Batch1, three views, horizon50, native10 steps. Four freshly generated synthetic observations, fixture0 tuning, fixtures1-3 held-out; image 360x640 and 240x320. Discover token lengths, native fallback outside bounded graph pool. Offline service acceptance only; no hardware or task success claim.",
+      "exploration_budget": "Experience matches first. Independently screen cache-container sharing, learnable projection hoisting, Vision metadata capture, AE native-order RMS, separate VLM RMS, dual AE MLP; extend for measured residual hotspots and failures. Deferred items retain measured cost and rationale. No causal search-efficiency claim."
+    },
+    "missing_fields": [],
+    "sources": [
+      {
+        "path": "acceptance/provenance.json",
+        "sha256": "b1bdb5dd6a8b3cc2470ce78f69fc3d22c20a5f1dff22ab413eb37ce4190f8c58"
+      },
+      {
+        "path": "inputs.json",
+        "sha256": "b5ae5cdfac45e2f10017cde01977d5b2687e43d47994a00cc9c2f712ec5c32d3"
+      },
+      {
+        "path": "acceptance/numerics.json",
+        "sha256": "ad386dc2be6f504d7ad6fa6f267bf544c50f7ccbf3a10b1e0a7be497e10cdd05"
+      },
+      {
+        "path": "acceptance/shape_measurements.json",
+        "sha256": "d27be35568c03e2a8518f2c9dd7da706d6c5fbd107def204bc3cff593f00f062"
+      },
+      {
+        "path": "isolated_operators.json",
+        "sha256": "5cac9217bd07a0842940312b2615b2bbbd39eb6de60e82205385d7ddf403ed40"
+      },
+      {
+        "path": "acceptance/witness_measurements.json",
+        "sha256": "0551edea1f49af1c8b3183387f747a7aa414fdef0744018ab9eb544dd6be1f90"
+      },
+      {
+        "path": "acceptance/ablations.json",
+        "sha256": "239e590687db72611fac7d4127ae303e326924673a785d9f852a10fdf6f2e385"
+      }
+    ],
+    "scope": "This run only; configured values are separate from observations",
+    "indexed_sources": [
+      "c0e28b8181b09fed81c1789e",
+      "fcd2c56505d3fd1e18468046",
+      "a9c992d93cf5a158714b0c51",
+      "ed6a51e91cf5b4f8c7a25bb5",
+      "47460d6e59583fb28f572fa4",
+      "97f512e6c4b9d32db3822a85",
+      "323532f0601d03a9b2ea5591",
+      "b47926ffa7b73ca7dcbf9ca0"
+    ],
+    "current_target_validation": "not_run",
+    "publication": {
+      "kind": "sanitized_derived_context",
+      "changes": [
+        "Machine-local source root omitted.",
+        "Checkpoint paths replaced with symbolic root and basename; original file hashes retained."
+      ],
+      "original_sources": "See indexed_sources for hashes and external locators. This summary is not a raw evidence artifact."
+    }
+  }
+}

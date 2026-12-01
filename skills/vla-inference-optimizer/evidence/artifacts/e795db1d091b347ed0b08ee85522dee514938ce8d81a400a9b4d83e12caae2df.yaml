@@ -1,0 +1,42 @@
+id: revo2-force-d-gdn-layout-sm120-20261025
+parent_variant: revo2-gdn-short-native-rounded
+backend: triton
+status: target_validated
+conditions:
+  model: revo2_force
+  prefix_lengths:
+  - 358
+  - 365
+  - 377
+  - 383
+  batch: 1
+  steps: 10
+  horizon: 50
+  backend: triton
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+  precision: native BF16 intermediates; FP32 noise/Euler/output; FP64 time basis
+  component: ae
+  feature: gdn_layout
+  ae_length: 110
+  independent_performance_prefix: 377
+  shape_evidence: four-family numerical and final-combination timing; standalone feature
+    timing at377 only
+  cache_lifetime: request-local; suffix overwritten; serial; owned public output
+  native_l2_plan:
+    BT: 8
+    num_warps: 2
+  heads: 16
+  head_dim: 128
+  chunk: 64
+  initial_state: none
+  final_state: unconsumed
+  excludes: VLM/recurrent decode/consumed final state
+implementation_ref: src/vla_inference/adapters/internvla_a15/kernels/triton/exact.py:split_l2
+numerical_evidence:
+- docs/evidence/revo2_graph_upgrade_20261025.json#/models/revo2_force/candidates/d_gdn_layout/numerics
+performance_evidence:
+- docs/evidence/revo2_graph_upgrade_20261025.json#/models/revo2_force/candidates/d_gdn_layout
+integration_evidence: docs/evidence/revo2_graph_upgrade_20261025.json#/models/revo2_force/fresh_process_services
+notes: Model-specific evidence only. Optional structures depend on the declared atomic
+  adapter; internal core subchanges have no separate benefit claim. See the evidence
+  for independent/removal decision, raw repeats and final combination.

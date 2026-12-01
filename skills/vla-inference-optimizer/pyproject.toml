@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vla-inference-toolkit"
+version = "0.1.0"
+description = "Evidence-driven VLA optimization workflows and backend-specific operator implementations"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6"]
+
+[project.optional-dependencies]
+reference = ["torch>=2.3", "numpy>=1.24"]
+triton = ["torch>=2.3", "triton>=3.3"]
+tilelang = ["torch>=2.3", "tilelang"]
+test = ["pytest>=8", "numpy>=1.24", "torch>=2.3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSES/*.txt"]
+
+[tool.setuptools.package-data]
+vla_inference = ["adapters/**/*.yaml", "ops/backends/**/README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

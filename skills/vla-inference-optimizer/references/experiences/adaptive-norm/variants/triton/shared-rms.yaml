@@ -1,0 +1,12 @@
+id: adaptive-norm-triton-shared-rms
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  semantics: "kind=rms; shared scale/shift [K]; explicit epsilon; no implicit learned gamma"
+  dtype: FP16/BF16; FP32 additionally supported for non-GEMM kernels
+  layout: contiguous
+  evidence_scope: CPU tests only; no measured target GPU performance
+implementation_ref: src/vla_inference/ops/backends/triton/norm.py:normalize
+numerical_evidence: []
+performance_evidence: []

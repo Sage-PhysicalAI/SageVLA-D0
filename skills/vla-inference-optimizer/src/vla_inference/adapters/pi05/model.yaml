@@ -1,0 +1,14 @@
+model: pi05
+status: source_reviewed_not_integrated
+source_revision: eb46c8d8ccf5216fd4bb71a48429f2da9dcf36a0
+components: [preprocessing, vision, vlm, ae, postprocessing]
+source_contract:
+  images: [views, 224, 224, 3]
+  noise: [chunk_size, 32]
+  actions: [chunk_size, 32]
+  dtype: bfloat16
+  denoising_steps: 10
+onboarding:
+  - Supply external source, checkpoint, processor and frozen real fixtures.
+  - Inspect dynamic task and discrete state token shapes and masks.
+  - Implement ModelAdapter and all four latency boundaries before stage completion.

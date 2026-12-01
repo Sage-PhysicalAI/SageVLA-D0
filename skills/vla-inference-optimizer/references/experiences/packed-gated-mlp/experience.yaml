@@ -1,0 +1,26 @@
+id: packed-gated-mlp
+title: Interleave gate/up weights and fuse gated MLP work
+stage: d
+patterns:
+- gated_mlp
+- gemm
+- weight_layout
+components:
+- vlm
+- ae
+preconditions:
+- Gate/up branches share the input and their activation and bias conventions are known.
+- Packing cost, extra memory and weight lifecycle are included in acceptance.
+source:
+  notice_ids:
+  - MIT-01
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/triton/variant.yaml
+- variants/triton/silu.yaml
+- variants/triton/revo2-dual-mlp-ae-rounded.yaml
+- variants/triton/revo2-base-d-dual-mlp-sm120-20261025.yaml
+- variants/triton/revo2-force-d-dual-mlp-sm120-20261025.yaml
+- variants/triton/readapt-revo2_base-dual_mlp-20261025.yaml
+- variants/triton/readapt-revo2_force-dual_mlp-20261025.yaml

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+.agents/skills/
+experiments/*/
+!experiments/README.md
+*.safetensors
+*.pkl
+*.pt
+*.ncu-rep
+*.nsys-rep

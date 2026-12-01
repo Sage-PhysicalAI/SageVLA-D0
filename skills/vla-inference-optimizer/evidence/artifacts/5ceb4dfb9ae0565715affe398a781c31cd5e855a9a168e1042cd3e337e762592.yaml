@@ -1,0 +1,33 @@
+id: revo2-force-b-whole-loop-sm120-20261025
+parent_variant: revo2-whole-loop-capture
+backend: any
+status: target_validated
+conditions:
+  native_step_work_preserved: true
+  component: ae
+  model: revo2_force
+  feature: whole_loop
+  batch: 1
+  horizon: 50
+  steps: 10
+  prefix_lengths:
+  - 358
+  - 365
+  - 377
+  - 383
+  ae_length: 110
+  independent_performance_prefix: 377
+  shape_evidence: four-family numerical and final-combination timing; standalone feature
+    timing at377 only
+  platform: SM120-Torch2.7.1cu128-Triton3.3.1-Transformers5.2.0-FLA0.5.2
+  cache_lifetime: request-local; suffix overwritten; serial; owned public output
+  precision: native BF16 intermediates; FP32 noise/Euler/output; FP64 time basis
+implementation_ref: src/vla_inference/adapters/internvla_a15/graph/capture_only.py:InternVLAA15CaptureOnly
+numerical_evidence:
+- docs/evidence/revo2_graph_upgrade_20261025.json#/models/revo2_force/stages/b/numerics
+performance_evidence:
+- docs/evidence/revo2_graph_upgrade_20261025.json#/models/revo2_force/stages/b
+integration_evidence: docs/evidence/revo2_graph_upgrade_20261025.json#/models/revo2_force/fresh_process_services
+notes: Model-specific evidence only. Optional structures depend on the declared atomic
+  adapter; internal core subchanges have no separate benefit claim. See the evidence
+  for independent/removal decision, raw repeats and final combination.

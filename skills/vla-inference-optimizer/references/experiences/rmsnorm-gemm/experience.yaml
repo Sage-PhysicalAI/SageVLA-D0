@@ -1,0 +1,11 @@
+id: rmsnorm-gemm
+title: "Fold RMSNorm scale and combine row factors with GEMM"
+stage: d
+patterns: ["rmsnorm","norm_gemm","gemm"]
+components: ["vlm","ae"]
+preconditions: ["Rowwise RMS normalization, exact epsilon and affine scale convention are known.","Weight is fixed for scale folding; multiplication order and casts are validated."]
+source:
+  notice_ids: [MIT-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants: [variants/triton/variant.yaml]

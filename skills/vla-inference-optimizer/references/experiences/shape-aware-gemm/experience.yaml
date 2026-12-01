@@ -1,0 +1,23 @@
+id: shape-aware-gemm
+title: Component-specific GEMM tiling and layout
+stage: d
+patterns:
+- gemm
+- weight_layout
+- tiling
+components:
+- vision
+- vlm
+- ae
+preconditions:
+- Measure concrete M/N/K, layout and invocation count for each component.
+- Match residual/gating semantics and hardware before comparing kernel variants.
+source:
+  notice_ids:
+  - MIT-01
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/triton/ae-short.yaml
+- variants/triton/vlm-prefix.yaml
+- variants/triton/revo2-force-d-force-down16-sm120-20261025.yaml

@@ -1,0 +1,23 @@
+id: prefix-kv-reuse
+title: Reuse invariant prefix K/V within denoising
+stage: c
+patterns:
+- prefix_kv
+- cross_step_reuse
+components:
+- vlm
+- ae
+preconditions:
+- Prefix cannot attend to changing action suffix and remains invariant across steps.
+- Position, mask, state/force/history and normalization dependencies are unchanged.
+source:
+  notice_ids:
+  - MIT-01
+  - APACHE-01
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/any/variant.yaml
+- variants/any/internvla-base-containers.yaml
+- variants/any/internvla-force-containers.yaml
+- variants/any/readapt-revo2_base-cache_containers-20261025.yaml

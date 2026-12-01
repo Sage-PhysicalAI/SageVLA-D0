@@ -1,0 +1,14 @@
+id: affine-composition
+title: "Compose adjacent fixed affine projections offline"
+stage: c
+patterns: [affine_composition, invariant_hoisting, weight_layout]
+components: [ae]
+preconditions:
+  - Match exact tensor layout, precision, operation order and dependency scope.
+  - Validate numerical equivalence and repeated target timings before selection.
+source:
+  notice_ids: [MIT-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+  - variants/any/fixed-affine-chain.yaml

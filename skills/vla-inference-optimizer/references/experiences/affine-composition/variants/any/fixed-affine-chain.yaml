@@ -1,0 +1,12 @@
+id: affine-composition-any-fixed-affine-chain
+parent_variant: null
+backend: any
+status: experimental
+conditions:
+  semantics: "No activation/norm/gate/dropout/quantization between affine maps; frozen weights and biases"
+  dtype: explicit target dtype
+  layout: contiguous
+  evidence_scope: CPU tests only; no measured target GPU performance
+implementation_ref: src/vla_inference/ops/transforms.py:compose_affine
+numerical_evidence: []
+performance_evidence: []

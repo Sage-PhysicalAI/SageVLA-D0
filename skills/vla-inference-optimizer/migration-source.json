@@ -1,0 +1,12 @@
+{
+  "source_root": null,
+  "source_revision": "602b20e326e8e4b1831227d18ffb3a8596d840cf",
+  "source_dirty": false,
+  "layout": "Original skills/vla-inference-optimizer contents promoted to toolkit root; other tracked files retain their paths.",
+  "external_experiments_root": null,
+  "external_history_root": null,
+  "legacy_revo2_target_root": null,
+  "scope": "Tracked source imported and resource entrypoints parameterized; selected non-sensitive historical evidence bundled with an integrity index. Original hashes retained for external-only evidence. No model assets, source snapshots, Git metadata, caches or complete experiment trees.",
+  "source_project": "vla-inference-toolkit",
+  "public_distribution": "Machine-local roots omitted. External artifacts are not publicly hosted by this bundle; owners can supply local paths to the evidence checker."
+}

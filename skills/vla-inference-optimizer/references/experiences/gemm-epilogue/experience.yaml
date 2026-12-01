@@ -1,0 +1,25 @@
+id: gemm-epilogue
+title: Fuse GEMM bias activation adaptive gate and residual
+stage: d
+patterns:
+- gemm
+- bias_activation
+- gated_residual
+- gemm_fusion
+components:
+- vision
+- vlm
+- ae
+preconditions:
+- Match exact tensor layout, precision, operation order and dependency scope.
+- Validate numerical equivalence and repeated target timings before selection.
+source:
+  notice_ids:
+  - MIT-01
+  - APACHE-01
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+- variants/triton/bias-gelu.yaml
+- variants/triton/adaptive-residual.yaml
+- variants/triton/revo2-base-d-attn-gate-sm120-20261025.yaml

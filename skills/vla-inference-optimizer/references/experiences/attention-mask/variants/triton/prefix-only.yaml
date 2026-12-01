@@ -1,0 +1,12 @@
+id: attention-mask-triton-prefix-only
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  semantics: "prefix_capacity=N; one dynamic int32 scalar logical key count; no causal suffix"
+  dtype: FP16/BF16; FP32 additionally supported for non-GEMM kernels
+  layout: contiguous
+  evidence_scope: CPU tests only; no measured target GPU performance
+implementation_ref: src/vla_inference/ops/backends/triton/attention.py:masked_softmax
+numerical_evidence: []
+performance_evidence: []

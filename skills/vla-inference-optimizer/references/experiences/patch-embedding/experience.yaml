@@ -1,0 +1,14 @@
+id: patch-embedding
+title: "Fuse NHWC patch gathering projection bias and position"
+stage: d
+patterns: [patch_embed, vision, gemm, position_embedding]
+components: [vision]
+preconditions:
+  - Match exact tensor layout, precision, operation order and dependency scope.
+  - Validate numerical equivalence and repeated target timings before selection.
+source:
+  notice_ids: [MIT-01, APACHE-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+  - variants/triton/nhwc-no-padding.yaml

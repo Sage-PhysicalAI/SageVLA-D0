@@ -1,0 +1,12 @@
+id: gemm-epilogue-triton-adaptive-residual
+parent_variant: null
+backend: triton
+status: experimental
+conditions:
+  semantics: "activation=none; gate [N] or [M,N]; residual [M,N]; bias is gated too"
+  dtype: FP16/BF16; FP32 additionally supported for non-GEMM kernels
+  layout: contiguous
+  evidence_scope: CPU tests only; no measured target GPU performance
+implementation_ref: src/vla_inference/ops/backends/triton/linear.py:linear
+numerical_evidence: []
+performance_evidence: []

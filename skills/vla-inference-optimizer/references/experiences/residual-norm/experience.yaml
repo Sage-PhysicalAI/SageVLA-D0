@@ -1,0 +1,14 @@
+id: residual-norm
+title: "Fuse rounded residual addition and normalization"
+stage: d
+patterns: [residual_norm, layernorm, rmsnorm, norm_fusion]
+components: [vision, vlm, ae]
+preconditions:
+  - Match exact tensor layout, precision, operation order and dependency scope.
+  - Validate numerical equivalence and repeated target timings before selection.
+source:
+  notice_ids: [MIT-01, APACHE-01]
+  local_case: cases/portable.md
+validation_status: experimental
+variants:
+  - variants/triton/rounded-sum.yaml
