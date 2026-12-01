@@ -34,46 +34,11 @@ rejection reasons as well.
 - `experiments/`: actual configurations and measurements; large run artifacts are excluded from version control by default.
 - `tests/`, `benchmarks/`, `examples/`: behavioral checks, measurement entrypoints, and integration examples.
 
-The library contains 19 experience families, with generic and Revo2-specific
-Triton implementations: RMSNorm/LayerNorm, adaptive and residual normalization,
-GEMM postprocessing/FP32 Split-K, RMS factors with GEMM, packed gated MLP,
-QKV+RoPE, dynamic-prefix softmax, positional concatenation, and vision patch
-projection. It also includes weight conversion, time-conditioning precomputation,
-KV caching within a request, stream scheduling for independent branches,
-FP32 attention references, and precision-preservation guidance.
-
-Implementations, case metadata, and applicability conditions are local to this
-directory. Generic tools work without the original project. Model-specific
-entrypoints require external model source, weights, and service APIs; some
-original historical evidence is not distributed. Generic experience families
-remain `experimental`, while model variants record their status against
-independent evidence. CPU interpretation and offline CUDA compilation do not
-establish GPU numerical or performance acceptance. See the
-[implementation map](references/source-map.md),
-[operator contracts](docs/operator_contracts.md), and
-[validation record](docs/portable_validation.md).
-
-Revo2 retains standalone native integration, whole-loop Graph/cache structure
-experience, and operator candidates that preserve native rounding. Earlier
-complete optimized adapters and best configurations have been archived. This
-directory contains later re-adaptation implementations and selected historical
-evidence; those results do not establish acceptance on a new target. Complete
-Pi05 loading and TileLang kernels are not provided; unavailable backends fail
-explicitly.
-
-For example, probe an AE normalization/GEMM candidate in the model environment:
-
-```bash
-python benchmarks/benchmark_fusions.py --backend triton --device cuda --dtype bfloat16 \
-  --component ae --m 50 --k 1024 --n 2560 --atol 0.03 --rtol 0.03 \
-  --samples 100 --repeats 3 --output experiments/probe/rms_gemm.json
-```
-
-These tolerances are demonstration values for synthetic inputs; agree on the
-target model's tolerances in advance. The microbenchmark checks numerics before
-timing and records raw latency samples and environment details. Numerical
-failure prevents timing. All six stage metrics still require actual model and
-service measurements.
+The toolkit includes an optimization experience library and tools for CUDA Graphs,
+execution structure, and operator optimization. Codex searches for applicable
+recipes for the target model and validates them before deciding which to retain.
+See the [implementation map](references/source-map.md) for scope and limitations,
+and the [validation guide](docs/validation.md) for validation methods.
 
 ## How to invoke
 
