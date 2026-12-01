@@ -180,6 +180,9 @@ class NativeLoopGraphs:
     def sample(self,*args,**kwargs):
         import torch
         with self.lease, torch.no_grad():
+            # Diagnostics belong to this request, including native fallbacks.
+            self.last_trajectory = []
+            self.last_cache_integrity = None
             if tuple(getattr(self.model.config,k) for k in self.contract_fields)!=self.contract:
                 self.pool.fallback('configuration changed')
                 with self.native_path():

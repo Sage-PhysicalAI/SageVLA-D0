@@ -186,8 +186,12 @@ def test_capacity_fallback_happens_before_prefix_allocation():
     graph.pool[('already captured',)]=None
     graph.native_path=nullcontext
     graph.native=lambda *args,**kw:'native'
+    graph.last_trajectory=[torch.ones(1)]
+    graph.last_cache_integrity=('previous request',)
     def forbidden(*args,**kw):
         raise AssertionError('prefix should not run for an over-capacity shape')
     graph.prefix=forbidden
     assert graph.sample(None,None,torch.ones(1,361,dtype=torch.int64),None,torch.zeros(1,32))=='native'
     assert graph.pool.fallbacks=={'shape capacity':1}
+    assert graph.last_trajectory==[]
+    assert graph.last_cache_integrity is None

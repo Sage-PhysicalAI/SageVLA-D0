@@ -223,9 +223,12 @@ def candidate_trials(args,adapter,wire,obs,batches,gold,trajectories):
                             trajectory=[numerics(a,b) for a,b in zip(trajectories[i],states)]))
                 record['numerics']=checks
                 record['dispatch_audit']=audit
+                record['fallbacks']=dict(cfg.graph.pool.fallbacks)
                 if stage=='d' and feature=='dual_mlp' and not any(':dual_mlp:' in key for key in audit):
                     raise RuntimeError('Requested dual MLP candidate did not dispatch')
-                if any(not x['output']['passed'] or x['steps']!=10 or not all(v['passed'] for v in x['trajectory']) for x in checks):
+                if record['fallbacks']:
+                    record.update(status='rejected',reason='candidate coverage failure: native fallback on validation inputs')
+                elif any(not x['output']['passed'] or x['steps']!=10 or not all(v['passed'] for v in x['trajectory']) for x in checks):
                     record.update(status='rejected',reason='bitwise native trajectory/output failure')
                 else:
                     cfg.clear()
