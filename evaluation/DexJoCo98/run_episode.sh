@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One GPU, official rand_obj closed loop, one fresh results directory per run.
 set -eo pipefail
-usage() { echo "Usage: run_episode.sh TASK NEW_OUTPUT_DIRECTORY [--checkpoint FILE] [--episodes N]"; }
+usage() { echo "Usage: run_episode.sh TASK NEW_OUTPUT_DIRECTORY [--checkpoint PATH] [--episodes N]"; }
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then usage; exit 0; fi
 if (( $# < 2 )); then usage >&2; exit 2; fi
 task=$1

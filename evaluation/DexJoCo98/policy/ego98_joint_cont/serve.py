@@ -10,6 +10,7 @@ import torch
 from ego98_joint.eval_prompt import PROMPT_CONTRACT, action_only_eval
 from ego98_posttrain.serve import TaskPolicy, serve
 
+from benchmark_checkpoint import load_checkpoint
 from .contract import ContinuousImageChatPipeline as ImageChatPipeline, require_complete_student_shapes
 from .evaluation_contract import TASKS, evaluation_metadata
 from .policy import construct
@@ -21,7 +22,7 @@ class JointTaskPolicy(TaskPolicy):
             raise ValueError("stepcurve_seed_prompt")
         self.eval_seed = seed
         # This is a new inference load, not a training restart or an old gate rerun.
-        payload = torch.load(checkpoint, mmap=True, map_location="cpu", weights_only=False)
+        payload = load_checkpoint(checkpoint)
         self.metadata = evaluation_metadata(payload, task, checkpoint)
         self.robot_type = self.metadata["statistics_key"]
         torch.manual_seed(self.eval_seed)

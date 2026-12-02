@@ -32,7 +32,7 @@ def main():
         if args.task_id:
             parser.error("DexVerse uses one shared policy for its 19 tasks")
         server, vendor = suite / "serve98.py", suite / "vendor"
-        checkpoint = CHECKPOINT_ROOT / "dexverse/checkpoint.pt"
+        checkpoint = CHECKPOINT_ROOT / "dexverse"
     paths = [server.parent, vendor, suite, ROOT / "src", ROOT / "d0_runtime"]
     deps = os.environ.get("D0_POLICY_DEPS")
     if deps:

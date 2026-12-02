@@ -6,15 +6,19 @@ This branch contains the 98-dimensional InternVLA-D0 pretraining model and the i
 
 The weights archive contains `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Set `D0_CKPT_ROOT` to its local directory or pass a checkpoint file explicitly. Each benchmark checkpoint contains its normalization statistics. The README alongside the weights lists pinned backbone downloads and official simulator assets.
 
-The table lists the published defaults. To evaluate a compatible checkpoint from another training step, pass `--checkpoint /path/to/checkpoint.pt` to `pretrain/load_student.py` or `evaluation/serve_sim_policy.py`. For DexJoCo, pass the same `--checkpoint` option after the two positional episode arguments. The reported step comes from the selected checkpoint.
+Each policy directory contains `model.safetensors` (student parameters and buffers), `config.json` (policy metadata) and `stats.json` (normalization keyed by embodiment). The two pretraining checkpoints use per-source normalization in their data adapters and have no shared statistics table; their `stats.json` contains JSON `null`. The benchmark packages retain their original statistics. The Qwen processor/tokenizer and Wan dependencies are installed separately as described below.
+
+All four entry points also accept an explicit path to a trusted full training `.pt` file. To export a checkpoint yourself, run `python d0_runtime/export_checkpoint.py checkpoint.pt new_policy_directory`. Exact training continuation uses the full checkpoint.
+
+The table lists the published defaults. To evaluate a compatible checkpoint from another training step, pass `--checkpoint /path/to/policy_directory` to `pretrain/load_student.py` or `evaluation/serve_sim_policy.py`. For DexJoCo, pass the same `--checkpoint` option after the two positional episode arguments. The reported step comes from the selected checkpoint.
 
 | Model | Initialization → saved step | Path below the prefix | Model input and output |
 |---|---|---|---|
-| Pretrain | PT v6, 485k | `pretrain/485000/checkpoint.pt` | Text state, 98D student, 951 entries. Last complete save before the voluntary pause. |
-| Pretrain | PT v4, 350k | `pretrain/350000/checkpoint.pt` | Text state. Initialization used by the DexJoCo and LIBERO branches. |
-| DexJoCo | 350k → 200k | `dexjoco/checkpoint.pt` | Continuous state, trained projection, 953 entries. One checkpoint for single and dual arms. |
-| DexVerse | 200k → 60k | `dexverse/checkpoint.pt` | Shared 19-task text-state policy. Shadow wrist and finger commands. |
-| Bench2Dex | 200k or 310k → 10k | `bench2dex/taskNN/checkpoint.pt` | 26 single-task policies with robot-specific joint maps. Tasks 26 and 32 use 200k. The remaining 24 use 310k. |
+| Pretrain | PT v6, 485k | `pretrain/485000/` | Text state, 98D student, 951 entries. Last complete save before the voluntary pause. |
+| Pretrain | PT v4, 350k | `pretrain/350000/` | Text state. Initialization used by the DexJoCo and LIBERO branches. |
+| DexJoCo | 350k → 200k | `dexjoco/` | Continuous state, trained projection, 953 entries. One checkpoint for single and dual arms. |
+| DexVerse | 200k → 60k | `dexverse/` | Shared 19-task text-state policy. Shadow wrist and finger commands. |
+| Bench2Dex | 200k or 310k → 10k | `bench2dex/taskNN/` | 26 single-task policies with robot-specific joint maps. Tasks 26 and 32 use 200k. The remaining 24 use 310k. |
 
 The Bench2Dex [task index](evaluation/Bench2Dex/tasks.json) maps each task to its checkpoint, policy and official dataset directory name.
 

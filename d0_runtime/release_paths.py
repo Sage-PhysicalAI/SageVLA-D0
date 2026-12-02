@@ -22,4 +22,4 @@ WAN = asset_path("D0_WAN_PATH", _models / "Wan2.2-TI2V-5B", _pt_models / "Wan2.2
 
 
 def dexjoco_checkpoint():
-    return CHECKPOINT_ROOT / "dexjoco/checkpoint.pt"
+    return CHECKPOINT_ROOT / "dexjoco"
