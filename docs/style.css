@@ -268,3 +268,17 @@ thead { background: var(--accent); }
   .source-bars li { grid-template-columns: minmax(7rem, 42%) 1fr 3.3rem; gap: .35rem; font-size: .8rem; }
 }
 .mixture-proportions { display: flex; gap: 2px; height: .65rem; margin-bottom: 1.2rem; border-radius: .3rem; overflow: hidden; }
+
+.contributor-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 1rem 2rem;
+  max-width: 60rem;
+  margin-top: 1.5rem;
+}
+.contributor-list dt { font-weight: 650; }
+.contributor-list dd { line-height: 1.7; }
+@media (max-width: 38rem) {
+  .contributor-list { grid-template-columns: 1fr; gap: .2rem; }
+  .contributor-list dd + dt { margin-top: .8rem; }
+}
