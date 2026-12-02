@@ -1,11 +1,11 @@
 ---
 name: data-clean
-description: 清洗 LeRobot v3.0 或 v2.1 机器人轨迹数据，按 YAML 预检字段、过滤坏帧、切分连续片段并回溯源帧。也适用于 RH20T 原始三视角数据清洗、100 Hz 对齐和旋转表示转换。
+description: 清洗 LeRobot v3.0 或 v2.1 机器人轨迹数据，按 YAML 预检字段、过滤坏帧、切分连续片段并回溯源帧。
 ---
 
 # 机器人轨迹数据清洗
 
-先检查输入目录。有 `meta/info.json` 的 LeRobot 数据走 `data-clean` 命令；RH20T 原始场景走下方的专用脚本。实现、示例和测试都在本 skill 的 [pipeline](pipeline/) 中，源自 `data_clean_pipeline` 提交 `44faf089`。
+使用 `data-clean` 处理根目录含 `meta/info.json` 的 LeRobot 数据集。实现、示例和测试都在本 skill 的 [pipeline](pipeline/) 中，源自 `data_clean_pipeline` 提交 `44faf089`。
 
 ## LeRobot
 
@@ -47,18 +47,6 @@ data-clean report "$RUN/cleaned"
 ```
 
 清洗结果位于 `cleaned/<dataset-id>/dataset/`，输出格式与输入版本一致。用同级的 `source_map.parquet` 追溯每个输出帧的源 episode、帧号和时间戳。需要逐帧查看时运行 `data-clean review "$RUN/cleaned"`。
-
-## RH20T 原始场景
-
-从仓库根目录运行，设置 `RAW` 为 RH20T RGB 原始场景根目录，`RUN` 为本次任务的工作目录。先用 `--pilot-per-cfg 1` 从每组配置取一个有高频数据的场景。首步检查原始时间戳、解码所选相机并筛选三视角记录；第二步在连续片段内生成 100 Hz 的位置、四元数和力数据。
-
-```bash
-rh=skills/data-clean/pipeline/rh20t_raw
-python "$rh/clean.py" --raw "$RAW" --output "$RUN/native" --require-three-views --decode-selected --pilot-per-cfg 1
-python "$rh/resample_100hz.py" --source "$RUN/native" --output "$RUN/hz100"
-```
-
-检查各步的 `report.json` 和场景 manifest，核对有效场景数、保留记录数及错误。需要 rot6D 时运行 `python "$rh/convert_rot6d.py" --source "$RUN/hz100" --output "$RUN/rot6d"`。这些输出引用源场景和视频，读取时须保留对应路径。
 
 ## 验证代码改动
 

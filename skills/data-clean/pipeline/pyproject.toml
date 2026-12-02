@@ -22,5 +22,5 @@ include = ["data_clean*"]
 "data_clean.visualization" = ["index.html"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "rh20t_raw"]
+testpaths = ["tests"]
 addopts = "-q"
