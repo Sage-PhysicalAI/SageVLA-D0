@@ -6,9 +6,9 @@ This branch contains the 98-dimensional InternVLA-D0 pretraining model and the i
 
 The weights archive contains `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Set `D0_CKPT_ROOT` to its local directory or pass a checkpoint file explicitly. Each benchmark checkpoint contains its normalization statistics. The README alongside the weights lists pinned backbone downloads and official simulator assets.
 
-Each policy directory contains `model.safetensors` (student parameters and buffers), `config.json` (policy metadata) and `stats.json` (normalization keyed by embodiment). The two pretraining checkpoints use per-source normalization in their data adapters and have no shared statistics table; their `stats.json` contains JSON `null`. The benchmark packages retain their original statistics. The Qwen processor/tokenizer and Wan dependencies are installed separately as described below.
+Each policy directory contains `model.safetensors` (student parameters and buffers), `config.json` (policy metadata) and `stats.json` (normalization keyed by embodiment). The 350k and 485k pretraining checkpoints share one table of 652 normalization groups across 27 trajectory components. Each benchmark uses the statistics shipped alongside its own weights. The Qwen processor/tokenizer and Wan dependencies are installed separately as described below.
 
-All four entry points also accept an explicit path to a trusted full training `.pt` file. To export a checkpoint yourself, run `python d0_runtime/export_checkpoint.py checkpoint.pt new_policy_directory`. Exact training continuation uses the full checkpoint.
+All four entry points also accept an explicit path to a trusted full training `.pt` file. To export a benchmark checkpoint, run `python d0_runtime/export_checkpoint.py checkpoint.pt new_policy_directory`. For either pretraining checkpoint, also pass `--stats "$D0_CKPT_ROOT/pretrain/485000/stats.json"` to include the published grouped statistics. Exact training continuation uses the full checkpoint.
 
 The table lists the published defaults. To evaluate a compatible checkpoint from another training step, pass `--checkpoint /path/to/policy_directory` to `pretrain/load_student.py` or `evaluation/serve_sim_policy.py`. For DexJoCo, pass the same `--checkpoint` option after the two positional episode arguments. The reported step comes from the selected checkpoint.
 
@@ -35,7 +35,13 @@ export INTERNVLA_QWEN_PATH=/path/to/Qwen3.5-2B
 export D0_WAN_PATH=/path/to/Wan2.2-TI2V-5B
 ```
 
-The pretraining constructor also accepts `D0_A15_BASE`, the directory containing the original A1.5 `model.safetensors`.
+The pretraining loader also reads the official A1.5-base weights during construction. Download the pinned file and set its directory before calling `pretrain/load_student.py`:
+
+```bash
+export D0_A15_BASE="$HOME/models/InternVLA-A1.5-base"
+mkdir -p "$D0_A15_BASE"
+curl -fL --retry 3 'https://huggingface.co/InternRobotics/InternVLA-A1.5-base/resolve/0b7de07193fe1ea67e2e7bdf12d095ffcf5bf865/model.safetensors' -o "$D0_A15_BASE/model.safetensors"
+```
 
 ## Pretraining
 
@@ -43,6 +49,18 @@ The pretraining constructor also accepts `D0_A15_BASE`, the directory containing
 
 ```bash
 "$D0_POLICY_PYTHON" -B pretrain/load_student.py
+```
+
+To inspect the pretraining statistics, select the group used by the trajectory adapter. For example, `HRhuman/allegro` identifies the HRhuman Allegro hand profile. The sample mask determines the active slots. Groups with an `eef_scale_policy` also specify a scale floor for end-effector coordinates.
+
+```python
+import json
+import os
+from pathlib import Path
+
+table = json.loads((Path(os.environ["D0_CKPT_ROOT"]) / "pretrain/485000/stats.json").read_text())
+group = table["HRhuman/allegro"]
+state_stats, action_stats = group["observation.state"], group["action"]
 ```
 
 ## DexJoCo
