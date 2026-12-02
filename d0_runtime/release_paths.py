@@ -8,7 +8,5 @@ WAN = Path(os.getenv("D0_WAN_PATH", MODEL_ROOT / "Wan2.2-TI2V-5B"))
 QWEN = Path(os.getenv("INTERNVLA_QWEN_PATH", MODEL_ROOT / "models--Qwen--Qwen3.5-2B"))
 
 
-def dexjoco_checkpoint(step):
-    if type(step) is not int or step != 200000:
-        raise ValueError("DexJoCo release requires C350/post200000")
-    return str(CHECKPOINT_ROOT / "dexjoco/checkpoint.pt")
+def dexjoco_checkpoint(step=None):
+    return os.getenv("D0_DEXJOCO_CHECKPOINT", str(CHECKPOINT_ROOT / "dexjoco/checkpoint.pt"))

@@ -6,6 +6,8 @@ This branch contains the 98-dimensional InternVLA-D0 pretraining model and the i
 
 The four directories are `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Each Bench2Dex task directory contains its checkpoint, a copy of its training statistics and its anchors. The object-store prefix is `eailab_ft:linchengyu/checkpoints/InternVLA-D0/release_D0/`. On PT it is mounted at `/path/to/private-resource`. Set `D0_CKPT_ROOT` when using another filesystem mount. The release loaders read the model and its metadata directly from a trusted `checkpoint.pt`. Each benchmark checkpoint includes its normalization statistics. Training archives may also include a `COMPLETE.json` save receipt, which is optional for inference.
 
+The table lists the published defaults. To evaluate a compatible checkpoint from another training step, pass `--checkpoint /path/to/checkpoint.pt` to `pretrain/load_student.py` or `evaluation/serve_sim_policy.py`. For DexJoCo, set `D0_DEXJOCO_CHECKPOINT=/path/to/checkpoint.pt` before running the episode script. The reported step comes from the selected checkpoint.
+
 | Model | Initialization → saved step | Path below the prefix | Model input and output |
 |---|---|---|---|
 | Pretrain | PT v6, 485k | `pretrain/485000/checkpoint.pt` | Text state, 98D student, 951 entries. Last complete save before the voluntary pause. |

@@ -1,5 +1,6 @@
 """A1.5 action98 inference through the official Bench2Dex JSON protocol."""
-from release_paths import CHECKPOINT_ROOT, WAN
+from benchmark_checkpoint import load_checkpoint
+from release_paths import WAN
 import argparse
 import json
 import os
@@ -50,7 +51,7 @@ def receive(sock):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--checkpoint', type=Path, required=True)
-    parser.add_argument('--expected-step', type=int, default=10000)
+    parser.add_argument('--expected-step', type=int)
     parser.add_argument('--port', type=int, default=19000)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--execute-steps', type=int, default=10)
@@ -60,9 +61,8 @@ def main():
     if not 1 <= args.execute_steps <= 50:
         raise ValueError('invalid receding horizon')
     args.output.mkdir(exist_ok=False)
-    payload = torch.load(args.checkpoint, mmap=True, map_location='cpu', weights_only=False)
-    if payload['step'] != args.expected_step or payload['schema'] != 'bench2dex_joint98_text_complete_v1':
-        raise ValueError('not the fixed benchmark posttraining checkpoint')
+    payload = load_checkpoint(args.checkpoint, 'bench2dex_joint98_text_complete_v1', args.expected_step)
+    step = payload.get('step')
     torch.set_num_threads(2)
     policy = construct(os.environ['INTERNVLA_QWEN_PATH'],
                        str(WAN), 'cuda')
@@ -73,8 +73,6 @@ def main():
             if value.dtype != source[key].dtype:
                 raise ValueError('checkpoint dtype mismatch')
             value.copy_(source[key])
-    plan=json.loads((Path(__file__).resolve().parents[1]/'PLAN.json').read_text())
-    if plan['initialization']['source_step']!=310000 or plan['initialization']['checkpoint']!='/path/to/private-resource':raise ValueError('fixed310k binding mismatch')
     stats = payload['statistics']
     del source, target, payload
     policy.eval()
@@ -88,7 +86,7 @@ def main():
     listener.settimeout(3600)
     connect_address = '127.0.0.1'
     (args.output / 'READY.json').write_text(json.dumps(dict(passed=True, checkpoint=str(args.checkpoint),
-        step=args.expected_step, port=args.port, execute_steps=args.execute_steps, prediction_horizon=50,
+        step=step, port=args.port, execute_steps=args.execute_steps, prediction_horizon=50,
         connect_address=connect_address, timestamp=time.time())))
     queries = 0
     while True:

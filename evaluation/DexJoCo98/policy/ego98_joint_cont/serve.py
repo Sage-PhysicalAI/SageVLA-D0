@@ -1,4 +1,4 @@
-"""Independent C350 fresh200k trained953 projection inference; no reinitialization."""
+"""DexJoCo inference with the trained continuous-state projection."""
 
 import argparse
 import asyncio
@@ -12,21 +12,20 @@ from ego98_joint.eval_prompt import PROMPT_CONTRACT, action_only_eval
 from ego98_posttrain.serve import TaskPolicy, serve
 
 from .contract import ContinuousImageChatPipeline as ImageChatPipeline, require_complete_student_shapes
-from .evaluation_contract import TASKS, evaluation_metadata, checkpoint_path
+from .evaluation_contract import TASKS, evaluation_metadata
 from .policy import construct
 
 
 class JointTaskPolicy(TaskPolicy):
-    def __init__(self, checkpoint, qwen, wan, task, seed, step, variant):
+    def __init__(self, checkpoint, qwen, wan, task, seed, step=None, variant="action"):
         if seed not in (0,) or variant != "action":
             raise ValueError("stepcurve_seed_prompt")
-        expected = Path(checkpoint_path(step))
-        if checkpoint != expected:
-            raise ValueError("stepcurve_checkpoint_path")
         self.eval_seed = seed
         # This is a new inference load, not a training restart or an old gate rerun.
         payload = torch.load(checkpoint, mmap=True, map_location="cpu", weights_only=False)
-        self.metadata = evaluation_metadata(payload, task, step)
+        self.metadata = evaluation_metadata(payload, task, checkpoint)
+        if step is not None and step != self.metadata["posttrain_step"]:
+            raise ValueError(f"Expected step {step}, loaded {self.metadata['posttrain_step']}")
         self.robot_type = self.metadata["statistics_key"]
         torch.manual_seed(self.eval_seed)
         self.policy = construct(qwen, wan, "cuda")
@@ -84,7 +83,7 @@ class JointTaskPolicy(TaskPolicy):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, choices=(0,), required=True)
-    parser.add_argument("--posttrain-step", type=int, choices=(170000, 180000, 190000, 200000), required=True)
+    parser.add_argument("--posttrain-step", type=int)
     parser.add_argument("--variant", choices=("action",), required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--qwen-path", required=True)

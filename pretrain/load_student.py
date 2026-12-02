@@ -1,4 +1,4 @@
-"""Load the complete 485k pretraining student for evaluation on one GPU."""
+"""Load the text-state pretraining student for evaluation on one GPU."""
 import argparse
 import json
 from pathlib import Path
@@ -10,16 +10,10 @@ sys.path[:0] = [str(HERE / "fullpool-v210-resume-v6"), str(HERE.parent / "d0_run
 from model import build
 from release_paths import CHECKPOINT_ROOT
 
-SCHEMA = "m1-fullpool-v210-complete-gpfs-m1-v6"
 
-
-def load_student(checkpoint):
+def _load_student(checkpoint):
     checkpoint = Path(checkpoint)
     payload = torch.load(checkpoint, mmap=True, map_location="cpu", weights_only=False)
-    versions = payload["versions"]
-    if (versions["checkpoint"] != SCHEMA or payload["step"] != 485000
-            or versions != payload["recipe"]["versions"]):
-        raise ValueError("Expected the v6 485k checkpoint")
     policy, _ = build(lambda stage, **kw: print(stage, flush=True), single_gpu_evaluation=True)
     state, saved = policy.state_dict(), payload["model"]
     if (len(state) != 951 or state.keys() != saved.keys() or
@@ -33,13 +27,18 @@ def load_student(checkpoint):
             target.copy_(source)
             if not torch.equal(target.cpu(), source):
                 raise ValueError("Student readback mismatch: " + name)
-    return policy.eval()
+    return policy.eval(), payload.get("step")
+
+
+def load_student(checkpoint):
+    policy, _ = _load_student(checkpoint)
+    return policy
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, default=CHECKPOINT_ROOT / "pretrain/485000/checkpoint.pt")
     args = parser.parse_args()
-    policy = load_student(args.checkpoint)
-    print(json.dumps(dict(passed=True, step=485000, student_entries=len(policy.state_dict()),
+    policy, step = _load_student(args.checkpoint)
+    print(json.dumps(dict(passed=True, step=step, student_entries=len(policy.state_dict()),
                           tokenize_state=policy.config.tokenize_state, checkpoint=str(args.checkpoint))))

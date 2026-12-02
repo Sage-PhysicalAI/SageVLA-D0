@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--episodes", type=int, choices=(1, 50), default=1)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--joint-reference", action="store_true")
-    parser.add_argument("--posttrain-step", type=int, choices=(170000, 180000, 190000, 200000), required=True)
+    parser.add_argument("--posttrain-step", type=int)
     parser.add_argument("--variant", choices=("action",), required=True)
     args = parser.parse_args()
     if args.output.exists():
@@ -30,7 +30,7 @@ def main():
     metadata = validate_server_metadata(
         policy.get_server_metadata(), args.task, args.randomization, expected_step=args.posttrain_step
     )
-    joint = metadata["initialization_route"] == "joint_third_350k_continuous98_loss111_resume160_to200k"
+    joint = metadata["evaluation_protocol"] == "joint98_reference_async_chunk50_threshold24_v1"
     if joint != args.joint_reference or (joint and args.seed != 0):
         raise ValueError("explicit_joint_reference_seed0_required")
     print({"checked_ego98_server": metadata}, flush=True)

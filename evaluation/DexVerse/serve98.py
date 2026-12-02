@@ -1,4 +1,5 @@
 """A1.5 action98 inference through the official Bench2Dex JSON protocol."""
+from benchmark_checkpoint import load_checkpoint
 from release_paths import WAN
 import argparse
 import json
@@ -43,7 +44,7 @@ def receive(sock):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--checkpoint', type=Path, required=True)
-    parser.add_argument('--expected-step', type=int, default=60000)
+    parser.add_argument('--expected-step', type=int)
     parser.add_argument('--port', type=int, default=19020)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--execute-steps', type=int, default=10)
@@ -51,9 +52,8 @@ def main():
     if not 1 <= args.execute_steps <= 50:
         raise ValueError('invalid receding horizon')
     args.output.mkdir(exist_ok=False)
-    payload = torch.load(args.checkpoint, mmap=True, map_location='cpu', weights_only=False)
-    if payload['step'] != args.expected_step or payload['schema'] != 'dexverse_eef_faas98_text_complete_v1':
-        raise ValueError('not the fixed benchmark posttraining checkpoint')
+    payload = load_checkpoint(args.checkpoint, 'dexverse_eef_faas98_text_complete_v1', args.expected_step)
+    step = payload.get('step')
     torch.set_num_threads(2)
     policy = construct(os.environ['INTERNVLA_QWEN_PATH'],
                        str(WAN), 'cuda')
@@ -76,7 +76,7 @@ def main():
     listener.settimeout(3600)
     connect_address = '127.0.0.1'
     (args.output / 'READY.json').write_text(json.dumps(dict(passed=True, checkpoint=str(args.checkpoint),
-        step=args.expected_step, port=args.port, execute_steps=args.execute_steps, prediction_horizon=50,
+        step=step, port=args.port, execute_steps=args.execute_steps, prediction_horizon=50,
         connect_address=connect_address, timestamp=time.time())))
     queries = 0
     while True:
