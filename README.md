@@ -16,7 +16,7 @@ The table lists the published defaults. To evaluate a compatible checkpoint from
 | DexVerse | 200k → 60k | `dexverse/checkpoint.pt` | Shared 19-task text-state policy. Shadow wrist and finger commands. |
 | Bench2Dex | 200k or 310k → 10k | `bench2dex/taskNN/checkpoint.pt` | 26 single-task policies with robot-specific joint maps. Tasks 26 and 32 use 200k. The remaining 24 use 310k. |
 
-The Bench2Dex [task index](evaluation/Bench2Dex/tasks.json) binds task, robot, checkpoint, inference code, native dimension and anchors. DexVerse and Bench2Dex also have an external copy of their training statistics beside the checkpoint.
+`manifest.json` in the checkpoint prefix records file sizes and source paths. The Bench2Dex [task index](evaluation/Bench2Dex/tasks.json) binds task, robot, checkpoint, inference code, native dimension and anchors. DexVerse and Bench2Dex also have an external copy of their training statistics beside the checkpoint.
 
 ## PT environment
 
@@ -32,7 +32,7 @@ export INTERNVLA_FAST_TOKENIZER_PATH=/path/to/private-resource
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 CUDA_VISIBLE_DEVICES=0
 ```
 
-See the [fixed backbone downloads, setup commands and release file inventory](docs/benchmark-assets.md) for the shared Qwen and Wan assets. The pretraining constructor additionally accepts `D0_A15_BASE`, the directory containing the original A1.5 `model.safetensors`. Stock A1.5 training and other benchmark launchers have been removed from this release branch.
+Use the local Qwen processor/tokenizer and Wan checkpoint index, three diffusion shards and VAE. The pretraining constructor additionally accepts `D0_A15_BASE`, the directory containing the original A1.5 `model.safetensors`. Stock A1.5 training and other benchmark launchers have been removed from this release branch.
 
 ## Pretraining
 
