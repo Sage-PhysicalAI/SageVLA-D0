@@ -1,0 +1,66 @@
+{
+  "assets": {
+    "sys1": "/path/to/sys1/checkpoint.pt",
+    "sys0": "/path/to/sys0/checkpoint.pt",
+    "sys1_statistics": "/path/to/sys1/statistics.json",
+    "sys0_statistics": "/path/to/sys0/statistics.json",
+    "qwen": "/path/to/qwen"
+  },
+  "device": "cuda:0",
+  "cuda_graph": true,
+  "prompt": "<instruction used by the checkpoint>",
+  "cameras": [
+    "ego",
+    "hand_left",
+    "scene"
+  ],
+  "hand": "wuji",
+  "arm_slots": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "hand_slots": [
+    35,
+    36,
+    37,
+    38,
+    40,
+    41,
+    42,
+    43,
+    45,
+    46,
+    47,
+    48,
+    50,
+    51,
+    52,
+    53,
+    55,
+    56,
+    57,
+    58
+  ],
+  "hardware": {
+    "arm_control_mode": "joint-position",
+    "robot_serial": "<Flexiv serial>",
+    "tool_name": "<calibrated tool>",
+    "tcp_offset_meters": "<calibrated XYZ vector in meters>",
+    "camera_serials": {
+      "ego": "<camera serial>",
+      "hand_left": "<camera serial>",
+      "scene": "<camera serial>"
+    },
+    "width": 640,
+    "height": 360,
+    "hand": {
+      "lower_rad": [],
+      "upper_rad": []
+    }
+  }
+}

@@ -2,6 +2,9 @@
 
 This branch contains the 98-dimensional InternVLA-D0 pretraining model and the inference code used for DexJoCo, DexVerse, Bench2Dex and LIBERO. Each benchmark uses its own action representation, statistics and checkpoint. Select the benchmark before starting its policy.
 
+For SageVLA D0 post-training and real-robot deployment, start with the
+[agent guide](AGENTS.md) or the [deployment guide](deployment/README.md).
+
 ## Checkpoints
 
 The four directories are `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Each Bench2Dex task directory contains its checkpoint, training statistics, completion receipt and anchors. The object-store prefix is `eailab_ft:linchengyu/checkpoints/InternVLA-D0/release_D0/`. On PT it is mounted at `/path/to/private-resource`. Set `D0_CKPT_ROOT` when using another filesystem mount. Keep `COMPLETE.json` beside each `checkpoint.pt`. The files are trusted PyTorch training checkpoints and include optimizer state. The inference loaders select the model and the corresponding statistics.

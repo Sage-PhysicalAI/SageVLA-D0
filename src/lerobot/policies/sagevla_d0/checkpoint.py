@@ -1,13 +1,17 @@
-"""Post-training checkpoint state, atomic saves and exact resume."""
+"""SageVLA D0 checkpoints for training resume and deployment."""
 
+import json
 import os
 import random
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
 import torch.distributed as dist
+
+from lerobot.datasets.sagevla_d0.episodes import digest
 
 FORMAT = "sagevla-d0-posttrain-v1"
 
@@ -130,3 +134,73 @@ def load(path: Path, model, ema, optimizer, scheduler, *, identity, device, rank
     scheduler.load_state_dict(saved["scheduler"])
     restore_rng(saved["rng"][rank], device)
     return payload["step"]
+
+
+@dataclass(frozen=True)
+class InferenceAssets:
+    sys1: dict
+    sys0: dict
+    sys1_statistics: dict
+    sys0_statistics: dict
+    identity: dict
+    layout: dict
+
+    @classmethod
+    def load(cls, config: dict, cameras: list[str]):
+        stage = "joint" if "joint" in config else "sys0"
+        if stage == "joint" and ("sys1" in config or "sys0" in config):
+            raise ValueError("Choose one joint checkpoint or a Sys1/Sys0 pair")
+        path = Path(config[stage])
+        payload = read_payload(path)
+        _check_stage(payload, stage)
+        identity = payload["identity"]
+        layout = identity["data"]
+        if layout["cameras"] != cameras:
+            raise ValueError("Camera order differs from the checkpoint")
+        qwen = Path(config["qwen"])
+        if any(digest(qwen / name) != sha for name, sha in identity["processor"].items()):
+            raise ValueError("Qwen processor files differ from the checkpoint")
+        stats = [
+            _checked_statistics(config[name], identity["data"][name])
+            for name in ("sys1_statistics", "sys0_statistics")
+        ]
+        sys0 = _average(payload)
+        if stage == "joint":
+            sys1, sys0 = branch_state(sys0, "sys1"), branch_state(sys0, "sagevla_d0")
+        else:
+            sys1_path = Path(config["sys1"])
+            if digest(sys1_path) != identity["assets"]["sys1_sha256"]:
+                raise ValueError("Sys0 requires the exact frozen Sys1 used during training")
+            frozen = read_payload(sys1_path)
+            _check_stage(frozen, "sys1")
+            sys1 = branch_state(frozen["model"], "sys1")
+        return cls(sys1, sys0, *stats, {"artifact": digest(path), "step": payload["step"]}, layout)
+
+
+def _check_stage(payload, stage):
+    if payload.get("format") != FORMAT or payload["identity"]["stage"] != stage:
+        raise ValueError(f"Expected a SageVLA D0 post-training checkpoint from the {stage} stage")
+
+
+def _average(payload):
+    raw = payload["model"]
+    average = payload.get("ema")
+    if average is None:
+        return raw
+    if average["updates"] != payload["step"]:
+        raise ValueError("EMA update count differs from checkpoint step")
+    parameters = average["parameters"]
+    if any(name not in raw or value.shape != raw[name].shape for name, value in parameters.items()):
+        raise ValueError("EMA tensors differ from the model layout")
+    merged = raw | parameters
+    embedding = "sys1.model.qwen3_5_with_expert.qwen3_5.model.language_model.embed_tokens.weight"
+    head = "sys1.model.qwen3_5_with_expert.qwen3_5.lm_head.weight"
+    if embedding in parameters and head in raw and head not in parameters:
+        merged[head] = merged[embedding]
+    return merged
+
+
+def _checked_statistics(path, expected):
+    if digest(Path(path)) != expected:
+        raise ValueError("Normalization statistics differ from checkpoint identity")
+    return json.loads(Path(path).read_text())

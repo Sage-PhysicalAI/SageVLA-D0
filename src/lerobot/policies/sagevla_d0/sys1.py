@@ -14,7 +14,7 @@ from lerobot.policies.internvla_a1_5.modeling_internvla_a1_5 import (
     make_att_2d_masks,
 )
 
-from .attention import LayerKV, TextContext, attend, finish_full, linear_layer, project_qkv
+from .attention import LayerKV, TextContext, attend, finish_full, linear_layer, project_kv, project_qkv
 from .checkpoint import FORMAT, branch_state, read_payload
 from .hand_layout import HAND_LAYOUTS, HandLayout, validate_layout
 
@@ -142,14 +142,19 @@ class SageVLAD0Sys1(InternVLAA15Policy):
         tensors = self.prepare_rollout(inputs, noise)
         return self.sample_rollout(*tensors)
 
-    def prepare_rollout(self, inputs: Sys1Inputs, noise: Tensor | None = None) -> tuple[Tensor, ...]:
+    def prepare_rollout(
+        self, inputs: Sys1Inputs, noise: Tensor | None = None, *, prefix_data=None
+    ) -> tuple[Tensor, ...]:
         model = self.model
         if ((inputs.tokens >= ACTION_TOKEN_MIN) & (inputs.tokens <= ACTION_TOKEN_MAX)).any():
             raise ValueError("Sys1 condition must use observation tokens without action targets")
-        prefix, valid, boundaries = model.embed_prefix(
-            inputs.pixels, inputs.grids, inputs.tokens, inputs.valid
-        )
-        prefix_positions, _ = model.get_position_ids(inputs.tokens, inputs.grids, valid)
+        if prefix_data is None:
+            prefix, valid, boundaries = model.embed_prefix(
+                inputs.pixels, inputs.grids, inputs.tokens, inputs.valid
+            )
+            prefix_positions, _ = model.get_position_ids(inputs.tokens, inputs.grids, valid)
+        else:
+            prefix, valid, boundaries, prefix_positions = prefix_data
         noise = torch.randn_like(inputs.action_mask, dtype=torch.float32) if noise is None else noise
         start = model.config.num_learnable_tokens
         suffix_slots = torch.arange(start + model.config.chunk_size, device=inputs.state.device)
@@ -173,18 +178,30 @@ class SageVLAD0Sys1(InternVLAA15Policy):
         text = self.text_model
         allowed = make_att_2d_masks(valid, boundaries)
         layers = {}
+        prefix_table = text.rotary_emb(prefix, prefix_positions)
+
+        def prefix_rotary(*_):
+            return prefix_table
+
         for i, layer in enumerate(text.layers):
             if layer.layer_type == "linear_attention":
                 prefix = linear_layer(layer, prefix, valid)
                 continue
-            q, k, v, gate = project_qkv(layer, prefix, text.rotary_emb, prefix_positions)
+            if i == len(text.layers) - 1:
+                layers[i] = project_kv(layer, prefix, prefix_rotary, prefix_positions)
+                continue
+            q, k, v, gate = project_qkv(layer, prefix, prefix_rotary, prefix_positions)
             layers[i] = LayerKV(k, v)
-            if i < len(text.layers) - 1:
-                prefix = finish_full(layer, prefix, attend(layer, q, k, v, allowed), gate)
+            prefix = finish_full(layer, prefix, attend(layer, q, k, v, allowed), gate)
 
         generated = noise.masked_fill(~action_mask, 0)
         max_position = prefix_positions.amax(-1, keepdim=True)
         steps = model.config.num_inference_steps
+        suffix_table = None
+
+        def suffix_rotary(*_):
+            return suffix_table
+
         for step in range(steps):
             final = step == steps - 1
             if final and torch.is_grad_enabled():
@@ -194,16 +211,22 @@ class SageVLAD0Sys1(InternVLAA15Policy):
                 hidden, suffix_valid, suffix_ar = model.embed_suffix(
                     state, generated.detach().to(state.dtype), tau, suffix_boundaries=suffix_boundaries
                 )
-                length = hidden.shape[1]
-                positions = max_position + torch.arange(1, length + 1, device=hidden.device)[None, None]
-                allowed = torch.cat(
-                    (valid[:, None, :].expand(-1, length, -1), make_att_2d_masks(suffix_valid, suffix_ar)), -1
-                )
+                if suffix_table is None:
+                    length = hidden.shape[1]
+                    positions = max_position + torch.arange(1, length + 1, device=hidden.device)[None, None]
+                    suffix_table = text.rotary_emb(hidden, positions)
+                    allowed = torch.cat(
+                        (
+                            valid[:, None, :].expand(-1, length, -1),
+                            make_att_2d_masks(suffix_valid, suffix_ar),
+                        ),
+                        -1,
+                    )
                 for i, layer in enumerate(expert.layers):
                     if layer.layer_type == "linear_attention":
                         hidden = linear_layer(layer, hidden, suffix_valid)
                         continue
-                    q, k, v, gate = project_qkv(layer, hidden, text.rotary_emb, positions)
+                    q, k, v, gate = project_qkv(layer, hidden, suffix_rotary, positions)
                     layer_kv = layers[i]
                     out = attend(
                         layer, q, torch.cat((layer_kv.key, k), 2), torch.cat((layer_kv.value, v), 2), allowed

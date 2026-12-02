@@ -13,9 +13,13 @@ TIMESTAMP_EPSILON = 1e-5
 MAX_DECODERS = 32
 
 
-def prepare_rgb(rgb: np.ndarray) -> torch.Tensor:
+def pad_rgb(rgb: np.ndarray) -> np.ndarray:
     image = ImageOps.pad(Image.fromarray(rgb), (224, 224), method=Image.Resampling.BILINEAR, color=0)
-    return torch.from_numpy(np.array(image)).permute(2, 0, 1).float() / 255
+    return np.array(image)
+
+
+def prepare_rgb(rgb: np.ndarray) -> torch.Tensor:
+    return torch.from_numpy(pad_rgb(rgb)).permute(2, 0, 1).float() / 255
 
 
 def require_torchcodec():

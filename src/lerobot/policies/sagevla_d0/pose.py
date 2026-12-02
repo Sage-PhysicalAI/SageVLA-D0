@@ -26,6 +26,12 @@ def base_relative_pose(pose, reference):
     return pack_quaternion(pose[..., :3] - reference[..., :3], rotation_matrix(pose) @ inverse)
 
 
+def absolute_base_pose(pose, reference):
+    return pack_quaternion(
+        pose[..., :3] + reference[..., :3], rotation_matrix(pose) @ rotation_matrix(reference)
+    )
+
+
 def cache_metadata(age, observation_pose, reference_pose):
     """Return the cache age in Sys1 periods and the cache pose in decision-relative base axes."""
     age = np.asarray(age)
@@ -35,10 +41,14 @@ def cache_metadata(age, observation_pose, reference_pose):
     return np.concatenate(((age * 10)[..., None], pose), axis=-1).astype(np.float32)
 
 
-def unit_quaternion(q):
+def require(predicate, message):
+    if not predicate:
+        raise ValueError(message)
+
+
+def unit_quaternion(q, *, check=require):
     norm = q.norm(dim=-1, keepdim=True)
-    if not torch.isfinite(q).all() or (norm < 1e-8).any():
-        raise ValueError("Invalid quaternion in Sys1 trajectory")
+    check(torch.isfinite(q).all() & (norm >= 1e-8).all(), "Invalid quaternion in Sys1 trajectory")
     q = q / norm
     return torch.where(q[..., :1] < 0, -q, q)
 
@@ -55,17 +65,21 @@ def multiply(a, b):
     )
 
 
-def compose(reference, local):
-    qr, ql = unit_quaternion(reference[..., 3:]), unit_quaternion(local[..., 3:])
-    return torch.cat((reference[..., :3] + local[..., :3], unit_quaternion(multiply(ql, qr))), -1)
+def compose(reference, local, *, check=require):
+    qr = unit_quaternion(reference[..., 3:], check=check)
+    ql = unit_quaternion(local[..., 3:], check=check)
+    return torch.cat(
+        (reference[..., :3] + local[..., :3], unit_quaternion(multiply(ql, qr), check=check)), -1
+    )
 
 
-def relative(reference, target):
-    inverse = conjugate(unit_quaternion(reference[..., 3:]))
+def relative(reference, target, *, check=require):
+    inverse = conjugate(unit_quaternion(reference[..., 3:], check=check))
+    rotation = unit_quaternion(target[..., 3:], check=check)
     return torch.cat(
         (
             target[..., :3] - reference[..., :3],
-            unit_quaternion(multiply(unit_quaternion(target[..., 3:]), inverse)),
+            unit_quaternion(multiply(rotation, inverse), check=check),
         ),
         -1,
     )

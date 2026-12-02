@@ -7,8 +7,8 @@ import torch.nn.functional as functional
 from torch import Tensor, nn
 from transformers.models.qwen3_5 import Qwen3_5TextModel, modeling_qwen3_5 as qwen
 
-from .attention import LayerKV, TextContext, run_joint_expert, suffix_positions
-from .pose import compose, relative
+from .attention import LayerKV, TextContext, joint_attention_plan, run_joint_expert, suffix_positions
+from .pose import compose, relative, require
 
 
 def _time_features(times: Tensor, frequencies: Tensor) -> Tensor:
@@ -41,9 +41,16 @@ class ContextMemory(nn.Module):
         self.key_heads = nn.ModuleList(nn.Linear(width, kv_width) for _ in self.layer_indices)
         self.value_heads = nn.ModuleList(nn.Linear(width, kv_width) for _ in self.layer_indices)
 
-    def forward(self, values: Tensor, context: TextContext, rotary: nn.Module, times: Tensor | None = None):
-        if not torch.isfinite(values).all():
-            raise ValueError("SageVLA D0 context contains nonfinite values")
+    def forward(
+        self,
+        values: Tensor,
+        context: TextContext,
+        rotary: nn.Module,
+        times: Tensor | None = None,
+        *,
+        check=require,
+    ):
+        check(torch.isfinite(values).all(), "SageVLA D0 context contains nonfinite values")
         if times is None:
             memory = self.force_encoder(values) + self.time_encoder(self.time_features)[None]
         else:
@@ -91,7 +98,7 @@ class SageVLAD0Sys0(nn.Module):
         self.time_out = nn.Linear(width, width)
         self.state_out = nn.Linear(width, 13)
 
-    def velocity(self, value: Tensor, tau: Tensor, context: TextContext, metadata: Tensor) -> Tensor:
+    def _trajectory_tokens(self, value, tau):
         width = self.state_in.out_features
         fraction = torch.linspace(0, 1, width // 2, device=tau.device, dtype=torch.float64)
         periods = 0.004 * (4.0 / 0.004) ** fraction
@@ -99,10 +106,28 @@ class SageVLAD0Sys0(nn.Module):
         time = torch.cat((angles.sin(), angles.cos()), -1).to(value.dtype)
         state = self.state_in(value)
         joined = torch.cat((state, time[:, None].expand(-1, value.shape[1], -1)), -1)
-        trajectory = self.time_out(functional.silu(self.time_in(joined)))
-        meta = self.metadata_out(functional.silu(self.metadata_in(metadata)))[:, None]
-        hidden = run_joint_expert(self.expert, torch.cat((meta, trajectory), 1), context)
-        return self.state_out(hidden[:, 1:])
+        return self.time_out(functional.silu(self.time_in(joined)))
+
+    def _metadata_token(self, metadata):
+        return self.metadata_out(functional.silu(self.metadata_in(metadata)))[:, None]
+
+    def velocity(self, value: Tensor, tau: Tensor, context: TextContext, metadata: Tensor) -> Tensor:
+        trajectory = self._trajectory_tokens(value, tau)
+        hidden = torch.cat((self._metadata_token(metadata), trajectory), 1)
+        return self.state_out(run_joint_expert(self.expert, hidden, context)[:, 1:])
+
+    def _sampling_velocity(self, context, metadata, check):
+        token = self._metadata_token(metadata)
+        plan = None
+
+        def predict(value, tau, _context, _metadata):
+            nonlocal plan
+            hidden = torch.cat((token, self._trajectory_tokens(value, tau)), 1)
+            if plan is None:
+                plan = joint_attention_plan(self.expert, hidden, context, check=check, reuse_rotary=True)
+            return self.state_out(run_joint_expert(self.expert, hidden, context, plan=plan)[:, 1:])
+
+        return predict
 
     def forward(self, target: Tensor, context: TextContext, metadata: Tensor) -> Tensor:
         source = 0.5 * torch.randn_like(target)
@@ -112,10 +137,11 @@ class SageVLAD0Sys0(nn.Module):
         error = (self.velocity(x, tau, context, metadata).float() - (source - target).float()).square()
         return error[..., :7].mean() + 0.3 * error[..., 7:].mean()
 
-    def sample(self, noise: Tensor, context: TextContext, metadata: Tensor) -> Tensor:
+    def sample(self, noise: Tensor, context: TextContext, metadata: Tensor, *, check=None) -> Tensor:
+        predict = self.velocity if check is None else self._sampling_velocity(context, metadata, check)
         value = 0.5 * noise
         for tau in (1.0, 0.5):
-            value = value - 0.5 * self.velocity(value, value.new_full((len(value),), tau), context, metadata)
+            value = value - 0.5 * predict(value, value.new_full((len(value),), tau), context, metadata)
         return value
 
 
@@ -134,6 +160,7 @@ class SageVLAD0(nn.Module):
         self.register_buffer("pose_span", pose_span, persistent=False)
         self.register_buffer("action_span", sys1_span, persistent=False)
         self.arm_slots = tuple(arm_slots)
+        self.register_buffer("action_slots", torch.tensor(arm_slots), persistent=False)
 
     def forward(
         self,
@@ -153,12 +180,12 @@ class SageVLAD0(nn.Module):
         context = self.condition(actions, cache, history[..., 7:], observation_pose, reference_pose, age)
         return self.sys0(target.flatten(0, 1), context, meta.flatten(0, 1))
 
-    def condition(self, actions, cache, wrench, observation_pose, reference_pose, age):
+    def condition(self, actions, cache, wrench, observation_pose, reference_pose, age, *, check=require):
         """Build the state of one or more decisions from the same observation."""
-        predicted = (actions[..., self.arm_slots].float() + 1) * self.action_span.float() / 2
+        predicted = (actions.index_select(-1, self.action_slots).float() + 1) * self.action_span.float() / 2
         predicted = predicted + self.action_low.float()
-        absolute = compose(observation_pose[:, None], predicted)
-        trajectory = relative(reference_pose[:, :, None], absolute[:, None])
+        absolute = compose(observation_pose[:, None], predicted, check=check)
+        trajectory = relative(reference_pose[:, :, None], absolute[:, None], check=check)
         offsets = torch.arange(1, 51, device=actions.device, dtype=torch.float64) / 30
         times = (offsets - age[..., None]).float()
         phases = wrench.shape[1]
@@ -173,8 +200,10 @@ class SageVLAD0(nn.Module):
                 cache.positions.repeat_interleave(phases, 1),
             )
         rotary = self.sys0.expert.rotary_emb
-        context = self.trajectory_context(trajectory.flatten(0, 1), context, rotary, times.flatten(0, 1))
-        return self.history_condition(wrench.flatten(0, 1), context, rotary)
+        context = self.trajectory_context(
+            trajectory.flatten(0, 1), context, rotary, times.flatten(0, 1), check=check
+        )
+        return self.history_condition(wrench.flatten(0, 1), context, rotary, check=check)
 
     def load_initial_state(self, state: dict[str, Tensor]) -> None:
         """Restore a SageVLA D0 initialization fitted to the same pose quantiles."""

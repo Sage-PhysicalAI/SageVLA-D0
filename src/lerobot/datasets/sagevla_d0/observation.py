@@ -1,10 +1,18 @@
 """The shared SageVLA D0 observation and normalization contract."""
 
+import json
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from threading import Lock
+
 import numpy as np
 import torch
 
 from lerobot.policies.internvla_a1_5.transform_internvla_a1_5 import InternVLAA15ChatProcessorTransformFn
 from lerobot.utils.constants import OBS_STR
+
+from .video import pad_rgb
 
 
 class ObservationChat(InternVLAA15ChatProcessorTransformFn):
@@ -65,3 +73,46 @@ class ObservationProcessor:
             "state": state,
             "action_mask": mask,
         }
+
+
+class ProcessorKwargs:
+    """Cache merged settings and give each processor call a private copy."""
+
+    def __init__(self, processor):
+        self.processor = processor
+        self.merge = processor._merge_kwargs
+        self.cache = OrderedDict()
+
+    def __call__(self, model_kwargs, tokenizer_init_kwargs=None, **kwargs):
+        init = tokenizer_init_kwargs or {}
+        effective = {name: getattr(self.processor.tokenizer, name, value) for name, value in init.items()}
+        options = (kwargs, init, effective, model_kwargs._defaults)
+        key = model_kwargs, json.dumps(options, sort_keys=True, default=repr)
+        if key not in self.cache:
+            merged = self.merge(model_kwargs, tokenizer_init_kwargs=tokenizer_init_kwargs, **kwargs)
+            self.cache[key] = deepcopy(merged)
+            if len(self.cache) > 4:
+                self.cache.popitem(last=False)
+        self.cache.move_to_end(key)
+        return deepcopy(self.cache[key])
+
+
+class ObservationPreprocessor:
+    def __init__(self, processor):
+        self.processor = processor
+        self.settings = ProcessorKwargs(processor.chat.processor)
+        processor.chat.processor._merge_kwargs = self.settings
+        self.pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="sagevla-rgb")
+        self.lock = Lock()
+        self.lookup = (torch.arange(256, dtype=torch.float32) / 255).numpy()
+
+    def _image(self, image):
+        return torch.from_numpy(self.lookup[pad_rgb(image)]).permute(2, 0, 1)
+
+    def __call__(self, state, prompt, images, active):
+        with self.lock:
+            return self.processor(state, prompt, list(self.pool.map(self._image, images)), active)
+
+    def close(self):
+        self.pool.shutdown(wait=True)
+        self.processor.chat.processor._merge_kwargs = self.settings.merge
