@@ -1,0 +1,4 @@
+numpy>=1.26.0,<2.0.0
+scipy>=1.14.0,<1.16.0
+openpi-client==0.1.2
+websockets>=15.0,<17.0

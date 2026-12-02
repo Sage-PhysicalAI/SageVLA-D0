@@ -916,7 +916,7 @@ class InternVLAA15(nn.Module):
     # Suffix embedding with learnable tokens
     # ------------------------------------------------------------------
 
-    def embed_suffix(self, state, noisy_actions, timestep):
+    def embed_suffix(self, state, noisy_actions, timestep, *, suffix_boundaries=None):
         """Build suffix: [state(1)] [learnable(N)] [action_time(chunk_size)]."""
         embs = []
         pad_masks = []
@@ -971,7 +971,11 @@ class InternVLAA15(nn.Module):
 
         embs = torch.cat(embs, dim=1)
         pad_masks = torch.cat(pad_masks, dim=1)
-        att_masks = torch.tensor(att_masks, dtype=embs.dtype, device=embs.device)
+        att_masks = (
+            torch.tensor(att_masks, dtype=embs.dtype, device=embs.device)
+            if suffix_boundaries is None
+            else suffix_boundaries
+        )
         att_masks = att_masks[None, :].expand(bsize, len(att_masks))
 
         return embs, pad_masks, att_masks

@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "qwen": "/path/to/qwen",
+    "pretrain_sys1": "/path/to/pretrain/485000/checkpoint.pt",
+    "trained_sys1": "/path/to/sys1-run/checkpoint.pt"
+  },
+  "data": {
+    "hand": "revo2",
+    "root": "/path/to/robot-dataset",
+    "cameras": ["camera_0", "camera_1", "camera_2"],
+    "sys1_index": "/path/to/prepared/sys1_index.json",
+    "sys1_statistics": "/path/to/prepared/sys1_statistics.json",
+    "native_index": "/path/to/prepared/native_index.json",
+    "joint_index": "/path/to/prepared/index.json",
+    "sys0_statistics": "/path/to/prepared/statistics.json"
+  },
+  "training": {
+    "sys1": {"save_resume_state": true},
+    "sys0": {"save_resume_state": true},
+    "joint": {"save_resume_state": true}
+  }
+}

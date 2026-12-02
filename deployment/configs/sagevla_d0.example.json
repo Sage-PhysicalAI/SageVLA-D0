@@ -1,0 +1,34 @@
+{
+  "assets": {
+    "sys1": "/path/to/sys1/checkpoint.pt",
+    "sys0": "/path/to/sys0/checkpoint.pt",
+    "sys1_statistics": "/path/to/sys1/statistics.json",
+    "sys0_statistics": "/path/to/sys0/statistics.json",
+    "qwen": "/path/to/qwen"
+  },
+  "device": "cuda:0",
+  "cuda_graph": true,
+  "prompt": "<instruction used by the checkpoint>",
+  "cameras": ["ego", "scene", "hand_right"],
+  "hand": "revo2",
+  "arm_slots": [25, 26, 27, 28, 29, 30, 31],
+  "hand_slots": [68, 67, 72, 77, 82, 87],
+  "revo2_limits_rad": [1.0472, 1.5184, 1.4661, 1.4661, 1.4661, 1.4661],
+  "hardware": {
+    "arm_control_mode": "joint-position",
+    "robot_serial": "<Flexiv serial>",
+    "tool_name": "<calibrated tool>",
+    "tcp_offset_meters": "<calibrated XYZ vector in meters>",
+    "camera_serials": {
+      "ego": "<camera serial>",
+      "scene": "<camera serial>",
+      "hand_right": "<camera serial>"
+    },
+    "width": 640,
+    "height": 360,
+    "hand": {
+      "port": "/dev/serial/by-id/<device>",
+      "slave_id": 127
+    }
+  }
+}

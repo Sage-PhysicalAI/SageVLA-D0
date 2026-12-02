@@ -186,6 +186,11 @@ class InternVLAA15ChatProcessorTransformFn(DataTransformFn):
             label_mode = LABEL_MODE_NONE
             user_text = user_text + "; Output: <Subtask, Action>"
 
+        if self.mode == "action_inference":
+            label_mode = LABEL_MODE_NONE
+            has_fast = False
+            user_text += "; Output: <Action>"
+
         # Build assistant text
         if label_mode == LABEL_MODE_BOTH:
             assistant_text = f"{data['sub_task']}; {data[self.action_text_key]}"
@@ -280,7 +285,7 @@ class InternVLAA15ChatProcessorTransformFn(DataTransformFn):
             input_ids = inputs_full.input_ids[0]
             attention_mask = inputs_full.attention_mask[0]
             full_ids = input_ids.tolist()
-            if self.mode == "train":
+            if self.mode in ("train", "action_inference"):
                 input_ids, attention_mask = fixed_length(
                     self.processor.tokenizer, full_ids, self.max_length, self.padding, self.truncation,
                 )

@@ -2,6 +2,9 @@
 
 This branch contains the 98-dimensional InternVLA-D0 pretraining model and the inference code used for DexJoCo, DexVerse and Bench2Dex, plus the archived LIBERO adapter. Each benchmark uses its own action representation, statistics and checkpoint. Select the benchmark before starting its policy.
 
+For SageVLA D0 post-training and real-robot deployment, start with the
+[agent guide](AGENTS.md) or the [deployment guide](deployment/README.md).
+
 ## Checkpoints
 
 The weights archive contains `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Set `D0_CKPT_ROOT` to its local directory or pass a checkpoint file explicitly. Each benchmark checkpoint contains its normalization statistics. The README alongside the weights lists pinned backbone downloads and official simulator assets.
@@ -51,6 +54,10 @@ curl -fL --retry 3 'https://huggingface.co/InternRobotics/InternVLA-A1.5-base/re
 "$D0_POLICY_PYTHON" -B pretrain/load_student.py
 ```
 
+## Post-training
+
+Start with [SageVLA D0 post-training](posttrain/README.md), the shared entry point
+for users and agents running staged Sys1 and Sys0 training or joint Full/KI training.
 To inspect the pretraining statistics, select the group used by the trajectory adapter. For example, `HRhuman/allegro` identifies the HRhuman Allegro hand profile. The sample mask determines the active slots. Groups with an `eef_scale_policy` also specify a scale floor for end-effector coordinates.
 
 ```python

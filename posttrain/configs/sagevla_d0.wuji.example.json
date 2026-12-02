@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "qwen": "/path/to/qwen",
+    "pretrain_sys1": "/path/to/pretrain/485000/checkpoint.pt",
+    "trained_sys1": "/path/to/sys1-run/checkpoint.pt"
+  },
+  "data": {
+    "hand": "wuji",
+    "format": "prepared_npz",
+    "root": "/path/to/prepared-episodes",
+    "cameras": ["camera_0", "camera_1", "camera_2"],
+    "sys1_index": "/path/to/prepared/sys1_index.json",
+    "sys1_statistics": "/path/to/prepared/sys1_statistics.json",
+    "joint_index": "/path/to/prepared/joint_index.json",
+    "sys0_statistics": "/path/to/prepared/statistics.json"
+  },
+  "training": {
+    "sys1": {"save_resume_state": true},
+    "sys0": {"save_resume_state": true},
+    "joint": {"save_resume_state": true}
+  }
+}
