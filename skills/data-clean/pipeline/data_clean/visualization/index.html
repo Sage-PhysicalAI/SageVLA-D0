@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeRobot 清洗与审阅</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --panel2:#1d2430; --text:#e6edf3; --muted:#8b949e; --border:#30363d; --blue:#58a6ff; --green:#3fb950; --red:#f85149; --yellow:#d29922; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    header { position:sticky; top:0; z-index:5; background:rgba(13,17,23,.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+    .wrap { max-width:1800px; margin:auto; padding:18px 24px; }
+    h1 { margin:0; font-size:22px; } h2 { margin:0 0 12px; font-size:16px; } h3 { margin:0; font-size:14px; }
+    .sub { color:var(--muted); margin-top:3px; }
+    .pathbar { display:grid; grid-template-columns:minmax(300px,1fr) auto auto auto; gap:9px; margin-top:16px; }
+    input,select,button,textarea { color:var(--text); background:var(--panel2); border:1px solid var(--border); border-radius:7px; font:inherit; }
+    input,select,button { min-height:36px; padding:7px 10px; } button { cursor:pointer; } button:hover { border-color:var(--blue); } button:disabled { opacity:.45; cursor:default; }
+    main { max-width:1800px; margin:auto; padding:20px 24px 50px; }
+    .notice { display:none; margin:14px 0; padding:10px 12px; border:1px solid var(--red); border-radius:7px; color:#ffb4ad; white-space:pre-wrap; }
+    .discover { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; margin:18px 0; }
+    .dataset-card { background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:13px; }
+    .dataset-card strong { display:block; overflow-wrap:anywhere; } .dataset-card small { color:var(--muted); display:block; margin:5px 0 10px; overflow-wrap:anywhere; }
+    .layout { display:grid; grid-template-columns:310px minmax(0,1fr); gap:16px; align-items:start; }
+    .sidebar,.content,.card { background:var(--panel); border:1px solid var(--border); border-radius:9px; }
+    .sidebar { position:sticky; top:102px; overflow:hidden; } .side-head { padding:14px; border-bottom:1px solid var(--border); }
+    .side-head select,.side-head input { width:100%; margin-top:8px; }
+    .episode-list { max-height:calc(100vh - 250px); overflow:auto; } .episode-row { display:flex; justify-content:space-between; gap:8px; width:100%; border:0; border-bottom:1px solid #252b33; border-radius:0; background:transparent; text-align:left; }
+    .episode-row.active { background:#1f3856; } .episode-row .task { color:var(--muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .content { padding:14px; min-width:0; } .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:13px; } .toolbar .grow { flex:1; }
+    .meta { color:var(--muted); font-size:12px; overflow-wrap:anywhere; } .video-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:10px; margin:12px 0; }
+    .video-card { background:#090c10; border:1px solid var(--border); border-radius:8px; padding:9px; } .video-card h3 { margin-bottom:7px; }
+    video, .embedded-frame { display:block; width:100%; aspect-ratio:16/10; object-fit:contain; background:#000; border-radius:5px; }
+    .chart-card { margin-top:13px; padding:12px; background:var(--panel2); border:1px solid var(--border); border-radius:8px; } .chart-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .chart-controls select { min-width:280px; } .chart-legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; color:var(--muted); font-size:12px; } .chart-legend span::before { content:''; display:inline-block; width:14px; height:3px; margin-right:5px; vertical-align:middle; background:var(--series-color); } canvas { display:block; width:100%; height:260px; margin-top:10px; background:#11161d; border-radius:6px; }
+    .current { display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:start; margin-top:12px; } .current table { border-collapse:collapse; width:100%; font-size:12px; }
+    th,td { border:1px solid var(--border); padding:5px 7px; text-align:left; vertical-align:top; } th { color:var(--muted); font-weight:500; } td { overflow-wrap:anywhere; }
+    .review { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; } .review button[data-on="pass"] { background:var(--green); color:#08130b; } .review button[data-on="issue"] { background:var(--red); color:#220706; } .review button[data-on="unsure"] { background:var(--yellow); color:#1d1404; }
+    textarea { width:100%; min-height:58px; padding:8px; margin-top:8px; resize:vertical; } .empty { padding:30px; color:var(--muted); text-align:center; }
+    dialog { width:min(900px,calc(100vw - 30px)); max-height:80vh; color:var(--text); background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:0; }
+    dialog::backdrop { background:rgba(0,0,0,.65); } .dialog-head,.dialog-foot { padding:13px 16px; border-bottom:1px solid var(--border); } .dialog-foot { border-top:1px solid var(--border); border-bottom:0; text-align:right; }
+    .browse-list { max-height:52vh; overflow:auto; padding:8px; } .browse-row { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; margin:4px 0; text-align:left; }
+    .browse-row .name { overflow-wrap:anywhere; } .validation { margin:18px 0; padding:13px 15px; background:var(--panel); border:1px solid var(--border); border-radius:9px; } .validation.ok { border-color:var(--green); } .validation.bad { border-color:var(--red); }
+    .validation ul { margin:7px 0 0 18px; padding:0; } .validation .warn { color:#e3b341; } .validation .err { color:#ff7b72; }
+    @media(max-width:1100px) { .pathbar { grid-template-columns:1fr 1fr; } .pathbar input { grid-column:1/-1; } }
+    @media(max-width:900px) { .layout { grid-template-columns:1fr; } .sidebar { position:static; } .episode-list { max-height:260px; } .current { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <h1>LeRobot 清洗与审阅</h1><div class="sub">同步查看视频、状态与动作，追溯清洗规则和原始帧</div>
+    <div class="pathbar"><input id="path" value="" placeholder="LeRobot 数据集目录，或清洗任务输出目录"><button id="open">打开数据 / 报告</button><button id="browse">浏览服务器目录</button><button id="export">导出 Review JSON</button></div>
+    <div class="toolbar" style="margin-top:12px"><input id="job-config" class="grow" placeholder="清洗 YAML 的服务器绝对路径"><button id="submit-job">提交清洗任务</button><span id="job-status" class="meta"></span></div>
+  </div></header>
+  <main><div id="notice" class="notice"></div><section id="discover" class="discover"><div class="empty">输入一个集群上的 LeRobot 数据集根目录，然后点击“打开数据集”。“浏览服务器目录”只在你点击后列出下一层目录，不会自动扫描整个存储盘。</div></section><section id="workspace"></section></main>
+  <dialog id="browse-dialog"><div class="dialog-head"><h2>选择服务器上的数据集目录</h2><div id="browse-current" class="meta"></div></div><div id="browse-list" class="browse-list"></div><div class="dialog-foot"><button id="browse-close">关闭</button></div></dialog>
+  <script>
+    const $ = id => document.getElementById(id) || document.querySelector(id);
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const state = { current:null, episode:null, data:null, fields:[], session:'', reviews:JSON.parse(localStorage.getItem('lerobot-online-review')||'{}'), videoRefs:[], clockHandle:null, requestFields:[], report:null, cursorTime:0, imagePlaying:false, lastClock:0 };
+    function notice(message='') { $('notice').textContent=message; $('notice').style.display=message?'block':'none'; }
+    function key() { return state.current ? `${state.current.path}#${state.episode?.episode_index}` : ''; }
+    function saveReviews() { localStorage.setItem('lerobot-online-review',JSON.stringify(state.reviews)); }
+    function currentReview() { return state.reviews[key()] || {status:'',note:''}; }
+    function stopClock() { state.imagePlaying=false; if(state.clockHandle!==null) { cancelAnimationFrame(state.clockHandle); state.clockHandle=null; } }
+    function startClock() { if(state.clockHandle===null) state.clockHandle=requestAnimationFrame(syncClock); }
+    function syncClock(now) {
+      state.clockHandle=null; const source=state.videoRefs[0];
+      if(source) { if(source.paused||source.ended) return; onVideoTime(source); }
+      else { if(!state.imagePlaying) return; const end=Math.max(0,((state.episode?.length||1)-1)/state.current.fps); state.cursorTime=Math.min(end,state.cursorTime+Math.max(0,now-state.lastClock)/1000); state.lastClock=now; onVideoTime(null); if(state.cursorTime>=end) {state.imagePlaying=false;return;} }
+      state.clockHandle=requestAnimationFrame(syncClock);
+    }
+    function playFrames() { if(state.videoRefs.length) return Promise.allSettled(state.videoRefs.map(video=>video.play())); const end=Math.max(0,((state.episode?.length||1)-1)/state.current.fps); if(state.cursorTime>=end) state.cursorTime=0; state.imagePlaying=true; state.lastClock=performance.now(); startClock(); }
+    function seekFrame(frame) { state.cursorTime=Math.max(0,Math.min((state.episode?.length||1)-1,frame))/state.current.fps; for(const video of state.videoRefs) video.currentTime=Number(video.dataset.start||0)+state.cursorTime; onVideoTime(null); }
+    async function apiError(response) { const x=await response.json(); throw new Error(x.error||response.statusText); }
+    function renderBrowse(result) {
+      const dialog=$('browse-dialog'); $('browse-current').textContent=result.path+(result.is_dataset?' · 已识别为 LeRobot 数据集':'');
+      const list=$('browse-list'); list.replaceChildren();
+      const up=document.createElement('button'); up.className='browse-row'; up.innerHTML='<span class="name">⬆ 返回上一级</span><span>目录</span>'; up.disabled=!result.parent; up.onclick=()=>browse(result.parent); list.append(up);
+      if(result.is_dataset) { const open=document.createElement('button'); open.className='browse-row'; open.innerHTML='<span class="name">✅ 打开当前目录</span><span>数据集</span>'; open.onclick=()=>{ $('path').value=result.path; dialog.close(); openDataset(result.path); }; list.append(open); }
+      for(const entry of result.entries) { const row=document.createElement('button'); row.className='browse-row'; row.innerHTML=`<span class="name">${entry.is_dataset?'📦':'📁'} ${esc(entry.name)}</span><span>${entry.is_dataset?'数据集':'进入'}</span>`; row.onclick=()=>entry.is_dataset?($('path').value=entry.path,dialog.close(),openDataset(entry.path)):browse(entry.path); list.append(row); }
+      if(!result.entries.length&&!result.is_dataset) list.insertAdjacentHTML('beforeend','<div class="empty">当前目录没有子目录，也不是 LeRobot 数据集根目录。</div>');
+      if(!dialog.open) dialog.showModal();
+    }
+    async function browse(path) {
+      notice('');
+      try { const response=await fetch('/api/browse?path='+encodeURIComponent(path)); if(!response.ok) return await apiError(response); renderBrowse(await response.json()); }
+      catch(error) { notice(error.stack||String(error)); }
+    }
+    function episodeOptions() {
+      const select=document.createElement('select'); select.id='episode-select';
+      for(const item of state.current.episodes) { const option=new Option(`#${item.episode_index} · ${item.task||'未标注任务'} · ${item.length} 帧`,item.episode_index); select.add(option); }
+      select.value=String(state.episode?.episode_index ?? state.current.episodes[0]?.episode_index ?? ''); select.onchange=()=>selectEpisode(Number(select.value)); return select;
+    }
+    async function openDataset(path) {
+      notice(''); if(!path) { notice('请先输入或选择一个数据集目录。'); return; } $('workspace').innerHTML='<div class="empty">读取并校验数据集元数据…</div>';
+      try { let response=await fetch('/api/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path})}); if(!response.ok) { await openReport(path); return; } state.current=await response.json(); state.data=null; state.cursorTime=0; state.report=state.current.cleaning||null; state.session=state.current.session; state.requestFields=state.current.default_features||[]; state.fields=[]; state.episode=state.current.episodes[0]; renderWorkspace(); if(state.episode) await loadEpisode(state.episode.episode_index,state.requestFields); }
+      catch(error) { notice(error.stack||String(error)); $('workspace').replaceChildren(); }
+    }
+    function validationPanel(validation) {
+      const root=document.createElement('section'); root.className='validation '+(validation?.ok?'ok':'bad');
+      const stats=validation?.stats||{}; root.innerHTML=`<h2>${validation?.ok?'✅ 数据集结构检查通过':'❌ 数据集结构检查发现问题'}</h2><div class="meta">${stats.episodes??0} episodes · ${stats.frames??0} frames · ${stats.data_files??0} data parquet · ${stats.video_features??0} 视频 feature · ${stats.tasks??0} tasks</div>`;
+      if(validation?.errors?.length) root.insertAdjacentHTML('beforeend','<ul class="err">'+validation.errors.map(esc).map(x=>`<li>${x}</li>`).join('')+'</ul>');
+      if(validation?.warnings?.length) root.insertAdjacentHTML('beforeend','<ul class="warn">'+validation.warnings.map(esc).map(x=>`<li>${x}</li>`).join('')+'</ul>');
+      return root;
+    }
+    function renderWorkspace() {
+      if(!state.current.episodes.length) { $('workspace').innerHTML='<div class="empty">当前没有保留片段，可切换原始数据查看淘汰原因。</div>'; renderReportToolbar(); return; }
+      const layout=document.createElement('div'); layout.className='layout';
+      const side=document.createElement('aside'); side.className='sidebar'; side.innerHTML=`<div class="side-head"><h2>${esc(state.current.name)}</h2><div class="meta">${esc(state.current.version)} · ${state.current.episodes.length} episodes<br>${esc(state.current.path)}</div><input id="episode-filter" placeholder="过滤 episode / task"></div><div id="episode-list" class="episode-list"></div>`;
+      const list=side.querySelector('#episode-list'); const filter=side.querySelector('#episode-filter');
+      function renderList() { const query=filter.value.toLowerCase(); list.replaceChildren(...state.current.episodes.filter(item=>`${item.episode_index} ${item.task}`.toLowerCase().includes(query)).map(item=>{ const b=document.createElement('button'); b.className='episode-row'+(item.episode_index===state.episode?.episode_index?' active':''); b.innerHTML=`<span>#${item.episode_index}<br><span class="task">${esc(item.task||'未标注任务')} ${esc(item.cleaning_status||'')}</span></span><span>${item.length}</span>`; b.onclick=()=>selectEpisode(item.episode_index); return b; })); }
+      filter.oninput=renderList; side.renderList=renderList; renderList();
+      const content=document.createElement('section'); content.className='content'; content.id='content'; layout.append(side,content); $('workspace').replaceChildren(validationPanel(state.current.validation),layout); renderReportToolbar(); renderContent();
+    }
+    function renderContent() {
+      stopClock();
+      const content=$('content'); if(!content) return; content.replaceChildren();
+      state.videoRefs=[];
+      const bar=document.createElement('div'); bar.className='toolbar'; bar.append(episodeOptions());
+      const prev=document.createElement('button'); prev.textContent='上一条'; prev.onclick=()=>moveEpisode(-1); const next=document.createElement('button'); next.textContent='下一条'; next.onclick=()=>moveEpisode(1);
+      const play=document.createElement('button'); play.textContent='同步播放'; play.onclick=playFrames; const pause=document.createElement('button'); pause.textContent='暂停'; pause.onclick=()=>{stopClock();state.videoRefs.forEach(v=>v.pause());}; const reset=document.createElement('button'); reset.textContent='重置'; reset.onclick=resetVideos;
+      bar.append(prev,next,play,pause,reset); content.append(bar);
+      const meta=document.createElement('div'); meta.className='meta'; meta.textContent=`Episode #${state.episode?.episode_index} · ${state.episode?.length||0} 帧 · ${state.current.fps} fps · ${state.episode?.task||'未标注任务'}`; content.append(meta);
+      const videos=document.createElement('div'); videos.className='video-grid'; videos.id='video-grid'; content.append(videos);
+      for(const [name,info] of Object.entries(state.episode?.videos||{})) { const card=document.createElement('div'); card.className='video-card'; card.innerHTML=`<h3>${esc(name)} <span class="meta">${info.frames} 帧 · ${info.duration.toFixed(2)} 秒</span></h3>`; const video=document.createElement('video'); video.controls=true; video.muted=true; video.playsInline=true; video.preload='metadata'; video.defaultPlaybackRate=1; video.playbackRate=1; video.src=`/media/${encodeURIComponent(state.session)}/${encodeURIComponent(info.media_id)}?start=${encodeURIComponent(info.start)}&end=${encodeURIComponent(info.end)}`; video.dataset.start=info.start; video.dataset.end=info.end; video.onloadedmetadata=()=>{video.defaultPlaybackRate=1;video.playbackRate=1;video.currentTime=info.start;}; video.onplay=()=>startClock(); video.onpause=()=>{stopClock(); onVideoTime(video);}; video.ontimeupdate=()=>{ if(video.currentTime>=Number(video.dataset.end)-.01){video.pause();video.currentTime=Math.max(Number(video.dataset.start),Number(video.dataset.end)-1/Math.max(1,state.current.fps));} onVideoTime(video); }; card.append(video); videos.append(card); state.videoRefs.push(video); }
+      for(const name of state.episode?.images||[]) { const card=document.createElement('div'); card.className='video-card'; const title=document.createElement('h3'); title.textContent=name; const image=document.createElement('img'); image.className='embedded-frame'; image.dataset.camera=name; image.alt=name; card.append(title,image); videos.append(card); }
+      if(state.episode) { const cursor=document.createElement('input'); cursor.className='frame-cursor'; cursor.title='逐帧查看'; cursor.type='range'; cursor.min='0'; cursor.max=String(Math.max(0,state.episode.length-1)); cursor.step='1'; cursor.value=String(Math.round(state.cursorTime*state.current.fps)); cursor.style.width='100%'; cursor.oninput=()=>seekFrame(Number(cursor.value)); content.append(cursor); }
+      if(!Object.keys(state.episode?.videos||{}).length&&!state.episode?.images?.length) videos.innerHTML='<div class="empty">本 episode 没有图像，使用帧滑块查看数值。</div>';
+      updateEmbeddedImages();
+      const chart=document.createElement('div'); chart.className='chart-card'; chart.innerHTML='<div class="chart-controls"><strong>数值维度（可多选；深度字段按需读取）</strong><select id="field-select" multiple size="6" title="按住 Command/Ctrl 或 Shift 选择多个字段"></select><span id="cursor-label" class="meta"></span></div><div id="chart-legend" class="chart-legend"></div><canvas id="chart" height="260"></canvas>'; content.append(chart);
+      const table=document.createElement('div'); table.className='current'; table.innerHTML='<h3>当前帧数值</h3><table id="current-table"><tbody></tbody></table>'; content.append(table);
+      const review=document.createElement('div'); review.className='review'; const r=currentReview(); review.innerHTML='<strong>审阅：</strong>'; for(const [value,label] of [['pass','通过'],['issue','有问题'],['unsure','待确认']]) { const b=document.createElement('button'); b.textContent=label; b.dataset.on=r.status===value?value:''; b.onclick=()=>{const item=currentReview(); item.status=item.status===value?'':value; state.reviews[key()]=item; saveReviews(); renderContent();}; review.append(b); } const note=document.createElement('textarea'); note.placeholder='审阅备注（保存于本机浏览器）'; note.value=r.note||''; note.onchange=()=>{const item=currentReview(); item.note=note.value; state.reviews[key()]=item; saveReviews();}; review.append(note); content.append(review);
+      if(state.data) setupFieldSelect(); drawChart(); updateCurrentTable(); renderCleaningDetails();
+    }
+    async function selectEpisode(index) { const item=state.current.episodes.find(row=>row.episode_index===index); if(!item) return; state.episode=item; state.cursorTime=0; state.data=null; state.videoRefs=[]; renderContent(); await loadEpisode(index,state.requestFields); const filter=$('episode-filter'); if(filter?.parentElement?.parentElement?.renderList) filter.parentElement.parentElement.renderList(); else document.querySelector('.sidebar')?.querySelector('#episode-list'); }
+    async function loadEpisode(index, fields=state.requestFields) { try { state.requestFields=fields||[]; const query=`/api/episode?session=${encodeURIComponent(state.session)}&episode=${index}`+(state.requestFields.length?`&fields=${encodeURIComponent(state.requestFields.join(','))}`:''); const response=await fetch(query); if(!response.ok) return await apiError(response); state.data=await response.json(); setupFieldSelect(); drawChart(); updateCurrentTable(); renderCleaningDetails(); } catch(error) { notice(error.stack||String(error)); } }
+    function isLargeFeature(field) { return field.startsWith('observation.depth') || field.includes('language_embedding'); }
+    function featureForField(field) { const catalog=state.current?.features||[]; return catalog.find(feature=>field===feature||field.startsWith(feature+'['))||field; }
+    function setupFieldSelect() { const select=$('field-select'); if(!select||!state.data) return; const loaded=(state.data.fields||[]).filter(field=>!isLargeFeature(field)); const catalog=state.current?.features||[]; const loadedBases=new Set(loaded.map(featureForField)); const available=catalog.filter(field=>!isLargeFeature(field)&&!loadedBases.has(field)); const large=catalog.filter(isLargeFeature); const fields=[...new Set([...loaded,...available,...large])]; if(!fields.length) { select.replaceChildren(new Option('没有可选数值列','')); state.fields=[]; return; } const old=state.fields.filter(field=>fields.includes(field)); const preferred=loaded.filter(field=>field.startsWith('action')); state.fields=old.length?old:loaded.slice(); select.replaceChildren(...fields.map(field=>{const option=new Option(field+(isLargeFeature(field)?'（按需读取）':''),field); option.selected=state.fields.includes(field)||(isLargeFeature(field)&&state.requestFields.includes(field)); return option;})); select.onchange=async()=>{const selected=Array.from(select.selectedOptions).map(option=>option.value); state.fields=selected.filter(field=>!isLargeFeature(field)); state.requestFields=[...new Set(selected.map(featureForField))]; await loadEpisode(state.episode.episode_index,state.requestFields);}; }
+    function sampleAtCursor() {
+      const samples=state.data?.samples||[]; if(!samples.length) return null;
+      const source=state.videoRefs[0];
+      const time=source ? Math.max(0, source.currentTime-Number(source.dataset.start||0)) : state.cursorTime;
+      let left=0, right=samples.length-1;
+      while(left<right) { const mid=(left+right)>>1; if(Number(samples[mid].time||0)<time) left=mid+1; else right=mid; }
+      if(left===0) return samples[0];
+      if(left>=samples.length) return samples[samples.length-1];
+      const previous=samples[left-1], next=samples[left];
+      return Math.abs(Number(previous.time||0)-time)<=Math.abs(Number(next.time||0)-time) ? previous : next;
+    }
+    function updateCurrentTable() { const body=$('current-table tbody'); if(!body) return; const sample=sampleAtCursor(); const values=sample?.values||{}; const fields=state.fields.filter(field=>Object.prototype.hasOwnProperty.call(values,field)).slice(0,80); body.innerHTML=fields.length?fields.map(field=>`<tr><th>${esc(field)}</th><td>${Number(values[field]).toFixed(6)}</td></tr>`).join(''):'<tr><td>暂无数值</td></tr>'; }
+    function drawChart() { const canvas=$('chart'); if(!canvas||!state.data) return; const samples=state.data.samples||[]; const fields=state.fields.filter(field=>samples.some(sample=>Number.isFinite(sample.values?.[field]))); const palette=['#58a6ff','#f85149','#3fb950','#d29922','#bc8cff','#39c5cf','#ff7b72','#a5d6ff']; const values=fields.flatMap(field=>samples.map(sample=>sample.values?.[field]).filter(value=>Number.isFinite(value))); const ratio=window.devicePixelRatio||1; const width=Math.max(320,canvas.clientWidth||700), height=260; canvas.width=width*ratio; canvas.height=height*ratio; const ctx=canvas.getContext('2d'); ctx.setTransform(ratio,0,0,ratio,0,0); ctx.clearRect(0,0,width,height); const legend=$('chart-legend'); if(legend) legend.innerHTML=fields.map((field,index)=>`<span style="--series-color:${palette[index%palette.length]}">${esc(field)}</span>`).join(''); ctx.strokeStyle='#30363d'; ctx.lineWidth=1; const left=48,right=14,top=14,bottom=26; for(let i=0;i<5;i++){const y=top+i*(height-top-bottom)/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();} if(!values.length){ctx.fillStyle='#8b949e';ctx.fillText('请选择一个或多个包含数值的字段',left,top+20);return;} let min=values.reduce((a,b)=>Math.min(a,b),Infinity),max=values.reduce((a,b)=>Math.max(a,b),-Infinity); if(min===max){min-=1;max+=1;} const x=i=>left+Number(samples[i]?.time||0)/Math.max(.001,(state.episode?.length||1)/state.current.fps)*(width-left-right), y=v=>top+(max-v)/(max-min)*(height-top-bottom); drawCleaningBands(ctx,left,width-right,top,height-bottom); fields.forEach((field,index)=>{ctx.strokeStyle=palette[index%palette.length];ctx.lineWidth=1.7;ctx.beginPath();let started=false;samples.forEach((sample,i)=>{const value=sample.values?.[field];if(!Number.isFinite(value)){started=false;return;}if(started)ctx.lineTo(x(i),y(value));else{ctx.moveTo(x(i),y(value));started=true;}});ctx.stroke();});ctx.fillStyle='#e6edf3';ctx.font='11px system-ui';ctx.fillText(max.toPrecision(5),4,top+4);ctx.fillText(min.toPrecision(5),4,height-bottom+3); const cursor=state.videoRefs[0]?(state.videoRefs[0].currentTime-Number(state.videoRefs[0].dataset.start||0))/Math.max(.0001,Number(state.videoRefs[0].dataset.end||1)-Number(state.videoRefs[0].dataset.start||0)):state.cursorTime/Math.max(.001,(state.episode?.length||1)/state.current.fps); const xx=left+Math.max(0,Math.min(1,cursor))*(width-left-right);ctx.strokeStyle='#f85149';ctx.beginPath();ctx.moveTo(xx,top);ctx.lineTo(xx,height-bottom);ctx.stroke();ctx.fillText(`frame ${sampleAtCursor()?.frame??'?'}`,left,height-7); }
+    function updateEmbeddedImages() { const frame=Math.max(0,Math.min((state.episode?.length||1)-1,Math.round(state.cursorTime*state.current.fps))); document.querySelectorAll('.embedded-frame').forEach(image=>{if(image.dataset.frame===String(frame))return;image.dataset.frame=String(frame);image.src=`/api/image?session=${encodeURIComponent(state.session)}&episode=${state.episode.episode_index}&camera=${encodeURIComponent(image.dataset.camera)}&frame=${frame}`;}); }
+    function onVideoTime(source) {
+      if(source) {
+        state.cursorTime=Math.max(0,source.currentTime-Number(source.dataset.start||0));
+        for(const video of state.videoRefs) {
+          const target=Number(video.dataset.start||0)+state.cursorTime;
+          if(video!==source&&Math.abs(video.currentTime-target)>0.08) video.currentTime=Math.max(Number(video.dataset.start||0),Math.min(Number(video.dataset.end||target),target));
+        }
+      }
+      const sample=sampleAtCursor(); const label=$('cursor-label');
+      if(label) label.textContent=sample?`frame ${sample.frame} · t=${Number(sample.time).toFixed(3)} s · ${state.data?.count||0} 原始帧`:'';
+      document.querySelectorAll('.frame-cursor').forEach(cursor=>{cursor.value=String(Math.round(state.cursorTime*state.current.fps));});
+      drawChart(); updateCurrentTable(); updateEmbeddedImages(); renderSourceCursor();
+    }
+    function resetVideos() { stopClock(); state.cursorTime=0; state.videoRefs.forEach(video=>{video.pause();video.currentTime=Number(video.dataset.start||0);}); onVideoTime(state.videoRefs[0]); }
+    function moveEpisode(delta) { const i=state.current.episodes.findIndex(item=>item.episode_index===state.episode.episode_index); const next=state.current.episodes[Math.max(0,Math.min(state.current.episodes.length-1,i+delta))]; if(next) selectEpisode(next.episode_index); }
+    $('open').onclick=()=>openDataset($('path').value.trim()); $('browse').onclick=()=>browse($('path').value.trim()); $('browse-close').onclick=()=>$('browse-dialog').close(); $('path').onkeydown=e=>{if(e.key==='Enter')openDataset($('path').value.trim());}; $('export').onclick=()=>{const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),reviews:state.reviews},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lerobot-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+
+    const statusLabels={passed:'通过',hit:'命中',unable:'无法判断',not_run:'未执行',failed:'失败',kept:'保留',dropped:'丢弃'};
+    async function openReport(path, datasetId=null, view='output') {
+      const response=await fetch('/api/report/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,dataset_id:datasetId,view})});
+      if(!response.ok) return await apiError(response);
+      const payload=await response.json();
+      if(payload.select_dataset) {
+        $('workspace').replaceChildren();
+        for(const id of payload.datasets) { const b=document.createElement('button'); b.textContent='打开 '+id; b.onclick=()=>openReport(path,id,view).catch(error=>notice(String(error))); $('workspace').append(b); }
+        return;
+      }
+      state.current=payload; state.session=payload.session; state.report=payload.cleaning; state.data=null; state.fields=[]; state.requestFields=payload.default_features||[]; state.episode=payload.episodes[0]; state.cursorTime=0;
+      renderWorkspace(); if(state.episode) await loadEpisode(state.episode.episode_index,state.requestFields);
+    }
+    function renderReportToolbar() {
+      if(!state.report) return;
+      const section=document.createElement('section'); section.className='chart-card'; section.id='report-toolbar';
+      const p=state.report, summary=p.summary||{};
+      section.innerHTML=`<h2>清洗报告 · ${esc(p.dataset_id)}</h2><div class="meta">任务 ${esc(p.task_status||'')} · 保留 ${summary.kept_episodes??'?'} / 丢弃 ${summary.dropped_episodes??'?'} / 失败 ${summary.failed_episodes??'?'} · ${summary.output_segments??'?'} 个片段 · ${summary.input_frames??'?'} → ${summary.retained_frames??'?'} 帧</div>`;
+      const bar=document.createElement('div'); bar.className='toolbar';
+      for(const [view,label] of [['source','查看原始数据与删除原因'],['output','查看清洗后片段']]) { const b=document.createElement('button'); b.textContent=label; b.disabled=p.view===view||(view==='output'&&p.has_output===false); b.onclick=()=>openReport(p.task_root,p.dataset_id,view).catch(error=>notice(String(error))); bar.append(b); }
+      if((p.datasets||[]).length>1) { const select=document.createElement('select'); select.replaceChildren(...p.datasets.map(id=>new Option(id,id))); select.value=p.dataset_id; select.onchange=()=>openReport(p.task_root,select.value,p.view).catch(error=>notice(String(error))); bar.append(select); }
+      section.append(bar); $('workspace').prepend(section);
+    }
+    function renderCleaningDetails() {
+      $('cleaning-details')?.remove();
+      const data=state.data?.cleaning; if(!data||!$('content')) return;
+      const section=document.createElement('section'); section.id='cleaning-details'; section.className='chart-card';
+      const record=data.record||{}, ranges=(record.segments||[]).map(([a,b])=>`[${a}, ${b})`).join(', ');
+      section.innerHTML=`<h2>原始 episode #${esc(data.source_episode)} · ${esc(statusLabels[record.status]||record.status||'未处理')}</h2><div class="meta">保留区间：${esc(ranges||'无')} · 红色为硬无效，黄色为冗余，绿色为保护</div><div id="source-cursor" class="meta"></div><table style="margin-top:10px;width:100%"><thead><tr><th>规则</th><th>状态</th><th>原因 / 指标</th></tr></thead><tbody>${(record.rules||[]).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(statusLabels[r.status]||r.status)}</td><td>${esc(r.reason||'')}<details><summary>指标</summary><pre style="white-space:pre-wrap">${esc(JSON.stringify(r.metrics,null,2))}</pre></details></td></tr>`).join('')}</tbody></table>`;
+      if(record.error) { const err=document.createElement('pre'); err.textContent=record.error.message; section.append(err); }
+      const slider=document.createElement('input'); slider.className='frame-cursor'; slider.type='range'; slider.min=0; slider.max=Math.max(0,(state.episode?.length||1)-1); slider.value=0; slider.style.width='100%'; slider.title='逐帧查看';
+      slider.oninput=()=>seekFrame(Number(slider.value));
+      section.append(slider); $('content').append(section); renderSourceCursor();
+    }
+    function renderSourceCursor() {
+      const target=$('source-cursor'), sample=sampleAtCursor(); if(!target||!sample) return;
+      const reasons=(sample.cleaning_reasons||[]).map(r=>`${r.rule_id} (${r.kind})`).join(', ');
+      target.textContent=`当前帧 ${sample.frame} → 源 episode ${sample.source_episode} / 帧 ${sample.source_frame} / t=${Number(sample.source_timestamp||0).toFixed(3)}s`+(reasons?' · '+reasons:'');
+    }
+    function drawCleaningBands(ctx,left,right,top,bottom) {
+      const reasons=state.data?.cleaning?.reasons||[], samples=state.data?.samples||[];
+      if(!samples.length||!reasons.length) return;
+      const duration=Math.max(.001,(state.episode?.length||1)/state.current.fps);
+      for(const r of reasons) {
+        const matches=samples.filter(s=>s.source_frame>=r.start&&s.source_frame<r.stop); if(!matches.length) continue;
+        const a=Number(matches[0].time||0)/duration, b=(Number(matches[matches.length-1].time||0)+1/state.current.fps)/duration;
+        ctx.fillStyle={invalid:'rgba(248,81,73,.22)',redundant:'rgba(210,153,34,.2)',protect:'rgba(63,185,80,.18)'}[r.kind]||'rgba(88,166,255,.12)';
+        ctx.fillRect(left+a*(right-left),top,Math.max(2,(b-a)*(right-left)),bottom-top);
+      }
+    }
+    $('submit-job').onclick=async()=>{
+      const config=$('job-config').value.trim(); if(!config) { notice('请填写清洗 YAML 的服务器绝对路径。'); return; }
+      const button=$('submit-job'); button.disabled=true; notice('');
+      try {
+        const response=await fetch('/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config})}); if(!response.ok) await apiError(response);
+        const {task_id}=await response.json();
+        const poll=async()=>{
+          try {
+            const response=await fetch('/tasks/'+task_id); if(!response.ok) await apiError(response); const task=await response.json(), progress=task.progress;
+            $('job-status').textContent=task.status+(progress?.total?` · ${progress.completed}/${progress.total}`:'');
+            if(['queued','running'].includes(task.status)) { setTimeout(poll,1000); return; }
+            button.disabled=false;
+            if(task.report) { $('path').value=task.output_dir; await openReport(task.output_dir); } else if(task.error) notice(task.error);
+          } catch(error) {button.disabled=false; notice(String(error));}
+        }; poll();
+      } catch(error) { button.disabled=false; notice(String(error)); }
+    };
+
+    window.onresize=drawChart;
+    const initialPath=new URLSearchParams(location.search).get('path'); if(initialPath) { $('path').value=initialPath; openDataset(initialPath); }
+  </script>
+</body>
+</html>

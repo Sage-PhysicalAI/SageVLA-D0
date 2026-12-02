@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lerobot-data-clean"
+version = "0.1.0"
+description = "YAML-driven, traceable LeRobot v3/v2.1 dataset cleaning"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "pyarrow>=14", "PyYAML>=6", "scipy>=1.10", "opencv-python-headless>=4.8", "av>=12", "threadpoolctl>=3", "imageio-ffmpeg>=0.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+data-clean = "data_clean.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["data_clean*"]
+
+[tool.setuptools.package-data]
+"data_clean.visualization" = ["index.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "rh20t_raw"]
+addopts = "-q"

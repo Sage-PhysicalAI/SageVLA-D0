@@ -1,0 +1,104 @@
+# 完整规则配置参考：阈值仅为示意，请按机器人单位和任务调整。
+# 首次运行建议 python -m data_clean run config/quality_example.yaml --dry-run --output /tmp/check_001
+version: 1
+run:
+  output_dir: ../outputs/quality_001
+  workers: 1
+  diagnostics: full
+  on_error: continue
+  seed: 42
+  temp_disk_budget_gb: 20
+
+datasets:
+  - id: robot
+    input: /data/raw/robot
+    lerobot_version: v3             # 省略时同样默认 v3
+    required_fields: [observation.state, action]
+    cameras: [observation.images.front]
+    schema:
+      joints: {field: observation.state, dims: [0, 1, 2, 3, 4, 5], unit: rad, representation: angle}
+      gripper: {field: observation.state, dims: [6], range: [0, 1]}
+      targets: {field: action, dims: [0, 1, 2, 3, 4, 5], unit: rad, representation: angle}
+      images: {color_space: RGB, pixel_range: [0, 255]}
+    output:
+      gap_policy: split
+      min_segment_frames: 16
+      terminal_action: preserve
+      drop_fields: []
+    rules:
+      - {id: fields, name: required_fields, on_hit: drop_episode}
+      - {id: numbers, name: numeric_validity, params: {fields: required, max_invalid_fraction: 0.2}, on_hit: drop_invalid_frames}
+      - {id: time, name: timestamps, params: {tolerance_s: 0.001}, on_hit: drop_invalid_frames}
+      - {id: cameras, name: camera_count, params: {min_count: 1}, on_hit: drop_episode}
+      - id: gripper_events
+        name: gripper_transition
+        params: {signal: gripper, abs_step_threshold: 0.5, before_frames: 2, after_frames: 2}
+        on_hit: protect_redundancy
+      - id: boundaries
+        name: boundary_static
+        params: {signal: joints, max_abs_step: 0.001, min_duration_s: 0.5, keep_frames: 2, guard_signals: [gripper], guard_max_abs_step: 0.01}
+        on_hit: drop_redundant_frames
+      - id: interior
+        name: interior_static
+        params: {signal: joints, max_abs_step: 0.001, min_duration_s: 1, keep_frames: 2, guard_signals: [gripper], guard_max_abs_step: 0.01}
+        on_hit: drop_redundant_frames
+      - id: no_motion
+        name: static_episode
+        params: {signal: joints, max_abs_step: 0.001, min_moving_fraction: 0.01}
+        on_hit: drop_episode
+      - id: dc_dimensions
+        name: low_variance
+        params: {signal: joints, min_std: 0.001, aggregation: all}
+        on_hit: drop_episode
+      - id: spikes
+        name: spike
+        params:
+          signal: joints
+          median_window: 5
+          savgol_window: 7
+          polyorder: 2
+          residual_threshold: 0.2
+          second_threshold: 0.3
+          third_threshold: 0.5
+          normalize_time: false
+          edge: exclude
+          short_sequence: unable
+        on_hit: drop_invalid_frames
+        on_unable: report
+      - id: control_alignment
+        name: alignment
+        params:
+          state_signal: joints
+          action_signal: targets
+          action_semantics: absolute
+          lag_search: [-5, 5]
+          allowed_lag: [0, 2]
+          min_da: 0.7
+          min_samples: 8
+        on_hit: drop_episode
+      - id: extreme_joints
+        name: extreme
+        params: {signal: joints, alpha: 1.5, min_samples: 100, max_samples: 100000, zero_range: skip, cache: ../outputs/statistics/robot_joints.json}
+        on_hit: drop_invalid_frames
+      - id: black
+        name: black_frame
+        params: {cameras: all, dark_pixel_threshold: 10, min_dark_fraction: 0.98, aggregation: any_required_camera}
+        on_hit: drop_invalid_frames
+      - id: blur
+        name: blur_frame
+        params: {cameras: all, min_laplacian_variance: 30, detection_width: 160, detection_height: 120}
+        on_hit: drop_invalid_frames
+      - id: broken
+        name: decode_failure
+        on_hit: drop_invalid_frames
+    transforms:
+      - name: resize
+        params: {cameras: all, width: 640, height: 480, interpolation: bilinear, fit: letterbox}
+      - name: prompt
+        params:
+          mode: mapping
+          target_language: en
+          mapping: {拿起方块: Pick up the block}
+          on_error: keep_original
+      - name: derive
+        params: {function: norm, inputs: [observation.state], output: observation.state_norm, shape: [1], dtype: float32, stage: output}

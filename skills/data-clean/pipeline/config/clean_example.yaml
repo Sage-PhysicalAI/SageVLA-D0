@@ -1,0 +1,129 @@
+# LeRobot 数据清洗任务示例，配置流程见 ../../SKILL.md。
+# 默认 LeRobot v3.0（数值 Parquet + MP4 视频）；旧数据显式 lerobot_version: v2.1。
+# 安装依赖后执行：python -m data_clean check config/clean_example.yaml
+# 路径修改并预检通过后：python -m data_clean run config/clean_example.yaml
+# 使用前修改输入/输出路径、字段名、维度、单位和阈值。
+# 相对路径以本 YAML 所在目录为基准；输入数据保持只读。
+
+version: 1
+
+run:
+  # 可改为任意新的绝对路径，例如 /data/cleaned/run_001。
+  # 当前相对路径对应项目根目录下的 outputs/run_001，不覆盖已有任务目录。
+  output_dir: ../outputs/run_001
+
+  # 所有数据集共用一个进程池，按 episode 并行。
+  workers: 8
+  max_in_flight: 16                 # 运行中与排队的 episode 总数上限
+  native_threads_per_worker: 1      # 限制计算库及解码器内部线程
+
+  dry_run: false                   # true：只检查并生成报告，不导出训练数据
+  on_error: continue               # continue：记录失败并继续；fail：终止任务
+  diagnostics: fast                # fast：确定丢弃后提前结束；full：继续诊断
+  seed: 42
+  temp_disk_budget_gb: 20           # 所有 worker 的帧暂存总预算，平均分配到 worker
+  frame_reasons: true              # 导出按原始帧区间记录的规则原因
+
+datasets:
+  # 第一个数据集：字段检查、相机检查、首尾静止裁剪和黑帧过滤。
+  # 清洗数据保存到 <run.output_dir>/robot_a/dataset/。
+  - id: robot_a
+    input: /data/raw/robot_a        # 替换成实际 LeRobot 数据集根目录
+    adapter: lerobot
+    lerobot_version: v3             # 默认 v3；v2.1 需显式选择
+
+    required_fields:
+      - observation.state
+      - action
+
+    # 示例要求两台相机均可用；字段名需与实际数据一致。
+    cameras:
+      - observation.images.front
+      - observation.images.wrist
+
+    schema:
+      # 示例假设前 6 维是弧度制关节状态，第 7 维是归一化夹爪状态。
+      joint_state:
+        field: observation.state
+        dims: [0, 1, 2, 3, 4, 5]
+        unit: rad
+      gripper:
+        field: observation.state
+        dims: [6]
+        range: [0, 1]
+      images:
+        color_space: RGB
+        pixel_range: [0, 255]
+
+    output:
+      gap_policy: split            # 删除中间帧后拆成连续片段，不直接拼接
+      min_segment_frames: 16       # 短于该长度的输出片段丢弃
+      drop_fields: []              # 在整个输出数据集中统一移除的字段
+      terminal_action: preserve    # 保留原动作；可显式选择 drop_last 或 zero
+
+    # 每条规则只返回判断结果；引擎共享读取、特征计算并统一处理删除。
+    rules:
+      - id: valid_fields
+        name: required_fields
+        on_hit: drop_episode
+
+      - id: enough_cameras
+        name: camera_count
+        params:
+          min_count: 2
+        on_hit: drop_episode
+
+      # 保护夹爪变化前后的关键帧，仅覆盖静止冗余删除，不覆盖坏帧。
+      - id: keep_gripper_events
+        name: gripper_transition
+        params:
+          signal: gripper
+          abs_step_threshold: 0.5
+          before_frames: 2
+          after_frames: 2
+        on_hit: protect_redundancy
+
+      - id: trim_boundaries
+        name: boundary_static
+        params:
+          signal: joint_state
+          max_abs_step: 0.001      # rad/step，所选关节每步绝对变化的上限
+          min_duration_s: 0.5      # 依据输入时间戳或可靠采样率计算持续时间
+        on_hit: drop_redundant_frames
+
+      - id: black_images
+        name: black_frame
+        params:
+          dark_pixel_threshold: 10   # 灰度值 <= 10 视为暗像素
+          min_dark_fraction: 0.98    # 暗像素比例 >= 98% 视为黑帧
+          aggregation: any_required_camera
+        on_hit: drop_invalid_frames
+
+    transforms:
+      - name: resize
+        params:
+          cameras: all
+          width: 640
+          height: 480
+          interpolation: bilinear
+          fit: letterbox          # 等比缩放并补边，最终尺寸为 640 × 480
+
+  # 第二个数据集：展示同一任务中使用不同规则，仅检查必需字段。
+  # 清洗数据保存到 <run.output_dir>/robot_b/dataset/。
+  # 只处理一个数据集时，删除下方整个 robot_b 配置块即可。
+  - id: robot_b
+    input: /data/raw/robot_b
+    adapter: lerobot
+    lerobot_version: v3             # 默认 v3；v2.1 需显式选择
+    required_fields:
+      - observation.state
+      - action
+    output:
+      gap_policy: split
+      min_segment_frames: 16
+      drop_fields: []
+    rules:
+      - id: valid_fields
+        name: required_fields
+        on_hit: drop_episode
+    transforms: []
