@@ -41,6 +41,11 @@ source "$D0_ACTIVATE"
 "$D0_POLICY_PYTHON" -B pretrain/load_student.py
 ```
 
+## Post-training
+
+Start with [SageVLA D0 post-training](posttrain/README.md), the shared entry point
+for users and agents running staged Sys1 and Sys0 training or joint Full/KI training.
+
 ## DexJoCo
 
 Use one visible GPU, the complete DexJoCo simulation checkout including its assets and OpenPI client, and an EGL-capable driver. Set `DEXJOCO_ROOT` to the simulator root and `D0_WS_DEPS` to the policy environment's websocket package directory if needed. Both have PT defaults. On PT development machine `dev-d897457d-0`, enable its matching NVIDIA EGL userspace libraries before launching. On a machine with system EGL, omit this override.
