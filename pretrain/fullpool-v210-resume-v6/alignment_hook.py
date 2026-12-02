@@ -1,4 +1,5 @@
 """Compose existing transport/atomic hooks with private aligned input injection."""
+import os
 
 from pathlib import Path
 from alignment import conditioned_view_type
@@ -16,7 +17,7 @@ def physical_topology(env, worker):
             raise ValueError('private node-local owned root required')
     return rank, local, root, ram
 
-Q = Path("/path/to/private-resource")
+Q = Path(os.environ["D0_TRAIN_QC_ROOT"])
 path = Q / "phase-production-composition-v3/hook.py"
 source = path.read_text()
 atomic_seam = "atomic = module('formal_atomic_phase_v1', Q / 'phase-publication-atomic-v1/atomic_volatile.py')"

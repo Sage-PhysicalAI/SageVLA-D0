@@ -7,7 +7,7 @@ import stat
 import threading
 import time
 
-SOURCE = Path('/path/to/private-resource')
+SOURCE = Path(os.environ["D0_TRAIN_QC_ROOT"]) / "phase-publication-atomic-v1/atomic_volatile.py"
 spec = importlib.util.spec_from_file_location('original_atomic_phase_v4', SOURCE)
 original = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(original)

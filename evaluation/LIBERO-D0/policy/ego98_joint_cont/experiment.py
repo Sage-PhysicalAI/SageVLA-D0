@@ -2,7 +2,6 @@
 
 INITIALIZATION_STEP = 350000
 SOURCE_CHECKPOINT_VERSION = "m1-fullpool-v210-complete-phaseinit-v4"
-SOURCE_CHECKPOINT = "/path/to/private-resource"
 CHECKPOINT_SCHEMA = "libero_c350_cont_loss111_bs4_60k_complete_v1"
 RECIPE_SCHEMA = "libero_c350_cont_loss111_bs4_60k_v1"
 TRAINING_STEPS = 60000
@@ -30,12 +29,6 @@ PROBE_SYNTHETIC_INPUTS = (29611, 29612, 29613, 29614)
 def require_initialization_step(value):
     if type(value) is not int or value != INITIALIZATION_STEP:
         raise ValueError("bound_350000_initialization_required")
-
-
-def require_initialization_checkpoint(checkpoint, expected_step):
-    require_initialization_step(expected_step)
-    if str(checkpoint) != SOURCE_CHECKPOINT:
-        raise ValueError("exact_bound_350000_checkpoint_path_required")
 
 
 def pretraining_student(payload, expected_step):

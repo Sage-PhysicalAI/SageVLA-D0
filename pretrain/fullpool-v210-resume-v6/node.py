@@ -15,7 +15,7 @@ def main():
     prepare_visible(os.environ)
     resource = runtime_admission()
     assert resource["cpu_quota_cores"] is None or resource["cpu_quota_cores"] >= 108
-    assert resource["memory_limit_bytes"] >= 640 * 2**30 and os.path.ismount("/path/to/private-resource")
+    assert resource["memory_limit_bytes"] >= 640 * 2**30
     assert Path("/dev/infiniband").is_dir() and os.environ.get("NCCL_IB_DISABLE", "0") != "1"
     # Both immutable indexes and packs must resolve onto GPFS before model loading.
     import stat
@@ -24,7 +24,7 @@ def main():
         fields = line.split(); split = fields.index('-')
         mounts.append((fields[4], fields[split+1]))
     for name in ('manifest-index-v2', 'full-pack-v2'):
-        path = Path(os.environ.get("D0_TRAIN_DATA_ROOT", "/path/to/private-resource")) / name
+        path = Path(os.environ["D0_TRAIN_DATA_ROOT"]) / name
         assert not path.is_symlink() and path.resolve(strict=True) == path
         matching = [(p, fs) for p, fs in mounts if str(path) == p or str(path).startswith(p.rstrip('/') + '/')]
         assert max(matching, key=lambda x: len(x[0]))[1] == 'gpfs'

@@ -35,11 +35,13 @@ def validate_handoff_state(saved,root):
     assert proof['passed'] and proof['owned_zero'] and proof['all8_terminal'] and proof['input_replay'] is False
     assert [saved['step'],saved['route_origin'],saved['trajectory']['origin'],saved['m1_count']]==binding['saved_counters']
     assert issued['step']==proof['input_route_start']
-    assert issued['route_origin']==binding['source_recipe']['route_start']==55801
+    assert issued['route_origin']==binding['source_recipe']['route_start']
     assert proof['unreplayed_batches']==issued['step']-saved['step']
     for k in ('catalog','world_size','microbatch','accum','gbs','vqa_fraction','total_steps','trajectory_end'):
         assert json.dumps(saved[k])==json.dumps(issued[k]),k
     assert (issued['trajectory']['origin']-saved['trajectory']['origin']+
         issued['m1_count']-saved['m1_count']==proof['unreplayed_batches']*256)
-    assert start==json.loads(json.dumps(migrate_frontier(issued,optimizer_step=binding['start_step'])))
+    migrated = migrate_frontier(issued, optimizer_step=binding['start_step'],
+                                route_origin=binding['source_recipe']['route_start'])
+    assert start == json.loads(json.dumps(migrated))
     return start

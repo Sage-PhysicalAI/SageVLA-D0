@@ -30,8 +30,11 @@ def export_checkpoint(source, destination, *, stats_path=None):
     if "versions" in payload:
         versions = dict(payload["versions"])
         base = versions.get("base")
-        if isinstance(base, str) and Path(base).name == "models--InternRobotics--InternVLA-A1.5-base":
-            versions["base"] = "InternRobotics/InternVLA-A1.5-base"
+        if isinstance(base, str):
+            if Path(base).name in {"InternVLA-A1.5-base", "models--InternRobotics--InternVLA-A1.5-base"}:
+                versions["base"] = "InternRobotics/InternVLA-A1.5-base"
+            elif Path(base).is_absolute() or base.startswith(("~/", "./", "../")):
+                del versions["base"]
         config["versions"] = versions
     config["recipe"].setdefault("state_dim", 98)
     config["recipe"].setdefault("action_dim", 98)

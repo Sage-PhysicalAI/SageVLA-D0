@@ -1,8 +1,9 @@
 """Explicit new normalization contract; original projection/population unchanged."""
+import os
 import json
 from pathlib import Path
 VERSION='r1pro-full-train-window-mask-moments-v211'
-STATS=Path('/path/to/private-resource')
+STATS=Path(os.environ["D0_TRAIN_DATA_ROOT"]) / "fullpool-v210-repair-v2/normalization-v211"
 
 def build(module):
     result=json.loads((STATS/'RESULT.json').read_text())

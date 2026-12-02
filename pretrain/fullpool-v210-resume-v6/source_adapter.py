@@ -31,9 +31,10 @@ class SourceAdapter:
         if os.environ.get('CUDA_VISIBLE_DEVICES')!='':raise ValueError('CPU service only')
         if _ROUTE not in (None,name):raise ValueError('fresh process per schema route required')
         _ROUTE=name;self.name=name;self.delegate=None;self.candidate=None
-        manifest=read(ROOT.parent/'fullpool-v210-candidate-v1'/'candidate-entry-manifest.json',256*1024)
+        manifest_dir = Path(os.environ["D0_TRAIN_MANIFEST_DIR"])
+        manifest=read(manifest_dir/'candidate-entry-manifest.json',256*1024)
         routes=validate_manifest(manifest)
-        audit=read(ROOT.parent/'fullpool-v210-candidate-v1'/'population-a2/RESULT.json',256*1024)
+        audit=read(manifest_dir/'population-a2/RESULT.json',256*1024)
         assert audit['passed'] and audit['effective_legacy_extension_overlap']==0
         self.audit={r['route']:r for r in audit['records']}
         if name not in GR+NEW:

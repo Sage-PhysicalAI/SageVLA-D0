@@ -1,4 +1,5 @@
 """Metadata-only, immutable v210 population audit; never reads training payloads."""
+import os
 import argparse
 import collections
 import json
@@ -6,7 +7,7 @@ from pathlib import Path
 import stat
 import time
 
-B = Path('/path/to/private-resource')
+B = Path(os.environ["D0_TRAIN_ADAPTER_ROOT"])
 GR = ('panda_gripper','panda_hand','arm_profiles','single_panda_eef','gr1_arms','r1pro_default')
 NEW = ('HRrobot','RoboMIND2_extension','ManuFacet_gripper')
 EXPECTED_CONFIG = dict(trajectory_max_length=1536,tokenize_state=True,

@@ -12,9 +12,7 @@ import time
 import types
 
 ROOT = Path(__file__).resolve().parent
-SOURCE_ROOT = Path(
-    "/path/to/private-resource"
-)
+SOURCE_ROOT = Path(os.environ["D0_HRDEX_ROOT"])
 LIMIT = 65536
 
 
@@ -103,7 +101,7 @@ def package(reader, destination):
     return result
 
 
-def bind(reader, directory=Path(os.environ.get("D0_TRAIN_DATA_ROOT", "/path/to/private-resource")) / "fullpool-v203-resume-v2/calibration"):
+def bind(reader, directory=Path(os.environ["D0_TRAIN_DATA_ROOT"]) / "fullpool-v203-resume-v2/calibration"):
     directory = Path(directory)
     manifest = directory / "MANIFEST.json"
     if manifest.stat().st_size > 32 * 2**20:
@@ -157,7 +155,7 @@ if __name__ == "__main__":
     assert os.environ.get("CUDA_VISIBLE_DEVICES") == ""
     sys.path.insert(
         0,
-        "/path/to/private-resource",
+        os.path.join(os.environ["D0_TRAIN_ADAPTER_ROOT"], "admission-v186"),
     )
     from human_future_attempt1 import FutureReader
 

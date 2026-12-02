@@ -1,20 +1,18 @@
+"""Trajectory worker initialization and local-storage access policy."""
+import os
+from pathlib import Path
 import importlib.util as _formal_importlib
-_formal_spec = _formal_importlib.spec_from_file_location('formal_production_setup', '/path/to/private-resource')
+
+Q = Path(os.environ["D0_TRAIN_QC_ROOT"])
+_formal_spec = _formal_importlib.spec_from_file_location('formal_production_setup', Q / "ego-six-workers-v2/common.py")
 _formal_setup = _formal_importlib.module_from_spec(_formal_spec)
 _formal_spec.loader.exec_module(_formal_setup)
 _formal_setup.setup()
 import sys as _formal_sys
-_formal_sys.path.insert(0, '/path/to/private-resource')
-"""Private original formal input bodies; candidate, not installed into v14.
-
-Caller must run the accepted environment setup before importing this module.
-This module does not reserve descriptors, instantiate inputs or start workers.
-"""
+_formal_sys.path.insert(0, str(Q / "ego-six-standard-runtime-v2"))
 import ast
 from collections import deque
 import json
-import os
-from pathlib import Path
 import random
 import re
 import sys
@@ -27,10 +25,9 @@ from observer_runtime import make_scope as original_make_scope
 from torch.utils.data import DataLoader
 from sampler import ProbabilitySampler
 
-Q = Path('/path/to/private-resource')
 ORIGINAL_ROOT = Q / 'four-source-accelerated98-v1/formal-ego98-production-v14'
 ROOT = Path(os.environ['PT_M1_RELEASE'])
-assert ROOT == Path('/path/to/private-resource')
+assert ROOT == Path(os.environ["D0_TRAIN_RELEASE_ROOT"])
 HERE = ROOT / os.environ['PT_SCREEN_LANE']
 WORKERS, PREFETCH = 4, 2
 SamplingInputV5 = bounded_input(SamplingInputV5)
@@ -121,11 +118,15 @@ def worker_init(worker):
     if _worker_guard is not None:
         raise RuntimeError('production worker initializer must run exactly once')
     _worker_guard = {'pid': os.getpid(), 'worker': worker, 'object_opens': 0}
+    prefixes = tuple(os.path.abspath(root).rstrip("/") + "/" for root in
+                     os.environ["D0_TRAIN_OBJECT_MOUNTS"].split(os.pathsep) if root)
+    if not prefixes:
+        raise ValueError("Set D0_TRAIN_OBJECT_MOUNTS to the object-store mount paths")
     def deny_objects(event, args):
         if event != 'open' or not args or not isinstance(args[0], (str, bytes)):
             return
         path = os.fsdecode(args[0])
-        if path.startswith(('/path/to/private-resource/', '/mnt/pt-data/')):
+        if path.startswith(prefixes):
             _worker_guard['object_opens'] += 1
             raise ValueError('object-store open forbidden in production GPFS worker')
     sys.addaudithook(deny_objects)
@@ -155,7 +156,7 @@ def annotationlib_receipt():
     return dict(pid=cache['pid'], resolutions=cache['resolutions'], available=cache['annotationlib_available'], version='annotationlib-worker-cache-v1')
 
 
-_formal_sys.path.insert(0, '/path/to/private-resource')
+_formal_sys.path.insert(0, str(Q / "four-source-accelerated98-v1/formal-ego98-production-v19"))
 from batch_contract import BatchContract, BatchDrawStream
 from batch_progress import snapshot as progress_snapshot, delta as progress_delta, assign_batch_progress
 

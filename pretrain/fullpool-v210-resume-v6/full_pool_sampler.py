@@ -54,12 +54,13 @@ class FullPoolTrajectory(old.FullPoolTrajectory):
 class FullPoolRouter(old.FullPoolRouter):
     VERSION='m1-fullpool-v210-logical64x4-v1'
 
-def migrate_frontier(frontier,*,optimizer_step):
-    if (frontier['version']!=FullPoolRouter.VERSION or frontier['route_origin']!=55801
+def migrate_frontier(frontier, *, optimizer_step, route_origin):
+    if (frontier['version']!=FullPoolRouter.VERSION or type(route_origin) is not int or route_origin < 0
+        or frontier['route_origin']!=route_origin
         or frontier['trajectory']['population_version']!=VERSION
         or frontier['trajectory']['components']!=catalog()
         or type(optimizer_step) is not int or not 245000<=optimizer_step<600000
-        or optimizer_step%5000 or frontier['step']<55801+optimizer_step):
+        or optimizer_step%5000 or frontier['step']<route_origin+optimizer_step):
         raise ValueError('real v210 issued frontier and accepted normal save required')
     if (frontier['world_size'],frontier['microbatch'],frontier['accum'],frontier['gbs'],
         frontier['vqa_fraction'],frontier['total_steps'])!=(64,4,1,256,[15,100],600000):

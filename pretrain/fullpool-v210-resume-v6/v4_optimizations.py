@@ -3,8 +3,8 @@ import os
 from pathlib import Path
 import sys
 
-Q = Path('/path/to/private-resource')
-B = Path('/path/to/private-resource')
+Q = Path(os.environ["D0_TRAIN_QC_ROOT"])
+B = Path(os.environ["D0_TRAIN_ADAPTER_ROOT"])
 
 
 def unique_owned_paths():

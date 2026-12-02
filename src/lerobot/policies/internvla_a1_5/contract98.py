@@ -1,8 +1,7 @@
 """A1.5 Ego mixed-pretraining 98/98 contract (state98/action98, Rot6D v3).
 
-Dual width-routing (user-confirmed 2026-09-23): DexJoCo experiments stay on
-82/96; the A1.5 Ego pretraining line uses THIS 98/98 contract. Never share
-loader, checkpoint, optimizer, or formal run with the 82/96 route.
+This module defines the 98-dimensional state and action layout. The legacy
+82/96 layout uses separate data and checkpoint contracts.
 
 Layout (state == action width, horizon 50):
   [0, 16)   stock joint region: per-robot official reorder placement

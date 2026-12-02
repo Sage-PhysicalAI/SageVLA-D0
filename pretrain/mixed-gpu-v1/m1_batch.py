@@ -1,4 +1,5 @@
 """Actual mounted M1 bytes, original decoder and processor, tensor-only collate."""
+import os
 import io,json
 from pathlib import Path
 import torch
@@ -9,9 +10,9 @@ def read_batch(root,row_ids):
     from lerobot.policies.internvla_a1_5.transform_internvla_a1_5 import InternVLAA15VQAProcessorTransformFn
     from lerobot.datasets.factory import _multimodal_collate
     config=json.loads((Path(root)/'PREPARED.json').read_text())
-    reader=MountedRecords(root,'/mnt/linchengyu/m1-readonly',config['root_map'])
+    reader=MountedRecords(root,os.environ["D0_M1_RECORD_ROOT"],config['root_map'])
     decoder=object.__new__(VQADataset);decoder._to_tensor=ToTensor()
-    processor=InternVLAA15VQAProcessorTransformFn(pretrained_model_name_or_path='/path/to/private-resource')
+    processor=InternVLAA15VQAProcessorTransformFn(pretrained_model_name_or_path=os.environ["INTERNVLA_QWEN_PATH"])
     rows=[];audit=[]
     try:
         for row in row_ids:

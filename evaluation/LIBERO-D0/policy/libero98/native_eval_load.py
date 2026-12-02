@@ -10,10 +10,7 @@ from ego98_joint_cont.contract import require_complete_student_shapes
 
 SUITES = ('libero_spatial', 'libero_object', 'libero_goal', 'libero_10')
 from release_paths import QWEN as QWEN_PATH, WAN as WAN_PATH
-CHECKPOINT = os.environ.get(
-    "D0_LIBERO_CHECKPOINT",
-    "/path/to/private-resource",
-)
+CHECKPOINT = os.environ.get("D0_LIBERO_CHECKPOINT")
 QWEN, WAN = str(QWEN_PATH), str(WAN_PATH)
 
 
@@ -61,6 +58,8 @@ def load_final_student(checkpoint, qwen, wan, device):
         raise ValueError('native_final_load_only_on_assigned_cuda_worker')
     if str(qwen) != QWEN or str(wan) != WAN:
         raise ValueError('native_final_frozen_model_path_binding')
+    if checkpoint is None:
+        raise ValueError("Set D0_LIBERO_CHECKPOINT to the local LIBERO checkpoint file")
     checkpoint = Path(checkpoint)
     payload = torch.load(checkpoint, mmap=True, map_location='cpu', weights_only=False)
     metadata = require_binding(payload)

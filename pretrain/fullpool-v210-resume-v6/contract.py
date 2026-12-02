@@ -1,4 +1,5 @@
 """Independent speed candidate; unbound until accepted save and sealed frontier."""
+import os
 import copy
 import importlib.util
 import json
@@ -9,7 +10,7 @@ M1=ROOT.parent
 spec=importlib.util.spec_from_file_location('predecessor_contract',M1/'formal64-v1/contract.py')
 old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 Q,R,BASE=old.Q,old.R,old.BASE
-PRIVATE=R/'formal-ego98-production-v90047'
+PRIVATE=Path(os.environ["D0_TRAIN_RELEASE_ROOT"])
 RESERVE,SLOT,CONTROL,STEPS,SAVE_EVERY=old.RESERVE,old.SLOT,old.CONTROL,600000,5000
 VERSIONS=dict(old.VERSIONS,storage='gpfs-eleven-packed-v2-shared-sharpa-raw+immutable-M1-full-pack-v2',sampler='m1-fullpool-v210-logical64x4-v1',
     trajectory='v210-disjoint20-family-sqrt+original-accepted-v19',
@@ -17,12 +18,16 @@ VERSIONS=dict(old.VERSIONS,storage='gpfs-eleven-packed-v2-shared-sharpa-raw+immu
     media_clock='r1pro-strict-pts-bracket-v1',source_service='v210-36-shared-queue-pts-popnorm-v2')
 BINDING=json.loads((ROOT/'RESUME_BINDING.json').read_text()) if (ROOT/'RESUME_BINDING.json').exists() else None
 FRONTIER=json.loads((ROOT/'FRONTIER_CAPTURE.json').read_text()) if (ROOT/'FRONTIER_CAPTURE.json').exists() else None
+# The storage-policy label is descriptive metadata, retained when resuming a staged run.
+recipe_path = ROOT / "RECIPE.json"
+capacity_label = (json.loads(recipe_path.read_text())["capacity_policy"]
+                  if recipe_path.is_file() else "no-byte-or-inode-reservation")
 RECIPE=copy.deepcopy(old.RECIPE)
 RECIPE.update(start_step=BINDING['start_step'] if BINDING else None,
     resume_checkpoint=BINDING['resume_checkpoint'] if BINDING else None,
     route_start=FRONTIER['new_route_origin'] if FRONTIER else None,versions=VERSIONS,
     initialization='complete-accepted-checkpoint-preserve-optimizer-globalstep',
-    capacity_reservation_check=False,capacity_policy='user-authorized-no-byte-or-inode-reservation-20261024',
+    capacity_reservation_check=False,capacity_policy=capacity_label,
     phase_publication='atomic-first-and-subsequent-4096-v4',
     source_services_per_node=36,source_service_threads=1,
     source_replicas=__import__('source_service').REPLICAS,decoder_cache=True,
@@ -36,7 +41,7 @@ def require_bound():
     assert 200000<=RECIPE['start_step']<600000 and RECIPE['start_step']%5000==0
 
 def capacity(path=ROOT,remaining_saves=80):
-    """Explicit user override: no filesystem free-space/inode admission gate.
+    """Report the storage policy for the current run.
 
     The checkpoint writer retains its single-slot bound, complete readback,
     exclusive intent and atomic publication. Actual filesystem errors propagate.

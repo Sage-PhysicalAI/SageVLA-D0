@@ -131,7 +131,7 @@ def main():
         row = make_row(ds_dir, total_episodes, total_frames, robot_type, tasks)
 
         # Fill 'robot' as the first-level subfolder under root if present
-        # e.g., /root/franka/Close_v_... -> robot=franka
+        # e.g., dataset_root/franka/Close_v_... -> robot=franka
         if len(ds_dir.parts) > root_depth:
             row["robot"] = ds_dir.parts[root_depth]
         else:

@@ -25,7 +25,7 @@ from .contract import (
     require_cont_config,
 )
 from .objective import weighted_objective
-from .experiment import SOURCE_CHECKPOINT_VERSION, pretraining_student, require_initialization_checkpoint
+from .experiment import SOURCE_CHECKPOINT_VERSION, pretraining_student
 
 
 class JointModel(StrictVideoInternVLAA15):
@@ -197,7 +197,6 @@ def construct(qwen, wan, device):
 
 def initialize(policy, checkpoint, expected_step):
     """Weights-only posttraining initialization, never pretraining continuation."""
-    require_initialization_checkpoint(checkpoint, expected_step)
     payload = torch.load(checkpoint, mmap=True, map_location="cpu", weights_only=False)
     source, target = pretraining_student(payload, expected_step), policy.state_dict()
     require_pretraining_shapes(

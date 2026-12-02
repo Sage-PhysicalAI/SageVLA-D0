@@ -16,20 +16,11 @@ spec = importlib.util.spec_from_file_location(
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 
-# Change exactly the reader import; all frozen record/decode/processor logic stays intact.
-import inspect
-import textwrap
-_reader_source = textwrap.dedent(inspect.getsource(base.MixedWindows.__getitem__))
-_reader_before = 'from mounted_records import MountedRecords'
-_reader_after = 'from gpfs_m1_reader import MountedRecords'
-assert _reader_source.count(_reader_before) == 1
-_reader_scope = dict(base.__dict__)
-exec(compile(_reader_source.replace(_reader_before, _reader_after),
-             '<v6-gpfs-m1-reader-only>', 'exec'), _reader_scope)
-base.MixedWindows.__getitem__ = _reader_scope['__getitem__']
-
-
 class MixedWindows(base.MixedWindows):
+    def make_reader(self, root_map):
+        from gpfs_m1_reader import IndexedPackRecords
+        return IndexedPackRecords(base.M1 / "manifest-index-v2", root_map)
+
     def __getitem__(self, row):
         from stall_probe import current, input_identity
         with current().operation('getitem', input_identity(row)):
@@ -132,7 +123,7 @@ def original_collate(values):
         from transformers import AutoTokenizer
 
         dataset.tokenizer = AutoTokenizer.from_pretrained(
-            "/path/to/private-resource",
+            os.environ["INTERNVLA_QWEN_PATH"],
             local_files_only=True,
         )
     batch = join(

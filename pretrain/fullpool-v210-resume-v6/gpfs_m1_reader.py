@@ -1,14 +1,13 @@
-"""Frozen loader constructor seam; the legacy mount argument is never accessed."""
+"""Open the row index and its corresponding immutable GPFS packs."""
 import os
 from pathlib import Path
 from gpfs_records import GPFSRecords
 
-ROOT = Path(os.environ.get("D0_TRAIN_DATA_ROOT", "/path/to/private-resource"))
+ROOT = Path(os.environ["D0_TRAIN_DATA_ROOT"])
 
 
-class MountedRecords(GPFSRecords):
-    def __init__(self, index_root, mount_root, root_map):
-        if (Path(index_root) != ROOT / 'manifest-index-v2'
-                or mount_root != '/mnt/linchengyu/m1-readonly'):
-            raise ValueError('exact frozen M1 index and constructor required')
+class IndexedPackRecords(GPFSRecords):
+    def __init__(self, index_root, root_map):
+        if Path(index_root) != ROOT / 'manifest-index-v2':
+            raise ValueError('unexpected M1 row index')
         super().__init__(index_root, ROOT / 'full-pack-v2', root_map)

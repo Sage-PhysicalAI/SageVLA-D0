@@ -7,8 +7,7 @@ import sys
 M1 = Path(__file__).resolve().parents[1]
 REPO = M1.parent
 sys.path.insert(0, str(REPO / "d0_runtime"))
-from release_paths import QWEN, WAN as WAN_PATH
-BASE = Path(os.getenv("D0_A15_BASE", "/path/to/private-resource"))
+from release_paths import A15_BASE as BASE, QWEN, WAN as WAN_PATH
 VLM, WAN = str(QWEN), str(WAN_PATH)
 SEED=2026101317
 

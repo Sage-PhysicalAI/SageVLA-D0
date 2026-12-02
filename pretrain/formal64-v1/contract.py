@@ -5,10 +5,9 @@ import json, os
 
 ROOT = Path(__file__).resolve().parent
 M1 = ROOT.parent
-Q = Path("/path/to/private-resource")
+Q = Path(os.environ["D0_TRAIN_QC_ROOT"])
 R = Q / "four-source-accelerated98-v1"
-PRIVATE = R / "formal-ego98-production-v90034"
-BASE = "/path/to/private-resource"
+BASE = os.environ["D0_A15_BASE"]
 RESERVE = 4334695743488
 SLOT = 32 * 2**30
 CONTROL = 2**30

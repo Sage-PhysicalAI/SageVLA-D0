@@ -48,7 +48,7 @@ curl -fL --retry 3 'https://huggingface.co/InternRobotics/InternVLA-A1.5-base/re
 
 ## Pretraining
 
-`pretrain/fullpool-v210-resume-v6/` contains the deployed training loop, sampler, checkpoint writer, source-service reader and text-state model constructor. The sampler uses 85% trajectory and 15% M1 inputs. The checkpoint predates the randomized abs/delta candidate. Full training requires the private PT manifests, GPFS packs, dataset adapters, calibration and eight-node runtime. The release includes the original recipe and resume binding for inspection. The following command constructs the actual model on one GPU, loads the complete 485k student and checks every saved tensor against the loaded value:
+`pretrain/fullpool-v210-resume-v6/` contains the deployed training loop, sampler, checkpoint writer, source-service reader and text-state model constructor. The sampler uses 85% trajectory and 15% M1 inputs. The checkpoint predates the randomized abs/delta candidate. The training loop requires the original data, adapters and eight-node runtime. See [training inputs and paths](pretrain/README.md) for the files supplied by the operator. The following command constructs the actual model on one GPU, loads the complete 485k student and checks every saved tensor against the loaded value:
 
 ```bash
 "$D0_POLICY_PYTHON" -B pretrain/load_student.py
@@ -116,6 +116,7 @@ On hosts where the Isaac renderer index differs from the visible CUDA ordinal, s
 For the archived LIBERO policy, set `D0_LIBERO_CHECKPOINT` to the local path of the restored 200k `checkpoint.pt`. The release includes the native policy loader, suite normalization, RGB observation encoder, live-pose action decoder and reference vector protocol. For a one-step native smoke, activate the LIBERO simulator environment and supply the task's official BDDL, initialization file and instruction. The smoke uses held-out initial state 20 and the same five settling steps as the frozen evaluation:
 
 ```bash
+export D0_LIBERO_CHECKPOINT=/path/to/libero/checkpoint.pt
 export PYTHONPATH="$PWD/evaluation/LIBERO-D0/policy:$PWD/src:$PWD/d0_runtime:$LIBERO_ROOT"
 python -m libero98.smoke --suite libero_spatial --bddl "$BDDL" \
     --init-states "$INIT_STATES" --instruction "$INSTRUCTION"

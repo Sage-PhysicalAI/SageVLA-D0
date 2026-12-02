@@ -7,7 +7,7 @@ import json,os,signal,stat,tempfile,time
 from pathlib import Path
 
 RAM_BASE=Path('/dev/shm')
-SCRATCH_BASE=Path('/path/to/private-resource')
+SCRATCH_BASE=Path(os.environ["D0_TRAIN_SCRATCH_ROOT"])
 
 def ranks_for(node):
     if type(node) is not int or not 0<=node<8:raise ValueError('node rank outside0..7')

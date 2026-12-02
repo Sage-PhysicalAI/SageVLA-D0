@@ -13,7 +13,7 @@ import time
 import traceback
 
 ROOT = Path(__file__).resolve().parent
-B = Path('/path/to/private-resource')
+B = Path(os.environ["D0_TRAIN_ADAPTER_ROOT"])
 GROUPS = dict(panda_gripper='admission-v203/panda_gripper_attempt1',
               panda_hand='admission-v203/panda_hand_attempt2',
               single_panda_eef='admission-v203/single_panda_eef',
@@ -85,10 +85,10 @@ def main(name, attempt):
             records.append(dict(reference=index, episode=ref.get('episode_index',ref.get('episode')), start=start,
                                 name=ref.get('name'), active_state_slots=out['state_mask'].nonzero().flatten().tolist(), sequence=sequence, state=state))
         # Reuse the production mixed join and exact model key allow-list.
-        sys.path.insert(0, '/path/to/private-resource')
+        sys.path.insert(0, str(ROOT.parent / "mixed-gpu-v1"))
         from mixed_join import join, MODEL_KEYS
         from transformers import AutoTokenizer
-        tokenizer = AutoTokenizer.from_pretrained('/path/to/private-resource', local_files_only=True)
+        tokenizer = AutoTokenizer.from_pretrained(os.environ["INTERNVLA_QWEN_PATH"], local_files_only=True)
         batch = join(values,
                      pad_token_id=tokenizer.pad_token_id, padding_side=tokenizer.padding_side)
         assert batch['action'].shape == (4, 50, 98)

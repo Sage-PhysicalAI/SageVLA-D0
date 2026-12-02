@@ -12,10 +12,14 @@ from mixed_progress import trajectory_collate
 from mixed_join import join, MODEL_KEYS
 
 ROOT = Path(__file__).resolve().parent
-M1 = Path(os.environ.get("D0_TRAIN_DATA_ROOT", "/path/to/private-resource"))
+M1 = Path(os.environ["D0_TRAIN_DATA_ROOT"])
 
 
 class MixedWindows(torch.utils.data.Dataset):
+    def make_reader(self, root_map):
+        from mounted_records import MountedRecords
+        return MountedRecords(M1 / "manifest-index-v2", os.environ["D0_M1_RECORD_ROOT"], root_map)
+
     def __init__(self, close_indices):
         self.trajectory = trajectory.BatchWindows("qualification")
         self.trajectory.close_after_samples = set(close_indices)
@@ -43,22 +47,17 @@ class MixedWindows(torch.utils.data.Dataset):
         if row["kind"] != "m1":
             raise ValueError("unrecognized task")
         if self.reader is None:
-            from mounted_records import MountedRecords
             from lerobot.datasets.vqa_dataset import VQADataset
             from torchvision.transforms import ToTensor
             from native_m1 import NativeM1Pipeline
 
             catalog = json.loads((M1 / "manifest-index-v2/CATALOG.json").read_text())
             assert catalog["complete"]
-            self.reader = MountedRecords(
-                M1 / "manifest-index-v2",
-                "/mnt/linchengyu/m1-readonly",
-                catalog["root_map"],
-            )
+            self.reader = self.make_reader(catalog["root_map"])
             self.decoder = object.__new__(VQADataset)
             self.decoder._to_tensor = ToTensor()
             self.processor = NativeM1Pipeline(
-                "/path/to/private-resource"
+                os.environ["INTERNVLA_QWEN_PATH"]
             )
         from lerobot.datasets.vqa_dataset import llava_to_openai
 
@@ -122,7 +121,7 @@ def collate(values):
 
     if not hasattr(dataset, "tokenizer"):
         dataset.tokenizer = AutoTokenizer.from_pretrained(
-            "/path/to/private-resource",
+            os.environ["INTERNVLA_QWEN_PATH"],
             local_files_only=True,
         )
     batch = join(
