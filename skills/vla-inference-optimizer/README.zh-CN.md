@@ -64,7 +64,7 @@ $vla-inference-optimizer，优化 D0 的 DexVerse 推理。
 Python：/opt/venvs/d0/bin/python
 环境配置脚本：/path/to/private-resource
 D0_CKPT_ROOT：/path/to/private-resource
-检查点：/path/to/private-resource
+检查点：/path/to/private-resource/
 录制的观测：/path/to/private-resource
 实验输出：/path/to/private-resource
 原生服务入口：evaluation/serve_sim_policy.py DexVerse

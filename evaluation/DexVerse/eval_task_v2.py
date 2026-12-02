@@ -3,13 +3,16 @@ import argparse,json,os,pathlib,socket,time,traceback
 os.environ.setdefault('OMNI_KIT_ACCEPT_EULA','YES')
 os.environ.setdefault('PRIVACY_CONSENT','N')
 from isaaclab.app import AppLauncher
-p=argparse.ArgumentParser();p.add_argument('--task',required=True);p.add_argument('--output',type=pathlib.Path,required=True);p.add_argument('--episode-start',type=int,default=0);p.add_argument('--episodes',type=int,default=5);p.add_argument('--smoke',action='store_true');p.add_argument('--port',type=int,default=19020)
-AppLauncher.add_app_launcher_args(p);a=p.parse_args();a.enable_cameras=True;app=AppLauncher(a).app
+p=argparse.ArgumentParser();p.add_argument('--task',required=True);p.add_argument('--output',type=pathlib.Path,required=True);p.add_argument('--start-episode','--episode-start',dest='episode_start',type=int,default=0);p.add_argument('--episodes',type=int,default=5);p.add_argument('--smoke',action='store_true');p.add_argument('--port',type=int,default=19020)
+AppLauncher.add_app_launcher_args(p);a=p.parse_args();a.enable_cameras=True
+if a.episodes < 1 or a.episode_start < 0:
+ p.error('Expected a positive episode count and a nonnegative starting episode')
+app=AppLauncher(a).app
 
 def main():
  import inspect,gymnasium as gym,numpy as np,torch
  from adapter98 import Shadow98
- from data98 import INSTRUCTIONS
+ from suite import INSTRUCTIONS
  from export_runtime import export_runtime
  from policy_rpc import send_message,recv_message
  import dexverse.tasks
@@ -23,7 +26,11 @@ def main():
  cfg.terminations={};cfg.recorders={};cfg.num_rerenders_on_reset=4
  configure_replay_rigid_objects(cfg.scene)
  env=gym.make(a.task,cfg=cfg).unwrapped
- contract=export_runtime(env);typ=contract['robot_type'];urdf=pathlib.Path(os.environ['DEXVERSE_REPO'])/'source/dexverse/dexverse/robot_agents/shadow'
+ contract=export_runtime(env)
+ package=pathlib.Path(next(iter(dexverse.__path__)))
+ if os.environ.get('DEXVERSE_REPO'):
+  package=pathlib.Path(os.environ['DEXVERSE_REPO'])/'source/dexverse/dexverse'
+ urdf=package/'robot_agents/shadow'
  bridge=Shadow98(contract,urdf);cameras=['rgb_image','left_wrist_rgb_image','right_wrist_rgb_image'] if len(bridge.sides)==2 else ['rgb_image','wrist_rgb_image']
  max_steps=20 if a.smoke else min(1000,int(env.max_episode_length))
  if a.task not in INSTRUCTIONS:raise ValueError('unqualified_task')

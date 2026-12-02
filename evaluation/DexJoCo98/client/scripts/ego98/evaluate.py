@@ -11,27 +11,28 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--task", required=True, choices=sorted(TASKS))
     parser.add_argument(
-        "--randomization", choices=["rand_obj", "rand_full"], required=True
+        "--randomization", choices=["rand_obj"], default="rand_obj"
     )
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--episodes", type=int, choices=(1, 50), default=1)
+    parser.add_argument("--episodes", type=int, default=1)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--joint-reference", action="store_true")
-    parser.add_argument("--posttrain-step", type=int, choices=(170000, 180000, 190000, 200000), required=True)
-    parser.add_argument("--variant", choices=("action",), required=True)
+    parser.add_argument("--joint-reference", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--variant", choices=("action",), default="action")
     args = parser.parse_args()
+    if args.episodes < 1:
+        parser.error("--episodes must be positive")
     if args.output.exists():
         raise ValueError("fresh_evaluation_output_required")
     from openpi_client.websocket_client_policy import WebsocketClientPolicy
 
     policy = WebsocketClientPolicy(host=args.host, port=args.port)
     metadata = validate_server_metadata(
-        policy.get_server_metadata(), args.task, args.randomization, expected_step=args.posttrain_step
+        policy.get_server_metadata(), args.task, args.randomization
     )
-    joint = metadata["initialization_route"] == "joint_third_350k_continuous98_loss111_resume160_to200k"
-    if joint != args.joint_reference or (joint and args.seed != 0):
+    joint = metadata["evaluation_protocol"] == "joint98_reference_async_chunk50_threshold24_v1"
+    if not joint or args.seed != 0:
         raise ValueError("explicit_joint_reference_seed0_required")
     print({"checked_ego98_server": metadata}, flush=True)
     import yaml
@@ -74,7 +75,7 @@ def main():
                 "randomize_dynamics": False,
                 "result": result,
     }
-    validate_joint_result(receipt, args.episodes, args.seed, args.variant, args.posttrain_step)
+    validate_joint_result(receipt, args.episodes, args.seed, args.variant)
     (args.output / "EVALUATION_CONTRACT.json").write_text(json.dumps(receipt, indent=2))
 
 

@@ -77,7 +77,7 @@ Repository: /workspace/InternVLA-D0
 Python: /opt/venvs/d0/bin/python
 Environment setup: /path/to/private-resource
 D0_CKPT_ROOT: /path/to/private-resource
-Checkpoint: /path/to/private-resource
+Checkpoint: /path/to/private-resource/
 Recorded observations: /path/to/private-resource
 Run output: /path/to/private-resource
 Native service entrypoint: evaluation/serve_sim_policy.py DexVerse

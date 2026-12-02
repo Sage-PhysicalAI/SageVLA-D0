@@ -7,7 +7,10 @@ unrelated RL environments and their optional agent dependencies.
 import importlib.util
 from pathlib import Path
 
-source = Path('/path/to/private-resource')
+package = importlib.util.find_spec("isaaclab_tasks")
+if package is None or not package.submodule_search_locations:
+    raise ModuleNotFoundError("Install isaaclab_tasks in the DexVerse simulator environment")
+source = Path(next(iter(package.submodule_search_locations))) / "utils" / "importer.py"
 spec = importlib.util.spec_from_file_location('_dexverse_sdk_importer', source)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)

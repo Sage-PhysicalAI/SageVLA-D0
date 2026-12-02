@@ -1,10 +1,8 @@
-"""Independent C350 fresh200k trained953 projection inference; no reinitialization."""
+"""DexJoCo inference with the trained continuous-state projection."""
 
 import argparse
 import asyncio
-import json
 import time
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -12,25 +10,20 @@ import torch
 from ego98_joint.eval_prompt import PROMPT_CONTRACT, action_only_eval
 from ego98_posttrain.serve import TaskPolicy, serve
 
+from benchmark_checkpoint import load_checkpoint
 from .contract import ContinuousImageChatPipeline as ImageChatPipeline, require_complete_student_shapes
-from .evaluation_contract import TASKS, evaluation_metadata, checkpoint_path
+from .evaluation_contract import TASKS, evaluation_metadata
 from .policy import construct
 
 
 class JointTaskPolicy(TaskPolicy):
-    def __init__(self, checkpoint, qwen, wan, task, seed, step, variant):
+    def __init__(self, checkpoint, qwen, wan, task, seed, variant="action"):
         if seed not in (0,) or variant != "action":
             raise ValueError("stepcurve_seed_prompt")
-        expected = Path(checkpoint_path(step))
-        if checkpoint != expected:
-            raise ValueError("stepcurve_checkpoint_path")
         self.eval_seed = seed
-        complete = json.loads((checkpoint.parent / "COMPLETE.json").read_text())
-        if checkpoint.stat().st_size != complete["bytes"]:
-            raise ValueError("checkpoint_size_mismatch")
         # This is a new inference load, not a training restart or an old gate rerun.
-        payload = torch.load(checkpoint, mmap=True, map_location="cpu", weights_only=False)
-        self.metadata = evaluation_metadata(payload, complete, task, step)
+        payload = load_checkpoint(checkpoint)
+        self.metadata = evaluation_metadata(payload, task, checkpoint)
         self.robot_type = self.metadata["statistics_key"]
         torch.manual_seed(self.eval_seed)
         self.policy = construct(qwen, wan, "cuda")
@@ -53,13 +46,6 @@ class JointTaskPolicy(TaskPolicy):
             ["base", "wrist_left", "wrist_right"] if task.startswith("bimanual_") else ["base", "wrist"]
         )
         self.metadata["student_entries"] = len(target)
-        repo = Path(__file__).resolve().parents[4]
-        modules = ("lerobot", "ego98_joint_cont.policy", "strict_teacher", "video_model_v2")
-        sources = {name: str(Path(sys.modules[name].__file__).resolve()) for name in modules}
-        if any(not Path(path).is_relative_to(repo) for path in sources.values()):
-            raise RuntimeError("Policy imported code outside the release checkout")
-        self.metadata["code_sources"] = sources
-        # No optimizer/scheduler/RNG restoration in evaluation.
         del payload, source, target
 
     def warmup(self, prompt):
@@ -87,9 +73,8 @@ class JointTaskPolicy(TaskPolicy):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--seed", type=int, choices=(0,), required=True)
-    parser.add_argument("--posttrain-step", type=int, choices=(170000, 180000, 190000, 200000), required=True)
-    parser.add_argument("--variant", choices=("action",), required=True)
+    parser.add_argument("--seed", type=int, choices=(0,), default=0)
+    parser.add_argument("--variant", choices=("action",), default="action")
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--qwen-path", required=True)
     parser.add_argument("--wan-path", required=True)
@@ -102,7 +87,7 @@ def main():
         raise ValueError("fresh_single_gpu_server_required")
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(0.9)
-    policy = JointTaskPolicy(args.checkpoint, args.qwen_path, args.wan_path, args.task, args.seed, args.posttrain_step, args.variant)
+    policy = JointTaskPolicy(args.checkpoint, args.qwen_path, args.wan_path, args.task, args.seed, args.variant)
     policy.warmup(args.prompt)
     asyncio.run(serve(policy, "127.0.0.1", args.port, args.ready))
 
