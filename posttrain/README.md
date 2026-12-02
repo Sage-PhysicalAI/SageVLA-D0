@@ -18,8 +18,8 @@ causal wrench history.
 
 ## Configure private assets
 
-1. Use the [release policy environment](../README.md#pt-environment) with PyTorch 2.10, Transformers 5.2,
-   TorchCodec and FFmpeg libraries. Set `POSTTRAIN_PYTHON` if the environment's interpreter is outside `PATH`.
+1. Set up the [SageVLA D0 model environment](../tutorials/installation.md#data-preparation-and-post-training).
+   Set `POSTTRAIN_PYTHON` if the environment's interpreter is outside `PATH`.
 2. Copy the [Revo2 template](configs/sagevla_d0.example.json) or [Wuji template](configs/sagevla_d0.wuji.example.json)
    to a private directory. Supply absolute paths to
    the local Qwen model/processor and the [released 485,000-step student](../README.md#checkpoints).

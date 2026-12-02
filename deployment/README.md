@@ -9,9 +9,8 @@ for configuration fields and WebSocket requests, responses and timing.
 
 Copy [the example configuration](configs/sagevla_d0.example.json) to a private
 location. Supply your checkpoint paths, Qwen processor, normalization statistics
-and trained task prompt. Use the SageVLA D0 policy environment with PyTorch,
-Transformers 5.2, the Qwen attention kernels, WebSockets 15 or 16 and the installed
-`openpi-client` package.
+and trained task prompt. Install the [model server environment](../tutorials/installation.md#model-server)
+and [client dependencies](../tutorials/installation.md#sagevla-d0-client-environment).
 
 The checkpoint layouts are described in the [post-training guide](../posttrain/README.md).
 For separated training, set `assets.sys1` and `assets.sys0` and provide the original
@@ -21,7 +20,7 @@ with the same two statistics files, and remove the staged `assets.sys1` and
 Sys0 verifies the frozen Sys1 pairing or restores the joint state. EMA is used
 where present.
 
-Run the commands below from the root of this repository with the package installed.
+Run the commands below from the root of this repository.
 
 ## Start and validate
 
@@ -30,13 +29,14 @@ python -m deployment.serve --config /path/to/private-config.json
 python -m deployment.client --config /path/to/private-config.json --mock --duration 20
 ```
 
-Use separate terminals on the same host. The service listens on loopback and
-warms the model before reporting readiness. The client waits for a complete
-causal history and the initial Sys1 cache before starting the control clock.
-Both commands accept `--port`. The client reports completed requests,
-accepted plans and skipped slots. On CUDA, the default path captures vision,
-Sys1 sampling, and Sys0 conditioning and sampling. Set `cuda_graph` to
-`false` to run the eager reference.
+Use separate terminals on the same host and activate the corresponding environment in each
+terminal. The service listens on loopback and warms the model before reporting
+readiness. The client waits for a complete causal history and the initial Sys1
+cache before starting the control clock. Both commands accept `--port`. The
+client reports completed requests, accepted plans and skipped slots. On CUDA,
+the default path captures vision, Sys1 sampling, and Sys0 conditioning and
+sampling. Set `cuda_graph` to `false` to
+run the eager reference.
 
 For actual execution, supply the device serials, calibrated TCP and the correct
 camera role order, then explicitly choose `--execute`. Flexiv uses joint-position

@@ -87,6 +87,35 @@ internvla = [
     "flash-linear-attention>=0.2.0,<1.0.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
+# SageVLA D0 post-training and model serving
+sagevla-d0-model = [
+    "transformers==5.2.0",
+    "flash-linear-attention==0.5.2",
+    "safetensors>=0.4.3,<1.0.0",
+    "scipy>=1.14.0,<1.16.0",
+    "pillow>=9.1.0",
+    "pandas>=2.2.0,<3.0.0",
+    "pyarrow>=15.0.0",
+]
+
+sagevla-d0-posttrain = [
+    "internvla-a1-5[sagevla-d0-model]",
+    "torch==2.10.0",
+    "torchvision==0.25.0",
+    "torchcodec==0.10.0",
+]
+
+sagevla-d0-serve = [
+    "internvla-a1-5[sagevla-d0-model]",
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+    "torchcodec==0.4.0",
+    "openpi-client==0.1.2",
+    "websockets>=15.0,<17.0",
+    # OpenPI pins NumPy 1.x. OpenCV 4.12+ requires NumPy 2 on Python >= 3.9.
+    "opencv-python-headless<4.12",
+]
+
 # All policies
 policies = [
     "internvla-a1-5[pi]",
