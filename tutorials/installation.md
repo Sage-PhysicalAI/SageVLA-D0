@@ -52,7 +52,9 @@ pip install flash-attn==2.8.3 flash-linear-attention==0.5.0 causal-conv1d==1.6.1
 
 If the installation fails on your CUDA/PyTorch platform, follow the upstream build instructions and install the matching versions from [flash-attn](https://github.com/Dao-AILab/flash-attention), [flash-linear-attention](https://github.com/fla-org/flash-linear-attention), and [causal-conv1d](https://github.com/Dao-AILab/causal-conv1d).
 
-### 7. Patch HuggingFace Transformers
+### 7. Patch HuggingFace Transformers for stock A1.5
+
+For the three InternVLA-D0 benchmark policies, use the upstream Transformers 5.2.0 module and skip this step. See the [D0 inference environment](../README.md#inference-environment).
 
 InternVLA-A1.5 uses custom model code for Qwen3.5 and robot-learning policies. Copy the replacement modules into the installed Transformers package:
 

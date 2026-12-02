@@ -8,8 +8,7 @@
     "checkpoint": "bench2dex/task03/checkpoint.pt",
     "server": "tasks/task03/code/serve98_310k_v1.py",
     "vendor": "vendor_310k_early",
-    "native_state_dim": 34,
-    "anchors": "bench2dex/task03/anchors.tar.gz"
+    "native_state_dim": 34
   },
   {
     "task_id": "06",
@@ -20,8 +19,7 @@
     "checkpoint": "bench2dex/task06/checkpoint.pt",
     "server": "tasks/task06/code/serve98_310k_v1.py",
     "vendor": "vendor_310k_early",
-    "native_state_dim": 36,
-    "anchors": "bench2dex/task06/anchors.tar.gz"
+    "native_state_dim": 36
   },
   {
     "task_id": "07",
@@ -32,8 +30,7 @@
     "checkpoint": "bench2dex/task07/checkpoint.pt",
     "server": "tasks/task07/code/serve98_310k_v1.py",
     "vendor": "vendor_310k_early",
-    "native_state_dim": 48,
-    "anchors": "bench2dex/task07/anchors.tar.gz"
+    "native_state_dim": 48
   },
   {
     "task_id": "08",
@@ -44,8 +41,7 @@
     "checkpoint": "bench2dex/task08/checkpoint.pt",
     "server": "tasks/task08/code/serve98_310k_v1.py",
     "vendor": "vendor_310k_early",
-    "native_state_dim": 52,
-    "anchors": "bench2dex/task08/anchors.tar.gz"
+    "native_state_dim": 52
   },
   {
     "task_id": "09",
@@ -56,8 +52,7 @@
     "checkpoint": "bench2dex/task09/checkpoint.pt",
     "server": "tasks/task09/code/serve98_310k_v1.py",
     "vendor": "vendor_310k_early",
-    "native_state_dim": 46,
-    "anchors": "bench2dex/task09/anchors.tar.gz"
+    "native_state_dim": 46
   },
   {
     "task_id": "12",
@@ -68,8 +63,7 @@
     "checkpoint": "bench2dex/task12/checkpoint.pt",
     "server": "tasks/task12/code/serve98_310k_v1.py",
     "vendor": "vendor_310k_early",
-    "native_state_dim": 36,
-    "anchors": "bench2dex/task12/anchors.tar.gz"
+    "native_state_dim": 36
   },
   {
     "task_id": "21",
@@ -80,8 +74,7 @@
     "checkpoint": "bench2dex/task21/checkpoint.pt",
     "server": "tasks/task21/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 52,
-    "anchors": "bench2dex/task21/anchors.tar.gz"
+    "native_state_dim": 52
   },
   {
     "task_id": "22",
@@ -92,8 +85,7 @@
     "checkpoint": "bench2dex/task22/checkpoint.pt",
     "server": "tasks/task22/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 48,
-    "anchors": "bench2dex/task22/anchors.tar.gz"
+    "native_state_dim": 48
   },
   {
     "task_id": "24",
@@ -104,8 +96,7 @@
     "checkpoint": "bench2dex/task24/checkpoint.pt",
     "server": "tasks/task24/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 34,
-    "anchors": "bench2dex/task24/anchors.tar.gz"
+    "native_state_dim": 34
   },
   {
     "task_id": "26",
@@ -116,8 +107,7 @@
     "checkpoint": "bench2dex/task26/checkpoint.pt",
     "server": "tasks/task26/code/serve98_transport_v2.py",
     "vendor": "vendor_200k",
-    "native_state_dim": 58,
-    "anchors": "bench2dex/task26/anchors.tar.gz"
+    "native_state_dim": 58
   },
   {
     "task_id": "27",
@@ -128,8 +118,7 @@
     "checkpoint": "bench2dex/task27/checkpoint.pt",
     "server": "tasks/task27/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 52,
-    "anchors": "bench2dex/task27/anchors.tar.gz"
+    "native_state_dim": 52
   },
   {
     "task_id": "32",
@@ -140,8 +129,7 @@
     "checkpoint": "bench2dex/task32/checkpoint.pt",
     "server": "tasks/task32/code/serve98_transport_v2.py",
     "vendor": "vendor_200k",
-    "native_state_dim": 58,
-    "anchors": "bench2dex/task32/anchors.tar.gz"
+    "native_state_dim": 58
   },
   {
     "task_id": "34",
@@ -152,8 +140,7 @@
     "checkpoint": "bench2dex/task34/checkpoint.pt",
     "server": "tasks/task34/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 48,
-    "anchors": "bench2dex/task34/anchors.tar.gz"
+    "native_state_dim": 48
   },
   {
     "task_id": "42",
@@ -164,8 +151,7 @@
     "checkpoint": "bench2dex/task42/checkpoint.pt",
     "server": "tasks/task42/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 36,
-    "anchors": "bench2dex/task42/anchors.tar.gz"
+    "native_state_dim": 36
   },
   {
     "task_id": "43",
@@ -176,8 +162,7 @@
     "checkpoint": "bench2dex/task43/checkpoint.pt",
     "server": "tasks/task43/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 60,
-    "anchors": "bench2dex/task43/anchors.tar.gz"
+    "native_state_dim": 60
   },
   {
     "task_id": "44",
@@ -188,8 +173,7 @@
     "checkpoint": "bench2dex/task44/checkpoint.pt",
     "server": "tasks/task44/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 52,
-    "anchors": "bench2dex/task44/anchors.tar.gz"
+    "native_state_dim": 52
   },
   {
     "task_id": "51",
@@ -200,8 +184,7 @@
     "checkpoint": "bench2dex/task51/checkpoint.pt",
     "server": "tasks/task51/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 46,
-    "anchors": "bench2dex/task51/anchors.tar.gz"
+    "native_state_dim": 46
   },
   {
     "task_id": "60",
@@ -212,8 +195,7 @@
     "checkpoint": "bench2dex/task60/checkpoint.pt",
     "server": "tasks/task60/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 48,
-    "anchors": "bench2dex/task60/anchors.tar.gz"
+    "native_state_dim": 48
   },
   {
     "task_id": "61",
@@ -224,8 +206,7 @@
     "checkpoint": "bench2dex/task61/checkpoint.pt",
     "server": "tasks/task61/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 48,
-    "anchors": "bench2dex/task61/anchors.tar.gz"
+    "native_state_dim": 48
   },
   {
     "task_id": "62",
@@ -236,8 +217,7 @@
     "checkpoint": "bench2dex/task62/checkpoint.pt",
     "server": "tasks/task62/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 46,
-    "anchors": "bench2dex/task62/anchors.tar.gz"
+    "native_state_dim": 46
   },
   {
     "task_id": "64",
@@ -248,8 +228,7 @@
     "checkpoint": "bench2dex/task64/checkpoint.pt",
     "server": "tasks/task64/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 46,
-    "anchors": "bench2dex/task64/anchors.tar.gz"
+    "native_state_dim": 46
   },
   {
     "task_id": "67",
@@ -260,8 +239,7 @@
     "checkpoint": "bench2dex/task67/checkpoint.pt",
     "server": "tasks/task67/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 34,
-    "anchors": "bench2dex/task67/anchors.tar.gz"
+    "native_state_dim": 34
   },
   {
     "task_id": "73",
@@ -272,8 +250,7 @@
     "checkpoint": "bench2dex/task73/checkpoint.pt",
     "server": "tasks/task73/code/serve98_310k_v1.py",
     "vendor": "vendor_310k_early",
-    "native_state_dim": 58,
-    "anchors": "bench2dex/task73/anchors.tar.gz"
+    "native_state_dim": 58
   },
   {
     "task_id": "76",
@@ -284,8 +261,7 @@
     "checkpoint": "bench2dex/task76/checkpoint.pt",
     "server": "tasks/task76/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 60,
-    "anchors": "bench2dex/task76/anchors.tar.gz"
+    "native_state_dim": 60
   },
   {
     "task_id": "79",
@@ -296,8 +272,7 @@
     "checkpoint": "bench2dex/task79/checkpoint.pt",
     "server": "tasks/task79/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 34,
-    "anchors": "bench2dex/task79/anchors.tar.gz"
+    "native_state_dim": 34
   },
   {
     "task_id": "80",
@@ -308,7 +283,6 @@
     "checkpoint": "bench2dex/task80/checkpoint.pt",
     "server": "tasks/task80/code/serve_joint60k.py",
     "vendor": "vendor_310k_completion",
-    "native_state_dim": 52,
-    "anchors": "bench2dex/task80/anchors.tar.gz"
+    "native_state_dim": 52
   }
 ]

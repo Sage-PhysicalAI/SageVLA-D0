@@ -37,6 +37,8 @@ def main():
     deps = os.environ.get("D0_POLICY_DEPS")
     if deps:
         paths += [Path(d) for d in deps.split(os.pathsep) if d]
+    if os.environ.get("PYTHONPATH"):
+        paths.extend(os.environ["PYTHONPATH"].split(os.pathsep))
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, paths)), INTERNVLA_QWEN_PATH=str(QWEN))
     os.execve(sys.executable, [sys.executable, "-B", "-u", str(server), "--checkpoint",
               str(args.checkpoint or checkpoint), "--execute-steps", "10",

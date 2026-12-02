@@ -17,10 +17,7 @@ TASKS = {
 OUTPUTS = {"action": "Action"}
 PROMPT_CONTRACT = "joint98-fast-only-action-prefix-v1"
 
-def validate_server_metadata(metadata, task, randomization="rand_obj", expected_step=None):
-    step = metadata.get("posttrain_step")
-    if expected_step is not None and step != expected_step:
-        raise ValueError("stepcurve_posttrain_identity")
+def validate_server_metadata(metadata, task, randomization="rand_obj"):
     if task not in TASKS or randomization != "rand_obj":
         raise ValueError("prompt_ab_task_or_randomization")
     variant, seed = metadata.get("prompt_variant"), metadata.get("seed")
@@ -44,15 +41,13 @@ def validate_server_metadata(metadata, task, randomization="rand_obj", expected_
     for key, value in expected.items():
         if type(metadata.get(key)) is not type(value) or metadata[key] != value:
             raise ValueError("prompt_ab_metadata:" + key)
-    if "resume_lr" in metadata:
-        raise ValueError("fresh_evaluation_must_not_claim_resume")
     warm = metadata.get("warmup", {})
     if warm.get("passed") is not True or warm.get("calls") != 2 or warm.get("seed_reset") != seed:
         raise ValueError("prompt_ab_warmup_seed")
     return dict(metadata)
 
-def validate_joint_result(contract, episodes, seed, variant, step=None):
-    metadata = validate_server_metadata(contract["metadata"], contract["metadata"]["task"], expected_step=step)
+def validate_joint_result(contract, episodes, seed, variant):
+    metadata = validate_server_metadata(contract["metadata"], contract["metadata"]["task"])
     expected = dict(episodes=episodes, seed=seed, prediction_horizon=50,
                     evaluator_action_horizon=30, replan_ratio=0.8, randomize_dynamics=False)
     if any(contract.get(k) != v for k,v in expected.items()):

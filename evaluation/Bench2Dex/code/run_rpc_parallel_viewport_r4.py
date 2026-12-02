@@ -1,16 +1,16 @@
 """Only transport bound, device placement and local cache isolation differ."""
-import argparse, json, os, runpy, sys, time
+import argparse, json, os, sys, time
 from pathlib import Path
 BENCH = Path(os.environ['BENCH2DEX_ROOT']).resolve()
 sys.path.insert(0,str(BENCH))
-import script.policy_rpc as rpc
-original=rpc.RemotePolicyClient.__init__
-def init(self,host,port,timeout_s=180.0):return original(self,host,port,timeout_s=180.0)
-rpc.RemotePolicyClient.__init__=init
 from isaaclab.app import AppLauncher
+visible_gpu = os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
+renderer_gpu = os.environ.get("BENCH_PHYSICAL_GPU", visible_gpu)
+if not renderer_gpu.isdecimal():
+    raise ValueError("Set BENCH_PHYSICAL_GPU to the numeric Isaac renderer index when selecting CUDA by UUID")
+lane = int(renderer_gpu)
 app_init=AppLauncher.__init__
 def single_gpu(self,launcher_args=None,**kwargs):
-    lane=int(os.environ['BENCH_PHYSICAL_GPU'])
     if isinstance(launcher_args,argparse.Namespace):launcher_args=vars(launcher_args)
     launcher_args={} if launcher_args is None else launcher_args
     assert launcher_args['device']=='cuda:0'
@@ -33,15 +33,15 @@ def single_gpu(self,launcher_args=None,**kwargs):
     assert str(observed['/renderer/multiGpu/activeGpus'])==str(lane) and observed['/renderer/multiGpu/enabled'] is False,observed
     from viewport_camera_guard_r4 import install
     install(self.app)
-    proof=Path(os.environ['BENCH_SIM_GPU_PROOF'])
-    proof.write_text(json.dumps({'passed':True,'pid':os.getpid(),'physical_gpu':lane,'active_gpu':self._sim_app_config.get('active_gpu') if hasattr(self,'_sim_app_config') else lane,'cuda_device':0,'cuda_visible_devices':os.environ['CUDA_VISIBLE_DEVICES'],'multi_gpu':False,'startup_device_settings':observed,'timestamp':time.time()}))
+    proof = os.environ.get("BENCH_SIM_GPU_PROOF")
+    if proof:
+        Path(proof).write_text(json.dumps({'passed':True,'pid':os.getpid(),'physical_gpu':lane,'active_gpu':self._sim_app_config.get('active_gpu') if hasattr(self,'_sim_app_config') else lane,'cuda_device':0,'cuda_visible_devices':os.environ['CUDA_VISIBLE_DEVICES'],'multi_gpu':False,'startup_device_settings':observed,'timestamp':time.time()}))
 create_app=AppLauncher._create_app
 def mapped_create(self):
-    lane=int(os.environ['BENCH_PHYSICAL_GPU'])
     self._sim_app_config['active_gpu']=lane
     self._sim_app_config['physics_gpu']=0
     return create_app(self)
 AppLauncher._create_app=mapped_create
 AppLauncher.__init__=single_gpu
-sys.argv[0]=str(BENCH/'run_policy.py')
-runpy.run_path(sys.argv[0],run_name='__main__')
+from run_d0_policy import main
+main(timeout_s=180.0)

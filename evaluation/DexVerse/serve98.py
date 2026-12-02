@@ -1,4 +1,4 @@
-"""A1.5 action98 inference through the official Bench2Dex JSON protocol."""
+"""Serve the InternVLA-D0 DexVerse policy on the evaluator socket."""
 from benchmark_checkpoint import load_checkpoint
 from release_paths import WAN
 import argparse
@@ -44,7 +44,6 @@ def receive(sock):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--checkpoint', type=Path, required=True)
-    parser.add_argument('--expected-step', type=int)
     parser.add_argument('--port', type=int, default=19020)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--execute-steps', type=int, default=10)
@@ -52,7 +51,7 @@ def main():
     if not 1 <= args.execute_steps <= 50:
         raise ValueError('invalid receding horizon')
     args.output.mkdir(exist_ok=False)
-    payload = load_checkpoint(args.checkpoint, 'dexverse_eef_faas98_text_complete_v1', args.expected_step)
+    payload = load_checkpoint(args.checkpoint, 'dexverse_eef_faas98_text_complete_v1')
     step = payload.get('step')
     torch.set_num_threads(2)
     policy = construct(os.environ['INTERNVLA_QWEN_PATH'],

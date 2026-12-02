@@ -58,6 +58,11 @@ def recv_message(sock: socket.socket) -> Any | None:
     length_bytes = sock.recv(4)
     if not length_bytes:
         return None  # clean shutdown (FIN), caller decides how to handle
+    while len(length_bytes) < 4:
+        chunk = sock.recv(4 - len(length_bytes))
+        if not chunk:
+            raise ConnectionError("Incomplete RPC length header.")
+        length_bytes += chunk
     remaining = int.from_bytes(length_bytes, "big")
     chunks: list[bytes] = []
     while remaining > 0:
