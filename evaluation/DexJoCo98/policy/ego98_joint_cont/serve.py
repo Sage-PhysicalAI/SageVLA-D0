@@ -2,7 +2,6 @@
 
 import argparse
 import asyncio
-import json
 import time
 import sys
 from pathlib import Path
@@ -25,12 +24,9 @@ class JointTaskPolicy(TaskPolicy):
         if checkpoint != expected:
             raise ValueError("stepcurve_checkpoint_path")
         self.eval_seed = seed
-        complete = json.loads((checkpoint.parent / "COMPLETE.json").read_text())
-        if checkpoint.stat().st_size != complete["bytes"]:
-            raise ValueError("checkpoint_size_mismatch")
         # This is a new inference load, not a training restart or an old gate rerun.
         payload = torch.load(checkpoint, mmap=True, map_location="cpu", weights_only=False)
-        self.metadata = evaluation_metadata(payload, complete, task, step)
+        self.metadata = evaluation_metadata(payload, task, step)
         self.robot_type = self.metadata["statistics_key"]
         torch.manual_seed(self.eval_seed)
         self.policy = construct(qwen, wan, "cuda")

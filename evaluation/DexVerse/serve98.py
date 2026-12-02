@@ -51,15 +51,12 @@ def main():
     if not 1 <= args.execute_steps <= 50:
         raise ValueError('invalid receding horizon')
     args.output.mkdir(exist_ok=False)
-    complete = json.loads((args.checkpoint.parent / 'COMPLETE.json').read_text())
-    if not complete['passed'] or complete['step'] != args.expected_step:
-        raise ValueError('incomplete or wrong checkpoint')
-    torch.set_num_threads(2)
-    policy = construct(os.environ['INTERNVLA_QWEN_PATH'],
-                       str(WAN), 'cuda')
     payload = torch.load(args.checkpoint, mmap=True, map_location='cpu', weights_only=False)
     if payload['step'] != args.expected_step or payload['schema'] != 'dexverse_eef_faas98_text_complete_v1':
         raise ValueError('not the fixed benchmark posttraining checkpoint')
+    torch.set_num_threads(2)
+    policy = construct(os.environ['INTERNVLA_QWEN_PATH'],
+                       str(WAN), 'cuda')
     source, target = payload['model'], policy.state_dict()
     require_complete_student_shapes({k:v.shape for k,v in source.items()}, {k:v.shape for k,v in target.items()})
     with torch.no_grad():

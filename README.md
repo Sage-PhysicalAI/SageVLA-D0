@@ -4,7 +4,7 @@ This branch contains the 98-dimensional InternVLA-D0 pretraining model and the i
 
 ## Checkpoints
 
-The four directories are `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Each Bench2Dex task directory contains its checkpoint, training statistics, completion receipt and anchors. The object-store prefix is `eailab_ft:linchengyu/checkpoints/InternVLA-D0/release_D0/`. On PT it is mounted at `/path/to/private-resource`. Set `D0_CKPT_ROOT` when using another filesystem mount. Keep `COMPLETE.json` beside each `checkpoint.pt`. The files are trusted PyTorch training checkpoints and include optimizer state. The inference loaders select the model and the corresponding statistics.
+The four directories are `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Each Bench2Dex task directory contains its checkpoint, a copy of its training statistics and its anchors. The object-store prefix is `eailab_ft:linchengyu/checkpoints/InternVLA-D0/release_D0/`. On PT it is mounted at `/path/to/private-resource`. Set `D0_CKPT_ROOT` when using another filesystem mount. The release loaders read the model and its metadata directly from a trusted `checkpoint.pt`. Each benchmark checkpoint includes its normalization statistics. Training archives may also include a `COMPLETE.json` save receipt, which is optional for inference.
 
 | Model | Initialization → saved step | Path below the prefix | Model input and output |
 |---|---|---|---|
@@ -85,7 +85,7 @@ The client selects the task's native dimension, four-camera observations, origin
 
 ## LIBERO
 
-The LIBERO checkpoint is available separately at `eailab_ft:linchengyu/checkpoints/libero-c350-bs4-200k-resume180k-v9/200000/checkpoint.pt`. Keep its `COMPLETE.json` alongside it and set `D0_LIBERO_CHECKPOINT` if using a different local mount. The release includes the native policy loader, suite normalization, RGB observation encoder, live-pose action decoder and reference vector protocol. For a one-step native smoke, activate the LIBERO simulator environment and supply the task's official BDDL, initialization file and instruction. The smoke uses held-out initial state 20 and the same five settling steps as the frozen evaluation:
+For the archived LIBERO policy, set `D0_LIBERO_CHECKPOINT` to the local path of the restored 200k `checkpoint.pt`. The release includes the native policy loader, suite normalization, RGB observation encoder, live-pose action decoder and reference vector protocol. For a one-step native smoke, activate the LIBERO simulator environment and supply the task's official BDDL, initialization file and instruction. The smoke uses held-out initial state 20 and the same five settling steps as the frozen evaluation:
 
 ```bash
 export PYTHONPATH="$PWD/evaluation/LIBERO-D0/policy:$PWD/src:$PWD/d0_runtime:$LIBERO_ROOT"

@@ -4,7 +4,6 @@ Import and CPU binding checks never open a checkpoint or construct a model.
 Actual checkpoint loading is restricted to the assigned CUDA evaluation worker.
 """
 from pathlib import Path
-import json
 import os
 import torch
 from ego98_joint_cont.contract import require_complete_student_shapes
@@ -20,18 +19,7 @@ SCHEMA = 'libero_c350_cont_loss111_bs4_complete_v6'
 RECIPE_SCHEMA = 'libero_c350_cont_loss111_bs4_200k_v6'
 
 
-def require_binding(payload, complete):
-    expected_complete = {
-        'passed': True, 'schema': SCHEMA, 'recipe_schema': RECIPE_SCHEMA,
-        'step': 200000, 'initialization_step': 350000, 'tokenize_state': False,
-        'training_steps': 200000, 'scheduler_decay': 200000,
-        'bytes': 16161578463, 'student_entries': 953, 'adam_entries': 951,
-        'rank_rng': 8, 'all_saved_values_equal': True,
-        'action_video_fast_weights': [1., 1., 1.],
-    }
-    for key, value in expected_complete.items():
-        if type(complete.get(key)) is not type(value) or complete[key] != value:
-            raise ValueError('native_final200k_complete_mismatch:' + key)
+def require_binding(payload):
     if payload.get('schema') != SCHEMA or type(payload.get('step')) is not int or payload['step'] != 200000:
         raise ValueError('native_final200k_payload_identity')
     expected_recipe = {
@@ -95,11 +83,8 @@ def load_final_student(checkpoint, qwen, wan, device):
     if str(Path(checkpoint)) != CHECKPOINT or str(qwen) != QWEN or str(wan) != WAN:
         raise ValueError('native_final_frozen_model_path_binding')
     checkpoint = Path(checkpoint)
-    complete = json.loads((checkpoint.parent / 'COMPLETE.json').read_text())
-    if checkpoint.stat().st_size != complete['bytes']:
-        raise ValueError('native_final_checkpoint_bytes')
     payload = torch.load(checkpoint, mmap=True, map_location='cpu', weights_only=False)
-    metadata = require_binding(payload, complete)
+    metadata = require_binding(payload)
     from ego98_joint_cont.policy import construct
     torch.manual_seed(42)
     policy = construct(qwen, wan, str(device))

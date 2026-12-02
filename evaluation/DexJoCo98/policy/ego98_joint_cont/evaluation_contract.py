@@ -20,7 +20,7 @@ from release_paths import dexjoco_checkpoint as checkpoint_path
 
 STEPS = (200000,)
 
-def evaluation_metadata(payload, complete, task, step):
+def evaluation_metadata(payload, task, step):
     if type(step) is not int or step not in STEPS:
         raise ValueError("unapproved_posttrain_step")
     if task not in TASKS:
@@ -30,19 +30,8 @@ def evaluation_metadata(payload, complete, task, step):
         or payload.get("step") != step
     ):
         raise ValueError("joint100000_checkpoint_required")
-    if complete.get("passed") is not True or complete.get("step") != step:
-        raise ValueError("joint100000_complete_required")
-    marker = dict(schema="dexjoco_c350_resume160_complete_v1",
-        recipe_schema="dexjoco_c350_resume160_extend200_v1", initialization_step=350000,
-        training_steps=200000, scheduler_decay=200000, student_entries=953,
-        adam_entries=951, rank_rng=8, tokenize_state=False,
-        action_video_fast_weights=[1.,1.,1.], all_saved_values_equal=True,
-        resume_step=160000, resume_checkpoint='/path/to/private-resource',
-        projection_initialization="restored_trained_post160000_not_reinitialized",
-        capacity_policy='disabled_by_explicit_user_c350_resume160_20261030', capacity_reservation_check=False)
-    for key,value in marker.items():
-        if type(complete.get(key)) is not type(value) or complete[key] != value:
-            raise ValueError("point_complete_binding:" + key)
+    if payload["scheduler"]["decay"] != step or payload["scheduler"]["next_step"] != step:
+        raise ValueError("unexpected saved training schedule")
     recipe = payload["recipe"]
     if (
         type(recipe.get("initialization_step")) is not int

@@ -15,16 +15,14 @@ SCHEMA = "m1-fullpool-v210-complete-gpfs-m1-v6"
 
 def load_student(checkpoint):
     checkpoint = Path(checkpoint)
-    receipt = json.loads(checkpoint.with_name("COMPLETE.json").read_text())
-    if (receipt["passed"] is not True or receipt["step"] != 485000 or
-            receipt["versions"]["checkpoint"] != SCHEMA or
-            receipt["bytes"] != checkpoint.stat().st_size):
-        raise ValueError("Expected the complete v6 485k checkpoint")
-    policy, _ = build(lambda stage, **kw: print(stage, flush=True), single_gpu_evaluation=True)
     payload = torch.load(checkpoint, mmap=True, map_location="cpu", weights_only=False)
+    versions = payload["versions"]
+    if (versions["checkpoint"] != SCHEMA or payload["step"] != 485000
+            or versions != payload["recipe"]["versions"]):
+        raise ValueError("Expected the v6 485k checkpoint")
+    policy, _ = build(lambda stage, **kw: print(stage, flush=True), single_gpu_evaluation=True)
     state, saved = policy.state_dict(), payload["model"]
-    if (payload["versions"] != receipt["versions"] or payload["step"] != 485000 or
-            len(state) != 951 or state.keys() != saved.keys() or
+    if (len(state) != 951 or state.keys() != saved.keys() or
             not policy.config.tokenize_state or hasattr(policy.model, "state_proj")):
         raise ValueError("Pretraining model contract mismatch")
     with torch.no_grad():
