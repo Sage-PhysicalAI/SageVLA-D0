@@ -220,10 +220,9 @@ def test_copy_shards_retains_pixels_and_video_offsets(tmp_path):
     from data_clean.demo import create_demo
     from data_clean.config import load_config
     from data_clean.engine import run
-    from data_clean.io_v3 import episode_metadata, shard_path
+    from data_clean.io_v3 import episode_metadata
     from pathlib import Path
     import hashlib
-    import av
     import json
     config = load_config(create_demo(tmp_path / 'demo_copy', video=True))
     config['datasets'][0]['output']['video_mode'] = 'copy_shards'

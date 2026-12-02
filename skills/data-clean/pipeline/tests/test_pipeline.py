@@ -1,11 +1,8 @@
 from copy import deepcopy
-import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
-import av
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -223,7 +220,7 @@ def test_alignment_positive_lag_and_unable(example):
 
 
 def test_quantile_cache_and_zero_range(example, tmp_path):
-    configured = rule(example, "extreme", {"signal": "joint", "min_samples": 10, "max_samples": 20, "cache": str(tmp_path / "stats.json")}, "drop_invalid_frames")
+    rule(example, "extreme", {"signal": "joint", "min_samples": 10, "max_samples": 20, "cache": str(tmp_path / "stats.json")}, "drop_invalid_frames")
     dataset = example["datasets"][0]
     info, refs, _ = inspect_dataset(dataset)
     a, metrics = prepare(dataset, info, refs, 42)

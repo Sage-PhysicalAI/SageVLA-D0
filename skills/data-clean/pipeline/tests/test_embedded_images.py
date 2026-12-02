@@ -13,7 +13,7 @@ import pytest
 from data_clean.config import load_config
 from data_clean.demo import create_demo
 from data_clean.engine import run
-from data_clean.io import inspect_dataset, read_episode, json_write, materialize_images, encoded_image
+from data_clean.io import inspect_dataset, json_write, encoded_image
 from data_clean.io_v3 import episode_metadata
 
 

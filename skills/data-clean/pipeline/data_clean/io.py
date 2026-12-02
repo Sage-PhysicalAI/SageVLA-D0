@@ -101,6 +101,13 @@ def video_path(dataset, info, episode, camera):
     return safe_path(dataset["input"], info["video_path"], episode, info["chunks_size"], camera)
 
 
+def _episode_and_task_metadata(root, version):
+    if version == "v3.0":
+        from .io_v3 import episode_metadata, task_metadata
+        return episode_metadata(root, include_stats=False), task_metadata(root)
+    return jsonl_read(root / "meta/episodes.jsonl"), jsonl_read(root / "meta/tasks.jsonl")
+
+
 def inspect_dataset(dataset):
     from .config import ConfigError
     root = Path(dataset["input"])
@@ -140,21 +147,15 @@ def inspect_dataset(dataset):
                 if field not in info['features'] and field in stored.names:
                     dtype = np.dtype(stored.field(field).type.to_pandas_dtype()).name
                     info['features'][field] = {'dtype': dtype, 'shape': [1], 'names': None}
-        if expected_version == "v3.0":
-            from .io_v3 import episode_metadata, task_metadata
-            episodes, tasks_list = episode_metadata(root, include_stats=False), task_metadata(root)
-        else:
-            episodes = jsonl_read(root / "meta/episodes.jsonl")
-            tasks_list = jsonl_read(root / "meta/tasks.jsonl")
+        episodes, tasks_list = _episode_and_task_metadata(root, expected_version)
+        episodes.sort(key=lambda row: row["episode_index"])
         task_remaps = {}
         if 'Dexora' in root.parts and (root / 'meta/episode_instruction_mapping.jsonl').is_file():
             from .dexora import episode_tasks
-            episodes.sort(key=lambda row: row['episode_index'])
             tasks_list, task_remaps = episode_tasks(root, episodes, tasks_list)
         tasks = {row["task_index"]: row["task"] for row in tasks_list}
         if len(tasks) != len(tasks_list) or any(type(i) is not int or i < 0 or not isinstance(t, str) for i, t in tasks.items()):
             raise ConfigError("Invalid or duplicate task indices")
-        episodes.sort(key=lambda row: row["episode_index"])
         ids = [row["episode_index"] for row in episodes]
         if len(set(ids)) != len(ids) or any(type(i) is not int or i < 0 for i in ids):
             raise ConfigError("Invalid or duplicate episode indices")
@@ -538,45 +539,71 @@ def aggregate_stats(stats_list):
     return accumulator.result()
 
 
-def validate_output(root, info):
-    from .video import validate_video
-    if info["codebase_version"] == "v3.0":
-        from .io_v3 import episode_metadata, task_metadata, shard_path
-        episodes = episode_metadata(root, include_stats=False)
-        tasks = {row["task_index"] for row in task_metadata(root)}
-    else:
-        episodes = jsonl_read(Path(root) / "meta/episodes.jsonl")
-        tasks = {row["task_index"] for row in jsonl_read(Path(root) / "meta/tasks.jsonl")}
-    index = 0
+def _checked_output_episodes(root, info, episodes, task_ids):
+    """Read each output table once and yield its metadata and referenced task IDs."""
+    fields = {key for key, spec in info["features"].items() if spec["dtype"] != "video"}
+    total = 0
     for row in episodes:
+        episode = row["episode_index"]
+        length = row["length"]
         if info["codebase_version"] == "v3.0":
+            from .io_v3 import shard_path
+            start, stop = row["dataset_from_index"], row["dataset_to_index"]
+            if start != total or stop != total + length:
+                raise ValueError("Output global episode boundaries mismatch")
             path = shard_path(root, info["data_path"], row["data/chunk_index"], row["data/file_index"])
-            ref = EpisodeRef('validation', row['episode_index'], path, row['length'], (), row['dataset_from_index'], row['dataset_to_index'])
-            table = read_episode(ref)
-            if row['dataset_from_index'] != index or row['dataset_to_index'] != index + row['length']:
-                raise ValueError('Output global episode boundaries mismatch')
+            table = read_episode(EpisodeRef("output", episode, path, length, (), start, stop))
         else:
-            path = safe_path(root, info["data_path"], row["episode_index"], info["chunks_size"])
-            table = pq.read_table(path)
-        n = row["length"]
-        if len(table) != n or set(table.column_names) != {field for field, spec in info["features"].items() if spec["dtype"] != "video"}:
+            table = pq.read_table(safe_path(root, info["data_path"], episode, info["chunks_size"]))
+        if len(table) != length or set(table.column_names) != fields:
             raise ValueError("Output length/schema mismatch")
-        for field, expected in [("frame_index", np.arange(n)), ("index", np.arange(index, index + n)), ("episode_index", np.full(n, row["episode_index"]))]:
+        for field, expected in (
+            ("frame_index", np.arange(length)),
+            ("index", np.arange(total, total + length)),
+            ("episode_index", np.full(length, episode)),
+        ):
             if not np.array_equal(np.asarray(table[field]), expected):
                 raise ValueError(f"Output {field} mismatch")
-        if not np.allclose(np.asarray(table["timestamp"]), np.arange(n) / info["fps"], atol=1e-5):
+        if not np.allclose(np.asarray(table["timestamp"]), np.arange(length) / info["fps"], atol=1e-5):
             raise ValueError("Output timestamps mismatch")
-        if set(table["task_index"].to_pylist()) - tasks:
+        referenced = set(table["task_index"].to_pylist())
+        if referenced - task_ids:
             raise ValueError("Unknown output task_index")
         numeric_stats(table, info["features"])
-        for camera, spec in info["features"].items():
-            if spec["dtype"] == "video":
-                if info["codebase_version"] == "v3.0":
-                    path = shard_path(root, info["video_path"], row[f"videos/{camera}/chunk_index"], row[f"videos/{camera}/file_index"], camera)
-                    validate_video(path, n, info["fps"], spec["shape"], row[f"videos/{camera}/from_timestamp"], row[f"videos/{camera}/to_timestamp"])
-                else:
-                    path = safe_path(root, info["video_path"], row["episode_index"], info["chunks_size"], camera)
-                    validate_video(path, n, info["fps"], spec["shape"])
-        index += n
-    if index != info["total_frames"] or len(episodes) != info["total_episodes"]:
+        total += length
+        yield row, referenced
+    if total != info["total_frames"]:
+        raise ValueError("Output total_frames invalid")
+
+
+def validate_output_tables(root, info):
+    root = Path(root)
+    episodes, task_rows = _episode_and_task_metadata(root, info["codebase_version"])
+    tasks = {row["task_index"]: row["task"] for row in task_rows}
+    if len(tasks) != len(task_rows):
+        raise ValueError("Duplicate output task indices")
+    for episode, ids in _checked_output_episodes(root, info, episodes, tasks.keys()):
+        if {tasks[i] for i in ids} != set(episode.get("tasks", [])):
+            raise ValueError("Output episode instructions differ from frame task indices")
+
+
+def validate_output(root, info):
+    from .video import validate_video
+    from .io_v3 import shard_path
+
+    root = Path(root)
+    episodes, task_rows = _episode_and_task_metadata(root, info["codebase_version"])
+    if len(episodes) != info["total_episodes"]:
         raise ValueError("Output metadata counts mismatch")
+    task_ids = {row["task_index"] for row in task_rows}
+    for row, _ in _checked_output_episodes(root, info, episodes, task_ids):
+        for camera, spec in info["features"].items():
+            if spec["dtype"] != "video":
+                continue
+            if info["codebase_version"] == "v3.0":
+                key = f"videos/{camera}/"
+                path = shard_path(root, info["video_path"], row[key + "chunk_index"], row[key + "file_index"], camera)
+                validate_video(path, row["length"], info["fps"], spec["shape"], row[key + "from_timestamp"], row[key + "to_timestamp"])
+            else:
+                path = safe_path(root, info["video_path"], row["episode_index"], info["chunks_size"], camera)
+                validate_video(path, row["length"], info["fps"], spec["shape"])

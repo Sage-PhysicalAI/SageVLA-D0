@@ -1,6 +1,5 @@
 """Read-only arrays and lazily cached, parameter-specific shared features."""
 import numpy as np
-import pyarrow as pa
 from scipy.ndimage import median_filter
 from scipy.signal import savgol_filter
 

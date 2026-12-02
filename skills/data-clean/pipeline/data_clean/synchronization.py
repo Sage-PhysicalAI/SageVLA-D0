@@ -2,7 +2,7 @@
 import av
 import numpy as np
 
-from .hrdex import all_zero_arm, check_time, split_gaps
+from .hrdex import all_zero_arm as all_zero_arm, check_time as check_time, split_gaps as split_gaps
 from . import hrdex
 from .types import RuleResult
 

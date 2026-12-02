@@ -23,11 +23,11 @@ from .filters import REGISTRY, evaluate
 from .filters.validity import check_structure, evaluate as validity
 from .io import (inspect_dataset, read_episode, video_path, output_info, replace_column,
                  numeric_stats, StatsAccumulator, safe_path, json_write,
-                 jsonl_write, write_parquet, FORMAT_FIELDS)
+                 jsonl_write, validate_output_tables, write_parquet, FORMAT_FIELDS)
 from .report import dataset_summary, write_episode_reports, write_problem_paths
 from .statistics import prepare
 from .transforms import apply_derived, prepare_prompts, update_intrinsics
-from .types import EpisodeRef, EpisodeResult, RuleResult, merge_results, contiguous_ranges
+from .types import EpisodeResult, RuleResult, merge_results, contiguous_ranges
 from .video import collect, encode_segment, validate_video
 
 _WORKER = {}
@@ -457,50 +457,6 @@ def _commit_dataset(directory, dataset, source, results, prompts):
     # Tables are reopened here; encoded videos were already fully decoded above.
     validate_output_tables(root, info)
     return info
-
-
-def validate_output_tables(root, info):
-    from .io import jsonl_read
-    if info["codebase_version"] == "v3.0":
-        from .io_v3 import episode_metadata, shard_path
-        episodes = episode_metadata(root, include_stats=False)
-    else:
-        episodes = jsonl_read(root / "meta/episodes.jsonl")
-    if info['codebase_version'] == 'v3.0':
-        from .io_v3 import task_metadata
-        task_rows = task_metadata(root)
-    else:
-        task_rows = jsonl_read(root / 'meta/tasks.jsonl')
-    tasks = {row['task_index']: row['task'] for row in task_rows}
-    if len(tasks) != len(task_rows):
-        raise ValueError('Duplicate output task indices')
-    total = 0
-    for episode in episodes:
-        if info["codebase_version"] == "v3.0":
-            path = shard_path(root, info["data_path"], episode["data/chunk_index"], episode["data/file_index"])
-            ref = EpisodeRef('output', episode['episode_index'], path, episode['length'], (), episode['dataset_from_index'], episode['dataset_to_index'])
-            table = read_episode(ref)
-            if episode["dataset_from_index"] != total or episode["dataset_to_index"] != total + episode["length"]:
-                raise ValueError("v3 output global episode boundaries invalid")
-        else:
-            table = pq.read_table(safe_path(root, info["data_path"], episode["episode_index"], info["chunks_size"]))
-        n = episode["length"]
-        if len(table) != n or set(table.column_names) != {f for f, spec in info["features"].items() if spec["dtype"] != "video"}:
-            raise ValueError("Output schema or length invalid")
-        for field, expected in [("frame_index", np.arange(n)), ("index", np.arange(total, total + n)), ("episode_index", np.full(n, episode["episode_index"]))]:
-            if not np.array_equal(np.asarray(table[field]), expected):
-                raise ValueError(f"Output {field} invalid")
-        if not np.allclose(np.asarray(table["timestamp"]), np.arange(n) / info["fps"], atol=1e-5):
-            raise ValueError("Output timestamps invalid")
-        ids = set(table['task_index'].to_pylist())
-        if ids - tasks.keys():
-            raise ValueError('Unknown output task_index')
-        if {tasks[i] for i in ids} != set(episode.get('tasks', [])):
-            raise ValueError('Output episode instructions differ from frame task indices')
-        numeric_stats(table, info["features"])
-        total += n
-    if total != info["total_frames"]:
-        raise ValueError("Output total_frames invalid")
 
 
 def run(config, progress=None):

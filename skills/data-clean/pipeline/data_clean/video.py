@@ -51,7 +51,6 @@ def source_frames(context, camera, image_errors=None):
 
 
 def collect(context, rules, directory, export, disk_budget_bytes):
-    from .io import video_path
     declared = [key for key, spec in context.info["features"].items() if spec["dtype"] == "video" or (spec['dtype'] == 'image' and spec['shape'][-1] == 3)]
     image_fields = [key for key, spec in context.info['features'].items() if spec['dtype'] == 'image']
     output_cameras = [c for c in dict.fromkeys([*declared, *image_fields]) if c not in context.dataset["output"]["drop_fields"]] if export else []

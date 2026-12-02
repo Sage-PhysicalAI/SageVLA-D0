@@ -4,7 +4,6 @@ import threading
 from urllib.request import Request, urlopen
 
 import pytest
-import pyarrow.parquet as pq
 
 from data_clean.config import load_config
 from data_clean.demo import create_demo
