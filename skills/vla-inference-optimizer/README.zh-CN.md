@@ -7,6 +7,8 @@
 
 ## 固定工作流程
 
+耗时报告中的 VLM 指视觉语言模型，AE 指预测动作序列的动作专家（action expert）。
+
 | 阶段 | 工作内容 | 完成标准 |
 |---|---|---|
 | a 原生基线 | 完整阅读代码和文档，确认结构、输入输出及逐算子 shape；冻结源码、权重、环境、配置和输入；正确性基准与全链路 profiling | 原生路径可复现，计时边界明确 |
@@ -57,16 +59,16 @@ adapter 或启动服务。如果未自动发现 skill，可让 Codex 按绝对�
 检查点和录制的观测，并按模型要求约定数值容限。其他 D0 基准填写对应名称及资源即可。
 
 ```text
-请使用 /path/to/private-resource 下的
+请使用 /workspace/InternVLA-D0/skills/vla-inference-optimizer 下的
 $vla-inference-optimizer，优化 D0 的 DexVerse 推理。
 
 仓库：/workspace/InternVLA-D0
 Python：/opt/venvs/d0/bin/python
-环境配置脚本：/path/to/private-resource
-D0_CKPT_ROOT：/path/to/private-resource
-检查点：/path/to/private-resource/
-录制的观测：/path/to/private-resource
-实验输出：/path/to/private-resource
+环境配置脚本：/workspace/envs/activate-d0.sh
+D0_CKPT_ROOT：/data/checkpoints/release_D0
+检查点：/data/checkpoints/release_D0/dexverse/
+录制的观测：/data/fixtures/dexverse/observations.jsonl
+实验输出：/data/optimization/d0-dexverse/run-001
 原生服务入口：evaluation/serve_sim_policy.py DexVerse
 
 请阅读仓库 README 和原生入口，检查模型资源、实际源码导入、检查点统计量、

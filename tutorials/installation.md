@@ -1,6 +1,6 @@
 # Installation
 
-For the pretrained Base model and simulation benchmarks, follow the
+For SageVLA-D0-Base and simulation benchmarks, follow the
 [inference environment](../README.md#inference-environment) and
 [checkpoint downloads](../README.md#download-the-weights). Use the Qwen
 implementation supplied with Transformers 5.2.0.

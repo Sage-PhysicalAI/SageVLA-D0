@@ -68,11 +68,11 @@ Use the Qwen implementation shipped with Transformers 5.2.0 in this environment.
 
 ## Quick Start
 
-Load the pretrained Base on one GPU. A simulator is only required for [closed-loop evaluation](#simulation-evaluation).
+Load SageVLA-D0-Base on one GPU. A simulator is only required for [closed-loop evaluation](#simulation-evaluation).
 
 ### Download the Weights
 
-Choose a local model directory and run the following in the same shell. The three D0 files are the student weights, policy configuration and normalization statistics. The Base loader also uses the original InternVLA-A1.5 weights during model construction.
+Choose a local model directory and run the following in the same shell. SageVLA-D0-Base provides the pretrained System 1 policy weights in `model.safetensors`, its configuration in `config.json`, and normalization statistics grouped by data source and embodiment in `stats.json`. The Base loader also uses the original InternVLA-A1.5 weights during model construction.
 
 ```bash
 export D0_ASSET_ROOT="$HOME/models/SageVLA-D0"
@@ -123,13 +123,13 @@ CUDA_VISIBLE_DEVICES=0 "$D0_POLICY_PYTHON" pretrain/load_student.py \
   --checkpoint "$D0_CKPT_ROOT/pretrain/485000"
 ```
 
-On success the final JSON line includes `"passed": true`, `"step": 485000` and `"tokenize_state": true`. This checks that the saved tensors load into the text-state policy. To train on your own data, continue with [post-training](#post-training).
+On success the final JSON line includes `"passed": true`, `"step": 485000` and `"tokenize_state": true`. The loader checks the saved weights against the loaded model. The `tokenize_state` field means the policy encodes robot state as text tokens. To train on your own data, continue with [post-training](#post-training).
 
 ---
 
 ## Pretraining
 
-The original System 1 recipe mixes manipulation trajectories (85%) with vision–language examples (15%). Re-running it requires the prepared data, dataset adapters, source manifests and distributed runtime described in the [pretraining guide](pretrain/README.md). For downstream adaptation, start directly from the released Base. Its `stats.json` groups normalization statistics by source and embodiment.
+The original System 1 recipe mixes manipulation trajectories (85%) with vision–language examples (15%). Re-running it requires the prepared data, dataset adapters, source manifests and distributed runtime described in the [pretraining guide](pretrain/README.md). For downstream tasks, initialize System 1 from SageVLA-D0-Base. Use the [post-training guide](posttrain/README.md#configure-private-assets) to prepare the weights for the training launcher.
 
 ---
 

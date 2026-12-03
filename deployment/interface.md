@@ -13,8 +13,8 @@ template and fill paths and calibration in a private copy.
 | Field | Contract |
 | --- | --- |
 | `assets.qwen` | Local Qwen model and processor directory used during post-training. |
-| `assets.sys1`, `assets.sys0` | For staged training, use the Sys1 artifact that initialized the frozen Sys0 stage and the resulting Sys0 checkpoint. |
-| `assets.joint` | For Full or KI joint training, use the complete joint checkpoint. Remove both `assets.sys1` and `assets.sys0` from the template. |
+| `assets.sys1`, `assets.sys0` | For staged training, use the task-trained Sys1 checkpoint held fixed during Sys0 training and the Sys0 checkpoint produced by that run. |
+| `assets.joint` | For either joint training mode (`full` or `ki`), use the complete joint checkpoint. Remove both `assets.sys1` and `assets.sys0` from the template. |
 | `assets.sys1_statistics`, `assets.sys0_statistics` | Original quantile JSON files from [data preparation](../posttrain/data-format.md). Use the files bound to the checkpoint. |
 | `prompt`, `cameras` | A nonempty instruction and three distinct camera roles in the checkpoint's observation order. |
 | `hand`, `arm_slots`, `hand_slots` | Select `revo2` or `wuji` and preserve the checkpoint's zero-based slot order. The seven arm entries represent XYZ and wxyz. |

@@ -16,11 +16,12 @@ PYTHONPATH=src python -m lerobot.datasets.sagevla_d0.prepare \
 Choose an output directory that does not exist. The command writes
 `native_index.json`, `sys1_index.json`, `joint_index.json`,
 `sys1_statistics.json` and `sys0_statistics.json`. The generated
-`training.json` points to those files. It decodes the first eligible frame of each
-episode across all three cameras. It drops anchors without a causal observation
-or a complete four-phase window from the corresponding index and fits exact
-quantiles on the retained samples. `--max-gap` controls the allowed native gap
-in seconds and defaults to 0.025.
+`training.json` points to those files. The preparation command decodes the first eligible frame of each
+episode across all three cameras. A sample starts at an episode and frame, called an *anchor*.
+The System 1 index keeps anchors with an observation available at the decision time.
+The paired index keeps the subset with valid targets for all four System 0 decisions.
+Each set of normalization quantiles is fitted on the samples retained for that model.
+`--max-gap` sets the maximum gap between consecutive high-rate arm samples in seconds (default 0.025).
 
 Keep the output private. Preparation uses temporary disk space on the output
 filesystem to fit quantiles with one channel in memory at a time. Run
@@ -29,8 +30,7 @@ filesystem to fit quantiles with one channel in memory at a time. Run
 ## Native dataset
 
 The data reader takes a LeRobot v3 dataset at 30 Hz and a high-rate directory
-per episode. Supply the three camera keys in the order used to train the
-student. Under `data.root`, keep the regular LeRobot metadata, frame tables
+per episode. List the three camera keys in `data.cameras` in the order that System 1 will receive them. Use the same order at deployment. Under `data.root`, keep the regular LeRobot metadata, frame tables
 and videos, plus the following files under `high_rate/episode_XXXXXX/`,
 where `XXXXXX` is the zero-padded `episode_index`.
 
@@ -41,11 +41,11 @@ where `XXXXXX` is the zero-padded `episode_index`.
 | `frame_windows.parquet` | `resource_type`, `frame_index` and `start_timestamp`; one `arm` row per frame |
 
 Use timestamps in seconds on a shared clock. Arm timestamps, hand timestamps
-and frame-window start times must increase within each episode. Pose is xyz in
-meters followed by wxyz. Wrench is the signed TCP force and torque. Hand
+and frame-window start times must increase within each episode. Pose contains XYZ position in
+meters followed by a quaternion in w, x, y, z order. Wrench contains force and torque expressed in the tool center point (TCP) frame. Hand
 feedback follows `data.hand`. Revo2 uses six native SDK values from 0 to 1,000.
 For fixed Revo2 command targets, set `data.fixed_hand_target_sdk` to the recorded
-command. Wuji uses 20 measured radians for both state and targets. A nonempty
+command. Wuji uses 20 measured joint angles in radians for both state and targets. A nonempty
 `data.task_prompt` overrides the episode prompt.
 
 The LeRobot frame table supplies `episode_index`, `frame_index`, `observation.eef_pose` and

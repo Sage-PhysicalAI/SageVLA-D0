@@ -9,6 +9,8 @@ deployment entrypoints remain external.
 
 ## Workflow
 
+In the timing reports, VLM refers to the vision–language model and AE to the action expert that predicts the action sequence.
+
 | Stage | Work | Completion criteria |
 |---|---|---|
 | a: Native baseline | Inspect code and documentation, architecture, inputs/outputs, and operator shapes; freeze source, weights, environment, configuration, and inputs; establish correctness references and full-chain profiling | Reproducible native path and explicit timing boundaries |
@@ -71,15 +73,15 @@ and corresponding resources.
 
 ```text
 Use $vla-inference-optimizer at
-/path/to/private-resource to optimize D0 DexVerse.
+/workspace/InternVLA-D0/skills/vla-inference-optimizer to optimize D0 DexVerse.
 
 Repository: /workspace/InternVLA-D0
 Python: /opt/venvs/d0/bin/python
-Environment setup: /path/to/private-resource
-D0_CKPT_ROOT: /path/to/private-resource
-Checkpoint: /path/to/private-resource/
-Recorded observations: /path/to/private-resource
-Run output: /path/to/private-resource
+Environment setup: /workspace/envs/activate-d0.sh
+D0_CKPT_ROOT: /data/checkpoints/release_D0
+Checkpoint: /data/checkpoints/release_D0/dexverse/
+Recorded observations: /data/fixtures/dexverse/observations.jsonl
+Run output: /data/optimization/d0-dexverse/run-001
 Native service entrypoint: evaluation/serve_sim_policy.py DexVerse
 
 Read the repository README and native entrypoint. Check model resources, actual

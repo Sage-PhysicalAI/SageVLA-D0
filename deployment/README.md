@@ -1,7 +1,7 @@
 # SageVLA D0 Sys1+Sys0 deployment
 
 Run the shared SageVLA D0 post-training model on one Linux host. The server
-loads the model and runs the two inference lanes. The client owns robot I/O,
+runs the arm-and-hand policy (System 1, or Sys1) and the high-rate arm controller (System 0, or Sys0). The client owns robot I/O,
 state sampling and the execution clock. See the [interface contract](interface.md)
 for configuration fields and WebSocket requests, responses and timing.
 
@@ -17,8 +17,7 @@ For separated training, set `assets.sys1` and `assets.sys0` and provide the orig
 `sys1_statistics` and `sys0_statistics`. For joint training, use `assets.joint`
 with the same two statistics files, and remove the staged `assets.sys1` and
 `assets.sys0` entries from the template.
-Sys0 verifies the frozen Sys1 pairing or restores the joint state. EMA is used
-where present.
+For separately trained models, the server checks that the Sys1 checkpoint matches the one used during Sys0 training. For joint training it restores both systems from one checkpoint. It uses exponential moving average (EMA) weights when available.
 
 Run the commands below from the root of this repository.
 
@@ -36,9 +35,9 @@ cache before starting the control clock. Both commands accept `--port`. The
 client reports completed requests, accepted plans and skipped slots. On CUDA,
 the default path captures vision, Sys1 sampling, and Sys0 conditioning and
 sampling. Set `cuda_graph` to `false` to
-run the eager reference.
+run inference in standard PyTorch eager mode without CUDA Graph capture.
 
-For actual execution, supply the device serials, calibrated TCP and the correct
+For actual execution, supply the device serials, calibrated tool center point (TCP) and the correct
 camera role order, then explicitly choose `--execute`. Flexiv uses joint-position
 control by default. Set `hardware.arm_control_mode` to `cartesian-impedance` to use
 impedance. For Revo2, configure the six checkpoint hand slots, joint ranges,

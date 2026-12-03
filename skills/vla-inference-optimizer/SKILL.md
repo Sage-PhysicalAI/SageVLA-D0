@@ -7,6 +7,8 @@ description: Adapt and optimize new VLA inference models using an experience lib
 
 ## Entry and scope
 
+The profiling guides use VLM for the vision–language model and AE for the action expert that predicts the action sequence.
+
 This skill directory is also the toolkit root: it contains `src/`, `scripts/`,
 `tools/`, `docs/` and the experience library. Resolve this directory from the
 canonical path of `SKILL.md`, independently of the working directory. Resolve

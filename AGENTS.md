@@ -10,7 +10,7 @@ the documented commands from the repository root.
 | Load a checkpoint and validate deployment | [Deployment guide](deployment/README.md), [server environment](tutorials/installation.md#model-server), [client environment](tutorials/installation.md#sagevla-d0-client-environment), [interface contract](deployment/interface.md) |
 | Build a client or integrate a station | [Deployment interface contract](deployment/interface.md), [Revo2 template](deployment/configs/sagevla_d0.example.json) or [Wuji template](deployment/configs/sagevla_d0.wuji.example.json) |
 
-The branch's released 485k pretraining student initializes post-training.
+Use SageVLA-D0-Base (485,000 pretraining updates) to initialize System 1 for task-specific post-training. See the [checkpoint format expected by the training launcher](posttrain/README.md#configure-private-assets).
 Task datasets, task prompts, post-training weights, normalization statistics
 and station configuration come from the user and belong in private files.
 Preserve camera and joint slot order when passing assets between stages.
