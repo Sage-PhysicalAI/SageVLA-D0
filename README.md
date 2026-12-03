@@ -1,125 +1,212 @@
-# InternVLA-D0
+# SageVLA-D0: A Dual-System Framework for High-Frequency Interaction-Aware Dexterous Manipulation
 
-This branch contains the 98-dimensional InternVLA-D0 pretraining model and the inference code used for DexJoCo, DexVerse and Bench2Dex, plus the archived LIBERO adapter. Each benchmark uses its own action representation, statistics and checkpoint. Select the benchmark before starting its policy.
+[![SageVLA-D0 training data, dual-system policy, and real-world and simulation evaluations](assets/sagevla-d0-overview.png)](https://arxiv.org/html/2612.02556v1#S0.F1)
 
-For SageVLA D0 post-training and real-robot deployment, start with the
-[agent guide](AGENTS.md) or the [deployment guide](deployment/README.md).
+[![Paper on arXiv](https://img.shields.io/badge/Paper-arXiv-red.svg)](https://arxiv.org/abs/2612.02556)
+[![Models on Hugging Face](https://img.shields.io/badge/HuggingFace-Models-blue?logo=huggingface)](https://huggingface.co/collections/InternRobotics/sagevla-d0)
+[![License](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-lightgrey.svg)](LICENSE)
+
+## Highlights
+
+> **SageVLA-D0** pairs a vision–language–action policy that plans arm and hand movements with a faster controller that responds to contact.
+
+- **System 1 · Motion planning at 10 Hz.** Given camera images, an instruction and the observed state, the policy predicts a chunk of 50 coordinated arm and hand actions. It uses a shared 98-dimensional action layout across embodiments.
+- **System 0 · Arm refinement at 40 Hz.** Between plans, the controller uses recent end-effector poses and force–torque measurements to refine arm motion.
+
+**Simulation results.** Mean success rates for standalone System 1, evaluated over 50 episodes per task. The model cards include the per-task breakdowns from [Tables 4 and 5 of the paper](https://arxiv.org/html/2612.02556v1#S6.T4).
+
+| DexJoCo · `rand_obj` (11 tasks) | DexVerse (19 tasks) |
+| :---: | :---: |
+| **66.18%** (550 episodes) | **53.79%** (511 of 950 episodes) |
 
 ## Checkpoints
 
-The weights archive contains `pretrain/`, `dexjoco/`, `dexverse/` and `bench2dex/`. Set `D0_CKPT_ROOT` to its local directory or pass a checkpoint file explicitly. Each benchmark checkpoint contains its normalization statistics. The README alongside the weights lists pinned backbone downloads and official simulator assets.
+| Model | Intended use | Hugging Face |
+| --- | --- | :---: |
+| SageVLA-D0-Base | Initialize downstream training from the 485k-step pretrained policy. | [![Download Base](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/InternRobotics/SageVLA-D0-Base) |
+| SageVLA-D0-Dexjoco | Evaluate one policy on six single-arm and five bimanual DexJoCo tasks. | [![Download DexJoCo](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/InternRobotics/SageVLA-D0-Dexjoco) |
+| SageVLA-D0-Dexverse | Evaluate one Shadow hand policy across 19 DexVerse tasks. | [![Download DexVerse](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/InternRobotics/SageVLA-D0-Dexverse) |
 
-Each policy directory contains `model.safetensors` (student parameters and buffers), `config.json` (policy metadata) and `stats.json` (normalization keyed by embodiment). The 350k and 485k pretraining checkpoints share one table of 652 normalization groups across 27 trajectory components. Each benchmark uses the statistics shipped alongside its own weights. The Qwen processor/tokenizer and Wan dependencies are installed separately as described below.
+> [!NOTE]
+> All three checkpoints contain System 1. Use each model with the configuration and normalization statistics from its own repository. The [real-robot deployment guide](deployment/README.md) describes the additional System 0 or joint checkpoint for dual-system control.
 
-All four entry points also accept an explicit path to a trusted full training `.pt` file. To export a benchmark checkpoint, run `python d0_runtime/export_checkpoint.py checkpoint.pt new_policy_directory`. For either pretraining checkpoint, also pass `--stats "$D0_CKPT_ROOT/pretrain/485000/stats.json"` to include the published grouped statistics. Exact training continuation uses the full checkpoint.
+## Table of Contents
 
-The table lists the published defaults. To evaluate a compatible checkpoint from another training step, pass `--checkpoint /path/to/policy_directory` to `pretrain/load_student.py` or `evaluation/serve_sim_policy.py`. For DexJoCo, pass the same `--checkpoint` option after the two positional episode arguments. The reported step comes from the selected checkpoint.
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Pretraining](#pretraining)
+- [Post-training](#post-training)
+- [Simulation Evaluation](#simulation-evaluation)
+  - [DexJoCo](#dexjoco) · [DexVerse](#dexverse) · [Bench2Dex](#bench2dex)
+- [Real-Robot Deployment](#real-robot-deployment)
+- [License and Citation](#license-and-citation)
 
-| Model | Initialization → saved step | Path below the prefix | Model input and output |
-|---|---|---|---|
-| Pretrain | PT v6, 485k | `pretrain/485000/` | Text state, 98D student, 951 entries. Last complete save before the voluntary pause. |
-| Pretrain | PT v4, 350k | `pretrain/350000/` | Text state. Initialization used by the DexJoCo and LIBERO branches. |
-| DexJoCo | 350k → 200k | `dexjoco/` | Continuous state, trained projection, 953 entries. One checkpoint for single and dual arms. |
-| DexVerse | 200k → 60k | `dexverse/` | Shared 19-task text-state policy. Shadow wrist and finger commands. |
-| Bench2Dex | 200k or 310k → 10k | `bench2dex/taskNN/` | 26 single-task policies with robot-specific joint maps. Tasks 26 and 32 use 200k. The remaining 24 use 310k. |
+---
 
-The Bench2Dex [task index](evaluation/Bench2Dex/tasks.json) maps each task to its checkpoint, policy and official dataset directory name.
+## Installation
 
-## Inference environment
+The policy environment uses **Python 3.11**, **CUDA 12.8** and **PyTorch 2.10.0** on Linux with a BF16-capable NVIDIA GPU. Run the following commands in Bash.
 
-Use Linux with a CUDA GPU supporting BF16. The reference policy environment uses PyTorch 2.10.0, torchvision 0.25.0 and Transformers 5.2.0. In a dedicated Python 3.11 policy environment, install CUDA 12.8 PyTorch as described in [the installation guide](tutorials/installation.md). Use the upstream Transformers 5.2.0 Qwen module. The D0 adapters handle the prefix cache inside the policy. Skip the A1.5 Transformers replacement step in the stock installation guide. Install each simulator in its own environment using its official instructions. DexJoCo uses MuJoCo with EGL. DexVerse and Bench2Dex use Isaac Sim with an RTX renderer.
+### Inference Environment
 
 ```bash
+git clone --branch release_D0 https://github.com/Sage-PhysicalAI/SageVLA-D0.git SageVLA-D0
+cd SageVLA-D0
+conda create -y -n d0-policy python=3.11
+conda activate d0-policy
+conda install -y -c conda-forge ffmpeg
+python -m pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -e '.[benchmarks]'
 python -m pip install flash-attn==2.8.3 flash-linear-attention==0.5.0 causal-conv1d==1.6.1 --no-build-isolation
 export D0_POLICY_PYTHON="$(command -v python)"
-export D0_CKPT_ROOT=/path/to/release_D0
-export INTERNVLA_QWEN_PATH=/path/to/Qwen3.5-2B
-export D0_WAN_PATH=/path/to/Wan2.2-TI2V-5B
 ```
 
-The pretraining loader also reads the official A1.5-base weights during construction. Download the pinned file and set its directory before calling `pretrain/load_student.py`:
+Use the Qwen implementation shipped with Transformers 5.2.0 in this environment. The Transformers replacement step in the stock A1.5 tutorial applies only to A1.5.
+
+---
+
+## Quick Start
+
+Load the pretrained Base on one GPU. A simulator is only required for [closed-loop evaluation](#simulation-evaluation).
+
+### Download the Weights
+
+Choose a local model directory and run the following in the same shell. The three D0 files are the student weights, policy configuration and normalization statistics. The Base loader also uses the original InternVLA-A1.5 weights during model construction.
 
 ```bash
-export D0_A15_BASE="$HOME/models/InternVLA-A1.5-base"
-mkdir -p "$D0_A15_BASE"
-curl -fL --retry 3 'https://huggingface.co/InternRobotics/InternVLA-A1.5-base/resolve/0b7de07193fe1ea67e2e7bdf12d095ffcf5bf865/model.safetensors' -o "$D0_A15_BASE/model.safetensors"
+export D0_ASSET_ROOT="$HOME/models/SageVLA-D0"
+export D0_CKPT_ROOT="$D0_ASSET_ROOT/checkpoints"
+export INTERNVLA_QWEN_PATH="$D0_ASSET_ROOT/Qwen3.5-2B"
+export D0_WAN_PATH="$D0_ASSET_ROOT/Wan2.2-TI2V-5B"
+export D0_A15_BASE="$D0_ASSET_ROOT/InternVLA-A1.5-base"
+
+hf download InternRobotics/SageVLA-D0-Base model.safetensors config.json stats.json \
+  --local-dir "$D0_CKPT_ROOT/pretrain/485000"
+hf download InternRobotics/InternVLA-A1.5-base model.safetensors \
+  --revision 0b7de07193fe1ea67e2e7bdf12d095ffcf5bf865 --local-dir "$D0_A15_BASE"
 ```
+
+<details>
+<summary>Download the shared Qwen processor and backbone files and the Wan weights (required once, 27.39 GB)</summary>
+
+Base, DexJoCo and DexVerse use the same Qwen and Wan directories. These commands download the files from the pinned ModelScope revisions.
+
+```bash
+qwen_url='https://modelscope.cn/Qwen/Qwen3.5-2B/resolve/a134f7aed769e9f4ad1e2a10ee1d5ebc62c3d67c'
+wan_url='https://modelscope.cn/Wan-AI/Wan2.2-TI2V-5B/resolve/31446ec137fae50c444fcca852c06e218b5dedf3'
+
+(
+  set -e
+  mkdir -p "$INTERNVLA_QWEN_PATH" "$D0_WAN_PATH"
+  for file in config.json model.safetensors.index.json \
+      model.safetensors-00001-of-00001.safetensors \
+      preprocessor_config.json video_preprocessor_config.json chat_template.jinja \
+      tokenizer.json tokenizer_config.json vocab.json merges.txt; do
+    curl -fL --retry 3 "$qwen_url/$file" -o "$INTERNVLA_QWEN_PATH/$file"
+  done
+  for file in config.json diffusion_pytorch_model.safetensors.index.json \
+      diffusion_pytorch_model-00001-of-00003.safetensors \
+      diffusion_pytorch_model-00002-of-00003.safetensors \
+      diffusion_pytorch_model-00003-of-00003.safetensors Wan2.2_VAE.pth; do
+    curl -fL --retry 3 "$wan_url/$file" -o "$D0_WAN_PATH/$file"
+  done
+)
+```
+
+</details>
+
+### Load Base
+
+```bash
+CUDA_VISIBLE_DEVICES=0 "$D0_POLICY_PYTHON" pretrain/load_student.py \
+  --checkpoint "$D0_CKPT_ROOT/pretrain/485000"
+```
+
+On success the final JSON line includes `"passed": true`, `"step": 485000` and `"tokenize_state": true`. This checks that the saved tensors load into the text-state policy. To train on your own data, continue with [post-training](#post-training).
+
+---
 
 ## Pretraining
 
-`pretrain/fullpool-v210-resume-v6/` contains the deployed training loop, sampler, checkpoint writer, source-service reader and text-state model constructor. The sampler uses 85% trajectory and 15% M1 inputs. The checkpoint predates the randomized abs/delta candidate. The training loop requires the original data, adapters and eight-node runtime. See [training inputs and paths](pretrain/README.md) for the files supplied by the operator. The following command constructs the actual model on one GPU, loads the complete 485k student and checks every saved tensor against the loaded value:
+The original System 1 recipe mixes manipulation trajectories (85%) with vision–language examples (15%). Re-running it requires the prepared data, dataset adapters, source manifests and distributed runtime described in the [pretraining guide](pretrain/README.md). For downstream adaptation, start directly from the released Base. Its `stats.json` groups normalization statistics by source and embodiment.
 
-```bash
-"$D0_POLICY_PYTHON" -B pretrain/load_student.py
-```
+---
 
 ## Post-training
 
-Start with [SageVLA D0 post-training](posttrain/README.md), the shared entry point
-for users and agents running staged Sys1 and Sys0 training or joint Full/KI training.
-To inspect the pretraining statistics, select the group used by the trajectory adapter. For example, `HRhuman/allegro` identifies the HRhuman Allegro hand profile. The sample mask determines the active slots. Groups with an `eef_scale_policy` also specify a scale floor for end-effector coordinates.
+To train on your own trajectories, start with [data preparation](posttrain/data-format.md) and the [post-training guide](posttrain/README.md). The guide covers training System 1 from Base, fitting System 0 with System 1 frozen, and joint training. It includes Revo2 and Wuji configuration templates and single-rank checks for the data and weights.
 
-```python
-import json
-import os
-from pathlib import Path
+---
 
-table = json.loads((Path(os.environ["D0_CKPT_ROOT"]) / "pretrain/485000/stats.json").read_text())
-group = table["HRhuman/allegro"]
-state_stats, action_stats = group["observation.state"], group["action"]
-```
+## Simulation Evaluation
 
-## DexJoCo
+Start from the policy environment and shared backbones above. Each benchmark uses its own simulator environment, policy checkpoint and statistics. Run commands from the D0 repository root and choose a fresh output directory for each run.
 
-Set `DEXJOCO_ROOT` to the official checkout containing the `dexjoco/` simulator package and the OpenPI client. In the simulator environment, set its Python interpreter and run either example from the D0 checkout:
+### DexJoCo
+
+Download the DexJoCo policy, then install the [official MuJoCo simulator and OpenPI client](https://github.com/brave-eai/dexjoco/tree/8d23b0fab23b17a58c4b55f3942e17013aaf8267). The simulator uses EGL for rendering.
 
 ```bash
+hf download InternRobotics/SageVLA-D0-Dexjoco model.safetensors config.json stats.json \
+  --local-dir "$D0_CKPT_ROOT/dexjoco"
+export DEXJOCO_ROOT="$HOME/benchmarks/dexjoco"
+git clone https://github.com/brave-eai/dexjoco.git "$DEXJOCO_ROOT"
+git -C "$DEXJOCO_ROOT" checkout 8d23b0fab23b17a58c4b55f3942e17013aaf8267
+(cd "$DEXJOCO_ROOT" && conda env create -f environment-dexjoco.yaml)
+conda activate dexjoco
 export D0_SIM_PYTHON="$(command -v python)"
-export DEXJOCO_ROOT=/path/to/dexjoco
+
 bash evaluation/DexJoCo98/run_episode.sh pick_bucket "$PWD/bucket-result"
 bash evaluation/DexJoCo98/run_episode.sh bimanual_hanoi "$PWD/hanoi-result"
 ```
 
-Each command requires a new output directory. The default is one episode. Use `--episodes 50` for the paper’s per-task sample size. It starts a local policy, loads all 953 student entries, performs two warmups, resets the policy seed and runs one real `rand_obj` episode with seed 0. The FM policy makes 10 denoising steps and predicts 50×98 actions. The adapter returns 50×22 for the single arm or 50×44 for the dual arm. The asynchronous evaluator uses horizon 30 and replans when fewer than 24 actions remain. `episode/EVALUATION_CONTRACT.json` records the checked server identity, environment outcome and camera videos. A completed episode can have either outcome.
+The examples run one single-arm and one bimanual episode. Each writes `episode/EVALUATION_CONTRACT.json` under its output directory. For the paper protocol, run all 11 tasks with `--episodes 50` per task.
 
-## DexVerse and Bench2Dex
+### DexVerse
 
-Launch the policy and the Isaac Sim 5.1 client in separate processes. The simulator connects to the policy on localhost. When running on two machines, forward the selected port. Run the appropriate server in the policy environment:
+The [official DexVerse checkout](https://github.com/ycyao216/DexVerse/tree/17c03896047364f2d7c62f95008bd7039b26598e) supplies the simulator. Install it with Isaac Sim 5.1 and an RTX renderer, and obtain the Shadow robot, task scenes, meshes and textures from the [official assets](https://huggingface.co/datasets/dexverse/DexVerse_release).
+
+In the **policy terminal**, activate `d0-policy` and use the model paths from the quick start:
 
 ```bash
-"$D0_POLICY_PYTHON" evaluation/serve_sim_policy.py DexVerse --output /tmp/new-dexverse-server
-# Or, for a Bench2Dex task:
-"$D0_POLICY_PYTHON" evaluation/serve_sim_policy.py Bench2Dex --task-id 44 --output /tmp/new-bench44-server
+hf download InternRobotics/SageVLA-D0-Dexverse model.safetensors config.json stats.json \
+  --local-dir "$D0_CKPT_ROOT/dexverse"
+python evaluation/serve_sim_policy.py DexVerse --output "$PWD/dexverse-server"
 ```
 
-Use one server at a time per port. Both predict 50 steps and return 10 steps per observation. For DexVerse set `DEXVERSE_REPO` to the installed [DexVerse develop checkout](https://github.com/ycyao216/DexVerse/tree/17c03896047364f2d7c62f95008bd7039b26598e) with the Shadow robot, scenes, meshes and textures. With its Isaac Python active:
+Once the server is ready, run one episode in a **second terminal** from the D0 repository root with the Isaac environment active. Set `DEXVERSE_REPO` to the installed DexVerse checkout.
 
 ```bash
 export PYTHONPATH="$DEXVERSE_REPO/source/dexverse:$DEXVERSE_REPO/scripts/demo_tools${PYTHONPATH:+:$PYTHONPATH}"
 python evaluation/DexVerse/eval_task_v2.py --task Dexverse-BimanualLiftCarton-v0 \
-    --start-episode 0 --episodes 1 --port 19020 --device cuda:0 --headless --output /tmp/dexverse-episode
+  --start-episode 0 --episodes 1 --port 19020 --device cuda:0 --headless \
+  --output "$PWD/dexverse-episode"
 ```
 
-For Bench2Dex install the [native simulator and dataset](https://github.com/Bench2Dex/Bench2Dex/tree/fc9fc3da6719d5a09d2d306dcc80144cba2cc629) and set `BENCH2DEX_ROOT` to the checkout containing `run_policy.py`. The released scene must match the installed one. Download the task's official teleopdata replay files and point `--dataset-root` at the directory containing the named task folders. Use the Isaac Python environment and select one visible GPU. For example:
+### Bench2Dex
 
-```bash
-export CUDA_VISIBLE_DEVICES=0
-python evaluation/Bench2Dex/run_episode.py --task-id 44 --generalization-profile none --port 19020 \
-    --dataset-root /path/to/teleopdata/dataset --output /tmp/new-bench44-episode
+The [Bench2Dex adapter](evaluation/Bench2Dex/) supports 26 task-specific policies. Their weights are outside the three-model Hugging Face collection. Users who already have a compatible checkpoint can select the matching [task ID](evaluation/Bench2Dex/tasks.json) and install the [official simulator and replay data](https://github.com/Bench2Dex/Bench2Dex/tree/fc9fc3da6719d5a09d2d306dcc80144cba2cc629).
+
+---
+
+## Real-Robot Deployment
+
+The [deployment guide](deployment/README.md) runs a policy server and a robot client for Flexiv setups. Supply the paired System 1 and System 0 checkpoints or a joint checkpoint, the corresponding normalization statistics, and the calibration for your station. Start with the guide’s mock-client example to check timing before connecting hardware. The [interface specification](deployment/interface.md) documents camera order, state slots and control timing.
+
+---
+
+## License and Citation
+
+The code and the three SageVLA-D0 checkpoints are released under [CC BY-NC-SA 4.0](LICENSE). If you use SageVLA-D0 in your research, please cite the [technical report](https://arxiv.org/abs/2612.02556).
+
+```bibtex
+@misc{zhu2026sagevlad0dualsystemframeworkhighfrequency,
+      title={SageVLA-D0: A Dual-System Framework for High-Frequency Interaction-Aware Dexterous Manipulation},
+      author={Yangkun Zhu and Yifan Zhu and Chengyu Lin and Jiaqi Quan and Zilong Xie and Wensi Huang and Yang Li and Minghao Liu and Jinda Du and Xingyu Ji and Yao Mu and Tutian Tang and Haoxiang Ma and Junhao Cai and Dong Wei and Jianwei Niu and Xiaoxu Xu and Yuan Xie and Fengming Shi and Wenqiang Xu and Xueyue Zhu and Yifu Yuan and Ce Hao and Jinhui Ye and Shiquan Wang and Cewu Lu and Qiaojun Yu and Weinan Zhang},
+      year={2026},
+      eprint={2612.02556},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2612.02556},
+}
 ```
-
-On hosts where the Isaac renderer index differs from the visible CUDA ordinal, set `BENCH_PHYSICAL_GPU` to the renderer index. The client selects the task's native dimension, four-camera observations, original episode budget and seed. The channels are `none`, `cov_only`, `inv_only` and `inv_cov`. The first three use frozen anchors. The task servers preserve their original checkpoint bindings and inference configurations, including the distinct constructors used for the two 310k evaluation batches.
-
-## LIBERO
-
-For the archived LIBERO policy, set `D0_LIBERO_CHECKPOINT` to the local path of the restored 200k `checkpoint.pt`. The release includes the native policy loader, suite normalization, RGB observation encoder, live-pose action decoder and reference vector protocol. For a one-step native smoke, activate the LIBERO simulator environment and supply the task's official BDDL, initialization file and instruction. The smoke uses held-out initial state 20 and the same five settling steps as the frozen evaluation:
-
-```bash
-export D0_LIBERO_CHECKPOINT=/path/to/libero/checkpoint.pt
-export PYTHONPATH="$PWD/evaluation/LIBERO-D0/policy:$PWD/src:$PWD/d0_runtime:$LIBERO_ROOT"
-python -m libero98.smoke --suite libero_spatial --bddl "$BDDL" \
-    --init-states "$INIT_STATES" --instruction "$INSTRUCTION"
-```
-
-The native LIBERO environment requires robosuite, simulator assets and its configuration.
