@@ -162,7 +162,11 @@ def _build(config, stage, mode, dataset, device):
             device
         )
         if initial := assets.get("sys0_initial"):
-            sagevla_d0.load_initial_state(checkpoint.read_payload(initial)["model"])
+            payload = checkpoint.read_payload(initial)
+            if payload.get("format") == "sagevla-d0-sys0-pretrain-ema-v1":
+                if payload["statistics_sha256"] != dataset.identity["sys0_statistics"]:
+                    raise ValueError("Sys0 initialization requires its full pose and wrench statistics")
+            sagevla_d0.load_initial_state(payload["model"])
         else:
             sagevla_d0.initialize_expert(sys1.state_dict())
     return TrainingSystem(sys1, sagevla_d0, stage, mode), source, step

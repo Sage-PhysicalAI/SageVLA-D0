@@ -121,6 +121,12 @@ class PreparedDataset(Dataset):
             or stats["provenance"]["mapping"] != SYS0_NORMALIZATION
         ):
             raise ValueError("Sys0 quantiles were not fitted on this grouped index")
+        if inherited := config.get("pretrained_sys0_statistics"):
+            self.identity["task_sys0_statistics"] = digest(stats_path)
+            stats_path = Path(inherited)
+            stats = load_json(stats_path)
+            if stats.get("format") != "sagevla-d0-sys0-pretrain-quantiles-v1":
+                raise ValueError("Unknown pretrained Sys0 normalization format")
         self.sys0_stats = Quantiles(stats, 13)
         self.identity.update(joint_index=joint_hash, sys0_statistics=digest(stats_path))
         self.anchors = joint["groups"]

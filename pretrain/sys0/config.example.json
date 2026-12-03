@@ -1,0 +1,13 @@
+{
+  "qwen": "/path/to/qwen",
+  "vla_checkpoint": "/path/to/student/485000/checkpoint.pt",
+  "ae_checkpoint": "/path/to/expert/200000/checkpoint.pt",
+  "prepared": "/path/to/three-source/prepared",
+  "statistics": "/path/to/sys0-pretraining/statistics.json",
+  "seed": 42,
+  "steps": 200000,
+  "batch_per_gpu": 6,
+  "microbatch": 6,
+  "workers": 2,
+  "save_every": 5000
+}

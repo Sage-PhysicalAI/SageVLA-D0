@@ -129,13 +129,18 @@ class SageVLAD0Sys0(nn.Module):
 
         return predict
 
-    def forward(self, target: Tensor, context: TextContext, metadata: Tensor) -> Tensor:
+    def flow_losses(self, target: Tensor, context: TextContext, metadata: Tensor):
         source = 0.5 * torch.randn_like(target)
         tau = torch.rand(len(target), device=target.device, dtype=target.dtype)
         time = tau[:, None, None]
         x = (1 - time) * target + time * source
         error = (self.velocity(x, tau, context, metadata).float() - (source - target).float()).square()
-        return error[..., :7].mean() + 0.3 * error[..., 7:].mean()
+        return error[..., :7].mean(), error[..., 7:].mean()
+
+    def forward(self, target: Tensor, context: TextContext, metadata: Tensor, *, return_components=False):
+        pose, wrench = self.flow_losses(target, context, metadata)
+        loss = pose + 0.3 * wrench
+        return (loss, pose, wrench) if return_components else loss
 
     def sample(self, noise: Tensor, context: TextContext, metadata: Tensor, *, check=None) -> Tensor:
         predict = self.velocity if check is None else self._sampling_velocity(context, metadata, check)
@@ -172,12 +177,16 @@ class SageVLAD0(nn.Module):
         observation_pose: Tensor,
         reference_pose: Tensor,
         age: Tensor,
-    ) -> Tensor:
+        *,
+        return_components: bool = False,
+    ):
         if history.shape[1:] != (4, 50, 13) or target.shape != history.shape:
             raise ValueError("SageVLA D0 requires four groups of 50 pose7+wrench6 points")
         if meta.shape != (*history.shape[:2], 8) or age.shape != history.shape[:2]:
             raise ValueError("SageVLA D0 requires one eight-feature metadata token per decision")
         context = self.condition(actions, cache, history[..., 7:], observation_pose, reference_pose, age)
+        if return_components:
+            return self.sys0(target.flatten(0, 1), context, meta.flatten(0, 1), return_components=True)
         return self.sys0(target.flatten(0, 1), context, meta.flatten(0, 1))
 
     def condition(self, actions, cache, wrench, observation_pose, reference_pose, age, *, check=require):

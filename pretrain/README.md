@@ -25,10 +25,14 @@ The [training loop](training/train.py) uses the [trajectory sampler](trajectory_
 | `D0_HRDEX_ROOT` | Original HRDexDB calibration source tree |
 | `D0_M1_RECORD_ROOT` | Original record mount used only by the legacy mounted reader. The GPFS reader opens the packs directly. |
 
-For existing installations, set `D0_PRETRAIN_LAYOUT` to a local JSON file to use the directories already on disk. Its optional `paths` object maps the relative names above to existing paths. For example, `{"paths": {"vision_language/packs": "/path/to/private-resource"}}` selects the existing pack directory. When using archived training recipes, the optional `identifiers` object maps descriptive identifiers to the exact values recorded by the producing run. All workers must use the same layout.
+For existing installations, set `D0_PRETRAIN_LAYOUT` to a local JSON file to use the directories already on disk. Its optional `paths` object maps the relative names above to existing paths. For example, `{"paths": {"vision_language/packs": "/data/vqa/packed_records"}}` selects the existing pack directory. When using archived training recipes, the optional `identifiers` object maps descriptive identifiers to the exact values recorded by the producing run. All workers must use the same layout.
 
 ### Resuming an interrupted pretraining run
 
 To resume a run, keep the repository’s pretraining directory layout and place that run’s recipe and recovery files alongside [train.py](training/train.py). The training checkpoint restores the saved optimizer state. The recovery files record which inputs the data loader had already issued after that checkpoint, so training can continue without replaying them.
 
 The recovery code expects four files from the interrupted run: `RESUME_BINDING.json`, `FRONTIER_CAPTURE.json`, `ISSUED_FRONTIER.json` and `START_STATE.json`. These files are only needed to resume pretraining. To use the released Base weights, follow [Load Base](../README.md#load-base).
+
+## Training System 0
+
+The [position-force pretraining recipe](sys0/README.md) uses the same 13-channel Sys0 model as the post-training and deployment stages. It includes the three-source sampler, online frozen System 1 guidance, and a single-GPU check of the exported post-training initialization.

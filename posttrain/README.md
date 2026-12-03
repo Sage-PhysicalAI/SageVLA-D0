@@ -66,6 +66,7 @@ episode format. For LeRobot v3 with 20-dimensional radian hand observations, use
 | `assets.pretrain_sys1` | Path to the PyTorch file containing SageVLA-D0-Base weights for `sys1` and `joint`. |
 | `assets.trained_sys1` | Saved Sys1 weights used by the separate `sys0` stage. Use this same Sys1 checkpoint when deploying the resulting Sys0 controller. |
 | `assets.sys0_initial` | Optional Sys0 checkpoint with a compatible `model` state and the same pose quantiles. Used by `sys0` and `joint`. |
+| `data.pretrained_sys0_statistics` | For an EMA export from [Sys0 pretraining](../pretrain/sys0/README.md), supply its fitted 13-channel statistics here. Keep the task-specific index and statistics in `data.sys0_statistics` for source validation. The checkpoint records the hash of the normalization actually used. |
 | `data` | All stages need `root`, three ordered `cameras`, `sys1_index` and `sys1_statistics`. Native LeRobot v3 also needs `native_index`. The `sys0` and `joint` stages additionally need `joint_index` and `sys0_statistics`. See the [data contract](data-format.md). |
 | `training.<stage>` | Stage-specific overrides for `sys1`, `sys0` or `joint`. Batch size is per GPU. `accumulation` is the number of microbatches per optimizer update. |
 
