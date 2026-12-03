@@ -1,4 +1,5 @@
 """Explicit source0 tensors for lifecycle tests; never selected by training."""
+from lerobot.datasets.pretraining_layout import identifier
 import torch
 
 def sample(m1=False):
@@ -17,7 +18,7 @@ def sample(m1=False):
         'trajectory_sequence_audit':dict(protected_prefix_complete=True,synthetic_eos=False,kept_tokens=n,
             truncated=False,full_tokens=n,full_fast_tokens=0,kept_fast_tokens=0),
         'state_text_audit':dict(full_state_visible=True,state_dimensions=98),
-        'm1_sequence_audit':dict(policy='h-native-m1-224-650-v1',supervised_tokens=0,
+        'm1_sequence_audit':dict(policy=identifier("vision-language-224px-650-tokens"),supervised_tokens=0,
             truncated=False,zero_label_due_to_truncation=True,full_tokens=n)}
     if not m1:result['observation.video_frames']=torch.zeros(5,3,224,224)
     return result

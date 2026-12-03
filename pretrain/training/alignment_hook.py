@@ -1,4 +1,6 @@
 """Compose existing transport/atomic hooks with private aligned input injection."""
+from lerobot.datasets.pretraining_layout import asset_name
+import ast
 import os
 
 from pathlib import Path
@@ -18,11 +20,20 @@ def physical_topology(env, worker):
     return rank, local, root, ram
 
 Q = Path(os.environ["D0_TRAIN_QC_ROOT"])
-path = Q / "phase-production-composition-v3/hook.py"
+path = Q / asset_name("worker_hooks/hook.py")
 source = path.read_text()
-atomic_seam = "atomic = module('formal_atomic_phase_v1', Q / 'phase-publication-atomic-v1/atomic_volatile.py')"
-assert source.count(atomic_seam) == 1
-source = source.replace(atomic_seam, 'import phase_initialization as atomic')
+# Replace the external hook's atomic module import by its assignment target.
+atomic_imports = [
+    statement for statement in ast.parse(source).body
+    if isinstance(statement, ast.Assign) and len(statement.targets) == 1
+    and isinstance(statement.targets[0], ast.Name) and statement.targets[0].id == "atomic"
+    and isinstance(statement.value, ast.Call) and isinstance(statement.value.func, ast.Name)
+    and statement.value.func.id == "module"
+]
+atomic_import, = atomic_imports
+lines = source.splitlines(keepends=True)
+lines[atomic_import.lineno - 1:atomic_import.end_lineno] = ["import phase_initialization as atomic\n"]
+source = "".join(lines)
 needle = "exec(compile(source, '<formal-hook-private-atomic-phase>', 'exec'))"
 assert source.count(needle) == 1
 replacement = """assert source.count('condition_view=ConditionedInputView') == 1

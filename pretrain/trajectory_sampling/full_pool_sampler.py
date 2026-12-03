@@ -3,6 +3,7 @@
 No source IO, payload loading, global deduplication, or historical RNG replay.
 The same 256 global descriptors are partitioned into 64 disjoint batches of 4.
 """
+from lerobot.datasets.pretraining_layout import identifier
 
 from bisect import bisect_right
 import copy
@@ -19,7 +20,7 @@ SPEC = importlib.util.spec_from_file_location(
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
 
-VERSION = "full-pool-family-sqrt-v203-resume200k-v1"
+VERSION = identifier("initial-family-sqrt")
 OLD_COUNTS = dict(
     aria=9305310,
     mecka=86267750,
@@ -190,8 +191,8 @@ class FullPoolTrajectory:
 
 def migrate_frontier(frontier, components, *, optimizer_step=200000):
     if components != catalog(GR_COUNTS):
-        raise ValueError("approved v203 components required")
-    if optimizer_step != 200000 or frontier["version"] != "m1-elastic-logical64x4-v1":
+        raise ValueError("initial trajectory components required")
+    if optimizer_step != 200000 or frontier["version"] != identifier("mixed-64x4"):
         raise ValueError("exact accepted predecessor required")
     if frontier["route_origin"] != 39105 or frontier["step"] < 39105 + optimizer_step:
         raise ValueError("authentic issued frontier required")
@@ -213,7 +214,7 @@ def migrate_frontier(frontier, components, *, optimizer_step=200000):
 def continue_frontier(frontier, *, optimizer_step, source_route_origin=44633):
     """Keep all real full-pool RNG/counters; only rebase optimizer mapping."""
     if (
-        frontier["version"] != "m1-fullpool-v203-logical64x4-v1"
+        frontier["version"] != identifier("mixed-initial-families-64x4")
         or frontier["route_origin"] != source_route_origin
         or type(optimizer_step) is not int or not 200000<=optimizer_step<600000 or optimizer_step%5000
         or frontier["step"] < source_route_origin+optimizer_step
@@ -227,7 +228,7 @@ def continue_frontier(frontier, *, optimizer_step, source_route_origin=44633):
 
 
 class FullPoolRouter(BASE.ProductionSampler):
-    VERSION = "m1-fullpool-v203-logical64x4-v1"
+    VERSION = identifier("mixed-initial-families-64x4")
 
     @classmethod
     def restore(cls, state, trajectory):

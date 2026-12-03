@@ -5,7 +5,7 @@ import json
 import numpy as np
 import torch
 from .native_eval_load import CHECKPOINT, QWEN, WAN, SUITES, load_final_student
-from .native_eval_bridge_v2 import NativeChunkPolicy
+from .settled_observation_bridge import NativeChunkPolicy
 
 def smoke(task, policy, statistics, device):
     from libero.libero.envs import OffScreenRenderEnv

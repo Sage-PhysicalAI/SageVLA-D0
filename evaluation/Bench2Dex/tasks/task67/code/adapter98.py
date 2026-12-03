@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from profile98 import Profile98
-PROFILE=json.loads(Path(__file__).with_name('revo2_profile_v1.json').read_text())
+PROFILE=json.loads(Path(__file__).with_name('revo2_profile.json').read_text())
 ROBOT=PROFILE['robot_key']
 def canonical_mapping():return {r['name']:(r['slot'],r['active']) for r in PROFILE['joints']}
 class Native98(Profile98):

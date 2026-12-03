@@ -1,4 +1,5 @@
 """New isolated full-base/strict-teacher constructor with native state text."""
+from lerobot.datasets.pretraining_layout import identifier
 
 import importlib.util
 import inspect
@@ -68,5 +69,5 @@ def build(stage, *, single_gpu_evaluation=False):
     assert expert.action_expert.gradient_checkpointing is False
     report["gradient_checkpointing"] = False
     report["max_prompt_length"] = 1536
-    report["alignment_version"] = "a15-aligned98-ce-workspace-v1"
+    report["alignment_version"] = identifier("aligned-state-action-cross-entropy")
     return policy, report

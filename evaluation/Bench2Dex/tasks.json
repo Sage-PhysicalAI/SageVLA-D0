@@ -6,8 +6,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task03",
-    "server": "tasks/task03/code/serve98_310k_v1.py",
-    "vendor": "vendor_310k_early",
+    "server": "tasks/task03/code/serve_policy.py",
+    "vendor": "text_policy_reduced_vqa",
     "native_state_dim": 34
   },
   {
@@ -17,8 +17,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task06",
-    "server": "tasks/task06/code/serve98_310k_v1.py",
-    "vendor": "vendor_310k_early",
+    "server": "tasks/task06/code/serve_policy.py",
+    "vendor": "text_policy_reduced_vqa",
     "native_state_dim": 36
   },
   {
@@ -28,8 +28,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task07",
-    "server": "tasks/task07/code/serve98_310k_v1.py",
-    "vendor": "vendor_310k_early",
+    "server": "tasks/task07/code/serve_policy.py",
+    "vendor": "text_policy_reduced_vqa",
     "native_state_dim": 48
   },
   {
@@ -39,8 +39,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task08",
-    "server": "tasks/task08/code/serve98_310k_v1.py",
-    "vendor": "vendor_310k_early",
+    "server": "tasks/task08/code/serve_policy.py",
+    "vendor": "text_policy_reduced_vqa",
     "native_state_dim": 52
   },
   {
@@ -50,8 +50,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task09",
-    "server": "tasks/task09/code/serve98_310k_v1.py",
-    "vendor": "vendor_310k_early",
+    "server": "tasks/task09/code/serve_policy.py",
+    "vendor": "text_policy_reduced_vqa",
     "native_state_dim": 46
   },
   {
@@ -61,8 +61,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task12",
-    "server": "tasks/task12/code/serve98_310k_v1.py",
-    "vendor": "vendor_310k_early",
+    "server": "tasks/task12/code/serve_policy.py",
+    "vendor": "text_policy_reduced_vqa",
     "native_state_dim": 36
   },
   {
@@ -72,8 +72,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task21",
-    "server": "tasks/task21/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task21/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 52
   },
   {
@@ -83,8 +83,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task22",
-    "server": "tasks/task22/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task22/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 48
   },
   {
@@ -94,8 +94,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task24",
-    "server": "tasks/task24/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task24/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 34
   },
   {
@@ -105,8 +105,8 @@
     "pretrain_step": 200000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task26",
-    "server": "tasks/task26/code/serve98_transport_v2.py",
-    "vendor": "vendor_200k",
+    "server": "tasks/task26/code/serve_policy.py",
+    "vendor": "shared_text_policy",
     "native_state_dim": 58
   },
   {
@@ -116,8 +116,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task27",
-    "server": "tasks/task27/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task27/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 52
   },
   {
@@ -127,8 +127,8 @@
     "pretrain_step": 200000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task32",
-    "server": "tasks/task32/code/serve98_transport_v2.py",
-    "vendor": "vendor_200k",
+    "server": "tasks/task32/code/serve_policy.py",
+    "vendor": "shared_text_policy",
     "native_state_dim": 58
   },
   {
@@ -138,8 +138,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task34",
-    "server": "tasks/task34/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task34/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 48
   },
   {
@@ -149,8 +149,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task42",
-    "server": "tasks/task42/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task42/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 36
   },
   {
@@ -160,8 +160,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task43",
-    "server": "tasks/task43/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task43/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 60
   },
   {
@@ -171,8 +171,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task44",
-    "server": "tasks/task44/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task44/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 52
   },
   {
@@ -182,8 +182,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task51",
-    "server": "tasks/task51/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task51/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 46
   },
   {
@@ -193,8 +193,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task60",
-    "server": "tasks/task60/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task60/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 48
   },
   {
@@ -204,8 +204,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task61",
-    "server": "tasks/task61/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task61/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 48
   },
   {
@@ -215,8 +215,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task62",
-    "server": "tasks/task62/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task62/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 46
   },
   {
@@ -226,8 +226,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task64",
-    "server": "tasks/task64/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task64/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 46
   },
   {
@@ -237,8 +237,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task67",
-    "server": "tasks/task67/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task67/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 34
   },
   {
@@ -248,8 +248,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task73",
-    "server": "tasks/task73/code/serve98_310k_v1.py",
-    "vendor": "vendor_310k_early",
+    "server": "tasks/task73/code/serve_policy.py",
+    "vendor": "text_policy_reduced_vqa",
     "native_state_dim": 58
   },
   {
@@ -259,8 +259,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task76",
-    "server": "tasks/task76/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task76/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 60
   },
   {
@@ -270,8 +270,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task79",
-    "server": "tasks/task79/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task79/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 34
   },
   {
@@ -281,8 +281,8 @@
     "pretrain_step": 310000,
     "posttrain_step": 10000,
     "checkpoint": "bench2dex/task80",
-    "server": "tasks/task80/code/serve_joint60k.py",
-    "vendor": "vendor_310k_completion",
+    "server": "tasks/task80/code/serve_policy.py",
+    "vendor": "text_policy_full_vqa",
     "native_state_dim": 52
   }
 ]

@@ -3,6 +3,7 @@
 No dataset enumeration, hash, source edits, geometry changes or guard bypass.
 The frozen reader continues to verify numeric/media paths and camera values.
 """
+from lerobot.datasets.pretraining_layout import asset_name, identifier
 
 import copy
 import os
@@ -86,7 +87,7 @@ def package(reader, destination):
         total += len(raw)
     result = dict(
         passed=True,
-        version="hr-calibration-gpfs-exact-v1",
+        version=identifier("hrdex-calibrated-frame"),
         time=time.time(),
         files=len(records),
         bytes=total,
@@ -101,13 +102,13 @@ def package(reader, destination):
     return result
 
 
-def bind(reader, directory=Path(os.environ["D0_TRAIN_DATA_ROOT"]) / "fullpool-v203-resume-v2/calibration"):
+def bind(reader, directory=Path(os.environ["D0_TRAIN_DATA_ROOT"]) / asset_name("calibration/hrdex")):
     directory = Path(directory)
     manifest = directory / "MANIFEST.json"
     if manifest.stat().st_size > 32 * 2**20:
         raise ValueError("calibration manifest bound")
     bundle = json.loads(manifest.read_text())
-    if not bundle["passed"] or bundle["version"] != "hr-calibration-gpfs-exact-v1":
+    if not bundle["passed"] or bundle["version"] != identifier("hrdex-calibrated-frame"):
         raise ValueError("calibration package identity")
     expected = {p for p in reader.manifest["source_guards"] if "/cam_param/" in p}
     if expected != set(bundle["records"]) or len(expected) != 864:
@@ -155,9 +156,10 @@ if __name__ == "__main__":
     assert os.environ.get("CUDA_VISIBLE_DEVICES") == ""
     sys.path.insert(
         0,
-        os.path.join(os.environ["D0_TRAIN_ADAPTER_ROOT"], "admission-v186"),
+        os.path.join(os.environ["D0_TRAIN_ADAPTER_ROOT"], asset_name("human_trajectory_reader")),
     )
-    from human_future_attempt1 import FutureReader
+    from importlib import import_module
+    FutureReader = import_module(identifier("human_trajectory")).FutureReader
 
     r = package(FutureReader(), ROOT / "calibration")
     print(json.dumps({k: v for k, v in r.items() if k != "records"}))

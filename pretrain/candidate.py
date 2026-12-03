@@ -2,6 +2,7 @@
 
 No production imports, source traversal, checkpoint loading, or training hooks.
 """
+from lerobot.datasets.pretraining_layout import identifier
 from collections import deque
 import copy
 import os
@@ -55,7 +56,7 @@ NOT a dataset row/seed: its production resolver remains separately gated.
         if not 1<=prefetch_batches<=9: raise ValueError('prefetch bound')
         self.gbs=gbs;self.limit=prefetch_batches
         r=random.Random(route_seed)
-        self.consumed=dict(version='m1-route-prototype-v1',gbs=256,vqa_numerator=15,denominator=100,
+        self.consumed=dict(version=identifier("vision-language-mixture"),gbs=256,vqa_numerator=15,denominator=100,
             mixed_count=0,trajectory_cursor=trajectory_cursor,m1_ordinal=0,rng=r.getstate())
         self.issued=copy.deepcopy(self.consumed);self.pending=deque()
     def issue(self):
@@ -79,7 +80,7 @@ NOT a dataset row/seed: its production resolver remains separately gated.
     @classmethod
     def restore(cls,snapshot):
         s=copy.deepcopy(snapshot)
-        if s.get('version')!='m1-route-prototype-v1' or (s.get('gbs'),s.get('vqa_numerator'),s.get('denominator'))!=(256,15,100):
+        if s.get('version')!=identifier("vision-language-mixture") or (s.get('gbs'),s.get('vqa_numerator'),s.get('denominator'))!=(256,15,100):
             raise ValueError('foreign routing state')
         for key in ('mixed_count','trajectory_cursor','m1_ordinal'):
             if type(s.get(key)) is not int or s[key]<0: raise ValueError('invalid cursor')

@@ -5,7 +5,7 @@ quality decision from the prepared sample; do not infer it from wrist_hand.
 """
 import torch
 
-POLICY = 'disable-fast-on-hand-qc-degradation-v1'
+POLICY = 'disable-fast-on-degraded-hand-tracking'
 FAST_KEYS = ('action.fast_tokens', 'action.qwen35_tokens',
              'action.action_text', 'action.token_mask')
 

@@ -1,4 +1,5 @@
 """Sample trajectories from disjoint dataset populations and restore the issued-input frontier."""
+from lerobot.datasets.pretraining_layout import identifier
 import copy
 import importlib.util
 import math
@@ -12,7 +13,7 @@ BASE=old.BASE
 OLD_COUNTS=old.OLD_COUNTS
 PROFILES=old.PROFILES
 GR_COUNTS=old.GR_COUNTS
-VERSION='full-pool-family-sqrt-v210-disjoint-v1'
+VERSION=identifier("disjoint-family-sqrt")
 NEW_COUNTS=dict(old.NEW_COUNTS,RoboMIND2=57241973,HRrobot=732555,
     RoboMIND2_extension=16280582,ManuFacet_gripper=2441002)
 
@@ -26,7 +27,7 @@ def catalog(gr_counts=GR_COUNTS):
 
 class FullPoolTrajectory(old.FullPoolTrajectory):
     def __init__(self,components,old_population,state):
-        if components!=catalog():raise ValueError('exact audited v210 population required')
+        if components!=catalog():raise ValueError('exact audited disjoint population required')
         self.components=copy.deepcopy(components);self.old_population=old_population
         self.families=tuple(dict.fromkeys(r['family'] for r in components))
         if len(self.families)!=20 or len({r['component'] for r in components})!=27:
@@ -42,7 +43,7 @@ class FullPoolTrajectory(old.FullPoolTrajectory):
 
     def restore(self,state):
         if state['population_version']!=VERSION or state['components']!=self.components:
-            raise ValueError('v210 trajectory version/catalog mismatch')
+            raise ValueError('trajectory population/catalog mismatch')
         self.template=copy.deepcopy(state);self.origin=state['origin'];self.rng=random.Random()
         self.rng.setstate(BASE.tuples(state['rng_state']));self.counts=copy.deepcopy(state['session_totals'])
 
@@ -52,7 +53,7 @@ class FullPoolTrajectory(old.FullPoolTrajectory):
         return d
 
 class FullPoolRouter(old.FullPoolRouter):
-    VERSION='m1-fullpool-v210-logical64x4-v1'
+    VERSION=identifier("mixed-disjoint-families-64x4")
 
 def migrate_frontier(frontier, *, optimizer_step, route_origin):
     if (frontier['version']!=FullPoolRouter.VERSION or type(route_origin) is not int or route_origin < 0
@@ -61,7 +62,7 @@ def migrate_frontier(frontier, *, optimizer_step, route_origin):
         or frontier['trajectory']['components']!=catalog()
         or type(optimizer_step) is not int or not 245000<=optimizer_step<600000
         or optimizer_step%5000 or frontier['step']<route_origin+optimizer_step):
-        raise ValueError('real v210 issued frontier and accepted normal save required')
+        raise ValueError('issued frontier for the disjoint population and accepted normal save required')
     if (frontier['world_size'],frontier['microbatch'],frontier['accum'],frontier['gbs'],
         frontier['vqa_fraction'],frontier['total_steps'])!=(64,4,1,256,[15,100],600000):
         raise ValueError('frozen mixed recipe required')

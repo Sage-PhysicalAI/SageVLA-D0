@@ -1,4 +1,5 @@
 """Construct mixed batches of four samples per rank with isolated trajectory workers."""
+from lerobot.datasets.pretraining_layout import asset_name
 
 import importlib.util
 import os
@@ -19,7 +20,7 @@ spec.loader.exec_module(base)
 class MixedWindows(base.MixedWindows):
     def make_reader(self, root_map):
         from gpfs_m1_reader import IndexedPackRecords
-        return IndexedPackRecords(base.M1 / "manifest-index-v2", root_map)
+        return IndexedPackRecords(base.M1 / asset_name("vision_language/index"), root_map)
 
     def __getitem__(self, row):
         from stall_probe import current, input_identity
@@ -36,7 +37,7 @@ class MixedWindows(base.MixedWindows):
             profile=d["profile"],
             sample_index=d["sample_index"],
         )
-        r = request(Path(os.environ["PT_FORMAL_TELEMETRY"]) / "v210", name, packet)
+        r = request(Path(os.environ["PT_FORMAL_TELEMETRY"]) / "trajectory_adapter", name, packet)
         assert r["request"] == packet and r["detail"]["source"] == name
         out = r["processed"]
         seq = out["trajectory_sequence_audit"]
@@ -52,7 +53,7 @@ class MixedWindows(base.MixedWindows):
         ) == (98,)
         audit = dict(
             kind="trajectory",
-            adapter="v210",
+            adapter="trajectory_adapter",
             sample_index=d["sample_index"],
             component=d["component"],
             valid_window_ordinal=d["valid_window_ordinal"],
@@ -94,13 +95,13 @@ def original_collate(values):
     old = [
         v
         for v in values
-        if v["kind"] == "trajectory" and v["audit"].get("adapter") != "v210"
+        if v["kind"] == "trajectory" and v["audit"].get("adapter") != "trajectory_adapter"
     ]
     audited = trajectory_collate(old)["audits"] if old else []
     by_id = {a["sample_index"]: a for a in audited}
     ordered = []
     for v in values:
-        if v["kind"] == "trajectory" and v["audit"].get("adapter") != "v210":
+        if v["kind"] == "trajectory" and v["audit"].get("adapter") != "trajectory_adapter":
             a = by_id[v["audit"]["sample_index"]]
             assert all(
                 a[k]

@@ -1,10 +1,11 @@
 """Independent 98D native A1.5 state-text path; no production mutation."""
+from lerobot.datasets.pretraining_layout import identifier
 
 from dataclasses import replace
 import types
 import torch
 
-VERSION = "a15-aligned98-ce-workspace-v1"
+VERSION = identifier("aligned-state-action-cross-entropy")
 
 
 def text_configuration(config):

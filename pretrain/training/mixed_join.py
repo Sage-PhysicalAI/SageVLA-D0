@@ -3,6 +3,7 @@
 Trajectory validation happens upstream unchanged. No raw image, metadata or
 source identifier is forwarded to the model. VQA video storage is masked out.
 """
+from lerobot.datasets.pretraining_layout import identifier
 
 import torch
 
@@ -57,7 +58,7 @@ def join(samples, *, pad_token_id, padding_side="right"):
             audit = sample.get("m1_sequence_audit", {})
             supervised = int((row["VQA.labels"][1:] != -100).sum())
             if (
-                audit.get("policy") != "h-native-m1-224-650-v1"
+                audit.get("policy") != identifier("vision-language-224px-650-tokens")
                 or audit.get("supervised_tokens") != supervised
             ):
                 raise ValueError("VQA requires matching official650 audit")

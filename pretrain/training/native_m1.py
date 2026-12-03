@@ -2,6 +2,7 @@
 
 No coordinate/text rewrite, filtering, redraw or custom label acceptance.
 """
+from lerobot.datasets.pretraining_layout import identifier
 
 from lerobot.transforms.core import (
     ResizeVQAImagesWithPadFn,
@@ -27,7 +28,7 @@ class NativeM1Pipeline:
         full, kept = int(stats[2]), int(stats[3])
         supervised = int((result["VQA.labels"][1:] != -100).sum())
         result["m1_sequence_audit"] = dict(
-            policy="h-native-m1-224-650-v1",
+            policy=identifier("vision-language-224px-650-tokens"),
             max_length=650,
             full_tokens=full,
             kept_tokens=kept,

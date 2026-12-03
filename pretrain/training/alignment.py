@@ -1,10 +1,11 @@
 """Private fresh-worker corrections. Never patch running/global classes."""
+from lerobot.datasets.pretraining_layout import identifier
 
 import inspect
 import textwrap
 import types
 
-VERSION = "a15-aligned98-ce-workspace-v1"
+VERSION = identifier("aligned-state-action-cross-entropy")
 MAX_LENGTH = 1536
 
 
@@ -133,7 +134,7 @@ def require_resume_contract(saved):
         "student_entries": 951,
         "adam_entries": 949,
         "gradient_checkpointing": False,
-        "trajectory_truncation": "protected_prefix_fast_tail1536_v1",
+        "trajectory_truncation": identifier("protected-prefix-fast-tail-1536"),
     }
     if saved != expected:
         raise ValueError("foreign checkpoint semantics; full resume forbidden")

@@ -20,7 +20,7 @@ class SourceMetrics:
 
     def observe(self, audits):
         for a in audits:
-            if a.get("adapter") != "v210":
+            if a.get("adapter") != "trajectory_adapter":
                 continue
             name = a["source"]["source"]
             timing = a["source_service_timing"]

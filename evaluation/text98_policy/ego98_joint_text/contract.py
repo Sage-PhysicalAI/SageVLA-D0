@@ -36,7 +36,7 @@ def foresight_output(model, suffix):
 
 
 def install_text_runtime(policy):
-    import video_model_v2 as video
+    import video_model as video
 
     from lerobot.policies.internvla_a1_5 import modeling_internvla_a1_5 as stock
 

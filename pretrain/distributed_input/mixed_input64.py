@@ -3,6 +3,7 @@
 Uses the unchanged trajectory validators/progress accounting. M1 has separate
 audits and cannot pretend to satisfy a trajectory QC check.
 """
+from lerobot.datasets.pretraining_layout import asset_name
 
 import io, json, os
 from pathlib import Path
@@ -18,7 +19,7 @@ M1 = Path(os.environ["D0_TRAIN_DATA_ROOT"])
 class MixedWindows(torch.utils.data.Dataset):
     def make_reader(self, root_map):
         from mounted_records import MountedRecords
-        return MountedRecords(M1 / "manifest-index-v2", os.environ["D0_M1_RECORD_ROOT"], root_map)
+        return MountedRecords(M1 / asset_name("vision_language/index"), os.environ["D0_M1_RECORD_ROOT"], root_map)
 
     def __init__(self, close_indices):
         self.trajectory = trajectory.BatchWindows("qualification")
@@ -51,7 +52,7 @@ class MixedWindows(torch.utils.data.Dataset):
             from torchvision.transforms import ToTensor
             from native_m1 import NativeM1Pipeline
 
-            catalog = json.loads((M1 / "manifest-index-v2/CATALOG.json").read_text())
+            catalog = json.loads((M1 / asset_name("vision_language/index") / "CATALOG.json").read_text())
             assert catalog["complete"]
             self.reader = self.make_reader(catalog["root_map"])
             self.decoder = object.__new__(VQADataset)

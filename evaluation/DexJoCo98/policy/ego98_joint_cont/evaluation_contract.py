@@ -43,9 +43,7 @@ def evaluation_metadata(payload, task, checkpoint):
         "posttrained": True,
         "condition_version": "dexjoco-semantic98-world-v1",
         "action_representation": "absolute_eef_xyz_rotvec_allegro",
-        "initialization_route": ("joint_third_350k_continuous98_loss111_resume160_to200k"
-                                 if recipe.get("schema") == "dexjoco_c350_resume160_extend200_v1"
-                                 else recipe.get("schema")),
+        "initialization_route": recipe.get("schema"),
         "posttrain_step": payload.get("step"),
         "resume_step": recipe.get("resume_step"),
         "resume_checkpoint": recipe.get("resume_checkpoint"),

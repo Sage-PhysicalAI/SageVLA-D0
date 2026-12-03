@@ -1,9 +1,10 @@
 """Explicit new normalization contract; original projection/population unchanged."""
+from lerobot.datasets.pretraining_layout import asset_name, identifier
 import os
 import json
 from pathlib import Path
-VERSION='r1pro-full-train-window-mask-moments-v211'
-STATS=Path(os.environ["D0_TRAIN_DATA_ROOT"]) / "fullpool-v210-repair-v2/normalization-v211"
+VERSION=identifier("r1pro-training-window-moments")
+STATS=Path(os.environ["D0_TRAIN_DATA_ROOT"]) / asset_name("normalization/r1pro")
 
 def build(module):
     result=json.loads((STATS/'RESULT.json').read_text())

@@ -12,7 +12,8 @@ from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-sys.path[:0] = [str(ROOT), str(ROOT.parent), str(ROOT.parent / "multimodal_batches")]
+sys.path[:0] = [str(ROOT), str(ROOT.parent), str(ROOT.parent / "multimodal_batches"), str(ROOT.parents[1] / "src")]
+from lerobot.datasets.pretraining_layout import asset_name
 from contract import RECIPE, VERSIONS, R, atomic, capacity, require_recipe
 
 RANK = int(os.environ.get("RANK", "0"))
@@ -59,7 +60,7 @@ def main():
     torch.set_num_threads(8)
     torch.cuda.set_device(LOCAL)
     setup()
-    sys.path[:0] = [str(ROOT), str(R / "allmixed-sampling-v1"), str(R / "formal-ego98-production-v12")]
+    sys.path[:0] = [str(ROOT), str(R / asset_name("sampling")), str(R / asset_name("checkpoint_runtime"))]
     from stream import Stream, original
     from sampling import ProductionSampler
     from alignment import scheduler
@@ -68,7 +69,7 @@ def main():
     from source_service import SourcePool
     from source_metrics import SourceMetrics
 
-    sys.path.insert(0, str(R / "formal-ego98-production-v14"))
+    sys.path.insert(0, str(R / asset_name("trajectory_workers")))
     from reducer import reduce_gradients
 
     sys.path.insert(0, str(ROOT))
@@ -167,7 +168,7 @@ def main():
         if LOCAL == 0:
             diagnostic_root.mkdir(mode=0o700)
         os.environ['PT_STALL_ROOT'] = str(diagnostic_root)
-        pool = SourcePool(Path(os.environ["PT_FORMAL_TELEMETRY"]) / "v210") if LOCAL == 0 else None
+        pool = SourcePool(Path(os.environ["PT_FORMAL_TELEMETRY"]) / "trajectory_adapter") if LOCAL == 0 else None
         if pool is not None:
             pool.start()
         dist.barrier()
@@ -197,7 +198,7 @@ def main():
                     assert all(
                         a["annotationlib_worker_cache"]["resolutions"] == 1
                         for a in value["audits"]
-                        if a.get("adapter") != "v210"
+                        if a.get("adapter") != "trajectory_adapter"
                     )
                     if value["closed"] is not None:
                         assert value["closed"]["passed"] and value["worker"] not in closed

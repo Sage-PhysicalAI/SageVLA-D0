@@ -54,8 +54,8 @@ def main():
            "--output-dir", str(out)]
     if anchor is not None:
         cmd.extend(["--anchor-dir", str(anchor)])
-    if row["vendor"] == "vendor_310k_completion":
-        cmd[1] = str(HERE / "code/run_rpc_parallel_viewport_r4.py")
+    if row["vendor"] == "text_policy_full_vqa":
+        cmd[1] = str(HERE / "code/run_single_gpu_viewport.py")
         cmd.extend(["--device", "cuda:0"])
     os.chdir(bench)
     os.execv(sys.executable, cmd)

@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from ego98_posttrain.data98 import TaskNormalization
 from ego98_posttrain.image_pipeline import collate98
-from .adapter_v2 import ACTIVE, state98, decode
+from .action_adapter import ACTIVE, state98, decode
 from .evaluation_sample import evaluation_sample
 
 CAMERAS = ('agentview_image', 'robot0_eye_in_hand_image')
@@ -98,7 +98,7 @@ class NativeChunkPolicy:
         if self.chunk is None or self.position == self.execute_steps:
             self._predict(observation)
         # Re-read the live pose each native step. The prediction anchor stays
-        # fixed throughout the10 executed steps, as required by adapter_v2.
+        # fixed throughout the10 executed steps, as required by action_adapter.
         current = native_state(observation)
         try:
             value = decode(self.chunk[self.position], self.anchor, current)

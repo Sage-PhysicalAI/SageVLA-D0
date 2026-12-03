@@ -1,4 +1,5 @@
 """Atomic first publication; retain original subsequent phase and bounds."""
+from lerobot.datasets.pretraining_layout import asset_name
 import importlib.util
 import json
 import os
@@ -7,8 +8,8 @@ import stat
 import threading
 import time
 
-SOURCE = Path(os.environ["D0_TRAIN_QC_ROOT"]) / "phase-publication-atomic-v1/atomic_volatile.py"
-spec = importlib.util.spec_from_file_location('original_atomic_phase_v4', SOURCE)
+SOURCE = Path(os.environ["D0_TRAIN_QC_ROOT"]) / asset_name("phase_publication/atomic_volatile.py")
+spec = importlib.util.spec_from_file_location('atomic_phase_writer', SOURCE)
 original = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(original)
 LIMIT = original.LIMIT

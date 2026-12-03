@@ -1,4 +1,5 @@
-"""Metadata-only, immutable v210 population audit; never reads training payloads."""
+"""Metadata-only, immutable trajectory population audit; never reads training payloads."""
+from lerobot.datasets.pretraining_layout import asset_name, identifier
 import os
 import argparse
 import collections
@@ -11,7 +12,7 @@ B = Path(os.environ["D0_TRAIN_ADAPTER_ROOT"])
 GR = ('panda_gripper','panda_hand','arm_profiles','single_panda_eef','gr1_arms','r1pro_default')
 NEW = ('HRrobot','RoboMIND2_extension','ManuFacet_gripper')
 EXPECTED_CONFIG = dict(trajectory_max_length=1536,tokenize_state=True,
-    truncation='protected_prefix_fast_tail1536_v1',continuous_action_horizon=50,
+    truncation=identifier("protected-prefix-fast-tail-1536"),continuous_action_horizon=50,
     state_dim=98,action_dim=98,complete_state_and_condition_prefix_required=True,
     trailing_FAST_truncation_allowed=True,synthetic_EOS=False)
 
@@ -21,7 +22,7 @@ def read(path, limit=128*2**20):
     return json.loads(p.read_text())
 
 def validate_manifest(m):
-    assert m['revision']==210 and m['configuration']==EXPECTED_CONFIG
+    assert m['revision']==identifier('disjoint-source-manifest') and m['configuration']==EXPECTED_CONFIG
     assert m['supported_scope_handoff_ready'] and not m['new_input_joint_model_verified']
     assert not m['inherit_historical_entries'] and len(m['entries'])==17
     assert any(x['source']=='Feelsight' and not x['candidate_enabled'] for x in m['source_exclusions'])
@@ -63,12 +64,12 @@ def windows(r):
 
 def main(manifest,output):
     dest=Path(output);dest.mkdir(parents=True,exist_ok=False)
-    (dest/'INTENT.json').write_text(json.dumps(dict(timestamp=time.time(),kind='metadata-only-v210',source_rows=0)))
+    (dest/'INTENT.json').write_text(json.dumps(dict(timestamp=time.time(),kind='trajectory-population-metadata',source_rows=0)))
     m=read(manifest,256*1024);routes=validate_manifest(m)
-    legacy=read(B/'admission-v145/inputs.json',4*2**20)
+    legacy=read(B/asset_name("robomind/inputs.json"),4*2**20)
     oldroots={r['record']['root'] for r in legacy['roots']}
     assert len(oldroots)==411 and sum(r['record']['train_windows'] for r in legacy['roots'])==57411074
-    profiles=read(B/'admission-v205/extensions/profiles.json',2**20)
+    profiles=read(B/asset_name("extensions/profiles.json"),2**20)
     extroots={profiles[n]['root'] for n in routes['RoboMIND2_extension']['route_root_filter']}
     overlap=oldroots & extroots
     replacement_names=('static_53','static_75','static_90')
@@ -91,7 +92,7 @@ def main(manifest,output):
         records.append(dict(route=name,adapter=e['adapter'],split_reference=p,roots=len(allowed),
             episodes=len(chosen),counts=dict(counts),per_name={k:dict(v) for k,v in pername.items()},
             route_root_filter=root_filter(e),source_rows=0))
-    result=dict(passed=True,timestamp=time.time(),revision=210,logical_entries=17,
+    result=dict(passed=True,timestamp=time.time(),revision=m["revision"],logical_entries=17,
         gr_routes=6,gr_roots=108,legacy_robo_roots=411,legacy_robo_retained_roots=408,extension_robo_roots=56,
         overlap_replaced_by_extension=3,legacy_excluded_roots=sorted(overlap),
         legacy_excluded_windows=removed,legacy_robo_train_windows=57411074-removed,

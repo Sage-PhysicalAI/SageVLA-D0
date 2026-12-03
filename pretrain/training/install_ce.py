@@ -7,7 +7,7 @@ from bounded_ce import VERSION, token_cross_entropy, replace_ce_source
 
 def install(policy):
     import torch
-    import video_model_v2 as video
+    import video_model as video
     from lerobot.policies.internvla_a1_5 import modeling_internvla_a1_5 as stock
 
     before = tuple(policy.state_dict())

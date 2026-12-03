@@ -1,6 +1,9 @@
 """Eight owned eight-GPU nodes; scoped topology only, unchanged owned reaper."""
-import importlib.util, inspect, json, os, socket, sys, shutil
+import importlib.util, json, os, socket, sys, shutil
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from lerobot.datasets.pretraining_layout import asset_name
 from contract import ROOT, PRIVATE, R, RECIPE, atomic, capacity
 
 
@@ -8,7 +11,7 @@ def main():
     node = int(sys.argv[1]); nodes = RECIPE["world_size"] // 8
     assert 0 <= node < nodes
     assert json.loads((ROOT / "PREPARED.json").read_text())["formal_launch_admitted"]
-    old = R / "formal-ego98-production-v19"
+    old = R / asset_name("node_runtime")
     sys.path.insert(0, str(old))
     from gpu_visibility import prepare_visible
     from admission import runtime_admission
@@ -23,7 +26,7 @@ def main():
     for line in Path('/proc/self/mountinfo').read_text().splitlines():
         fields = line.split(); split = fields.index('-')
         mounts.append((fields[4], fields[split+1]))
-    for name in ('manifest-index-v2', 'full-pack-v2'):
+    for name in (asset_name("vision_language/index"), asset_name("vision_language/packs")):
         path = Path(os.environ["D0_TRAIN_DATA_ROOT"]) / name
         assert not path.is_symlink() and path.resolve(strict=True) == path
         matching = [(p, fs) for p, fs in mounts if str(path) == p or str(path).startswith(p.rstrip('/') + '/')]
@@ -31,7 +34,7 @@ def main():
         info = (path / 'index.sqlite').lstat()
         assert stat.S_ISREG(info.st_mode) and info.st_size > 0
     atomic(ROOT / f'NODE{node}_M1_GPFS.json', dict(passed=True,
-        row_index='manifest-index-v2', pack_root='full-pack-v2',
+        row_index=asset_name("vision_language/index"), pack_root=asset_name("vision_language/packs"),
         no_mount_access=True, no_write=True, before_model_load=True), exclusive=True)
     capacity(remaining_saves=80); os.environ["PT_M1_RELEASE"] = str(PRIVATE)
     spec = importlib.util.spec_from_file_location("elastic_owned_lifecycle", old / "node_supervisor.py")
@@ -43,10 +46,7 @@ def main():
     def rank_environment(*args):
         return dict(original_env(*args), WORLD_SIZE=str(RECIPE["world_size"]))
     owner.rank_environment = rank_environment
-    source = inspect.getsource(owner.rendezvous)
-    assert source.count("nodes=8") == 1 and source.count("'formal64-owned-v12',8,8") == 1
-    source = source.replace("nodes=8", f"nodes={nodes}").replace("'formal64-owned-v12',8,8", f"'formal64-owned-v12',{nodes},8")
-    exec(compile(source, "<elastic-node-rendezvous>", "exec"), owner.__dict__)
+    assert nodes == 8, "this training recipe requires eight nodes"
     host = socket.gethostbyname(socket.gethostname()); port = None
     if node == 0:
         with socket.socket() as sock:

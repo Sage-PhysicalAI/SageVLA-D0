@@ -11,7 +11,7 @@ from lerobot.policies.internvla_a1_5.wan_model import WanVideoModel
 from lerobot.policies.internvla_a1_5.wan.modules.model import WanModel
 from lerobot.policies.internvla_a1_5.wan.modules import vae2_2
 
-VERSION = 'wan22-ti2v5b-strict-local-v1'
+VERSION = 'wan22-ti2v5b-local-weights'
 from release_paths import WAN as ROOT
 LOCK = threading.RLock()
 

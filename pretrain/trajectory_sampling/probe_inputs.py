@@ -3,6 +3,7 @@
 Uses new middle-of-episode training windows, not archived successful probes.
 Exports model-facing tensors only for subsequent joint-model qualification.
 """
+from lerobot.datasets.pretraining_layout import asset_name
 import argparse
 import importlib.util
 import json
@@ -14,17 +15,17 @@ import traceback
 
 ROOT = Path(__file__).resolve().parent
 B = Path(os.environ["D0_TRAIN_ADAPTER_ROOT"])
-GROUPS = dict(panda_gripper='admission-v203/panda_gripper_attempt1',
-              panda_hand='admission-v203/panda_hand_attempt2',
-              single_panda_eef='admission-v203/single_panda_eef',
-              r1pro_default='admission-v203/r1pro_default')
+GROUPS = dict(panda_gripper=asset_name("gr00t/panda_gripper"),
+              panda_hand=asset_name("gr00t/panda_hand"),
+              single_panda_eef=asset_name("gr00t/single_panda_eef"),
+              r1pro_default=asset_name("gr00t/r1pro"))
 ARM_NAMES = ('gr1_arms_only.CanSort', 'gr1_full_upper_body.Coffee',
              'gr1_full_upper_body.Pouring', 'unitree_g1.LMPnPAppleToPlateDC')
 
 
 def build(name):
     assert os.environ.get('CUDA_VISIBLE_DEVICES') == ''
-    sys.path[:0] = [str(B / 'admission-v201')]
+    sys.path[:0] = [str(B / asset_name("source_profiles"))]
     if name in GROUPS:
         directory = B / GROUPS[name]
         sys.path.insert(0, str(directory))
@@ -53,8 +54,8 @@ def main(name, attempt):
         choices = [(i, r) for i, r in enumerate(candidate.refs)
                    if r['split'] == 'train'
                    and (name != 'arm_profiles' or r['name'] in ARM_NAMES)]
-        if name == 'r1pro_default' and attempt == 'bound-v1':
-            bound = json.loads((B/'admission-v203/r1pro_default/bound-episodes.json').read_text())
+        if name == 'r1pro_default' and attempt == 'bound-episodes':
+            bound = json.loads((B / GROUPS[name] / 'bound-episodes.json').read_text())
             choices = [(i,r) for i,r in choices if r['episode_index'] in bound[r['name']]]
         assert choices
         index, ref = choices[len(choices)//2]
@@ -79,7 +80,7 @@ def main(name, attempt):
             assert sequence['kept_tokens'] <= 1536 and state['full_state_visible']
             assert state['state_dimensions'] == 98 and tuple(out['action'].shape) == (50, 98)
             assert tuple(out['action_mask'].shape) == (50, 98)
-            if name == 'r1pro_default' and attempt == 'bound-v1':
+            if name == 'r1pro_default' and attempt == 'bound-episodes':
                 assert int(out['state_mask'].sum()) == 34
             values.append(out)
             records.append(dict(reference=index, episode=ref.get('episode_index',ref.get('episode')), start=start,
@@ -115,6 +116,6 @@ def main(name, attempt):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('source', choices=list(GROUPS)+['arm_profiles','gr1_arms','FMB','Dexora','T-DEX','LabDex'])
-    ap.add_argument('--attempt', default='join-v2')
+    ap.add_argument('--attempt', default='joint-batch')
     args = ap.parse_args()
     main(args.source, args.attempt)

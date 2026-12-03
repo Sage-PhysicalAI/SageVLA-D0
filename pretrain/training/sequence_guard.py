@@ -1,9 +1,10 @@
 """Approved right-tail FAST truncation; all conditioning remains complete."""
+from lerobot.datasets.pretraining_layout import identifier
 
 import types
 import torch
 
-POLICY = "protected_prefix_fast_tail1536_v1"
+POLICY = identifier("protected-prefix-fast-tail-1536")
 
 
 def install_numeric_capture(chat):

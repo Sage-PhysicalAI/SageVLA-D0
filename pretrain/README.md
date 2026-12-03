@@ -1,8 +1,8 @@
 # Pretraining
 
-To load the pretrained SageVLA-D0-Base policy on one GPU, follow [Load Base](../README.md#load-base). The [download commands](../README.md#download-the-weights) set the following paths.
+To load the pretrained SageVLA-D0-Base policy on one GPU, follow [Load Base](../README.md#load-base). The [download commands](../README.md#download-the-weights) set these variables for the current shell. The table shows the defaults used when a variable is unset.
 
-| Variable | What the loader reads | Default |
+| Variable | What the loader reads | Default if unset |
 | --- | --- | --- |
 | `D0_CKPT_ROOT` | Root containing the downloaded SageVLA-D0 checkpoints | `./release_D0` |
 | `INTERNVLA_QWEN_PATH` | Qwen3.5-2B model, processor and tokenizer | `~/models/InternVLA-D0/Qwen3.5-2B` |
@@ -11,19 +11,21 @@ To load the pretrained SageVLA-D0-Base policy on one GPU, follow [Load Base](../
 
 ## Training System 1
 
-The [training loop](training/train.py) uses the [trajectory sampler](trajectory_sampling/full_pool_sampler.py) and the distributed input pipeline. Full training requires prepared datasets and runtime modules supplied separately. Set `INTERNVLA_QWEN_PATH`, `D0_WAN_PATH` and `D0_A15_BASE` explicitly in the training environment and use absolute paths shared by all workers.
+The [training loop](training/train.py) uses the [trajectory sampler](trajectory_sampling/full_pool_sampler.py) and the distributed input pipeline. Reproducing the original training run requires prepared datasets, source manifests and cluster runtime modules that are not distributed with this release. To train on your own data, start from SageVLA-D0-Base and follow the [post-training guide](../posttrain/README.md). Set `INTERNVLA_QWEN_PATH`, `D0_WAN_PATH` and `D0_A15_BASE` explicitly in the training environment and use absolute paths shared by all workers.
 
 | Environment variable | Expected contents |
 | --- | --- |
-| `D0_TRAIN_DATA_ROOT` | Prepared training data, including the fixed row index for vision–language examples (M1) in `manifest-index-v2/`, immutable GPFS packs in `full-pack-v2/`, calibration and population statistics |
-| `D0_TRAIN_QC_ROOT` | Versioned trajectory readers, worker setup and runtime helpers for the original recipe |
+| `D0_TRAIN_DATA_ROOT` | Prepared training data, including the vision–language sample index (`vision_language/index/`), packed sample bytes (`vision_language/packs/`), calibration and normalization statistics |
+| `D0_TRAIN_QC_ROOT` | Trajectory readers, worker setup and runtime helpers for the original recipe |
 | `D0_TRAIN_ADAPTER_ROOT` | Dataset-specific adapter and admission modules referenced by the source manifest |
-| `D0_TRAIN_MANIFEST_DIR` | The matching `candidate-entry-manifest.json` and `population-a2/RESULT.json` |
+| `D0_TRAIN_MANIFEST_DIR` | The matching `sources.json` (dataset adapters and splits) and `population.json` (eligible training windows) |
 | `D0_TRAIN_RELEASE_ROOT` | The runtime directory for this training job, used by the trajectory workers |
 | `D0_TRAIN_SCRATCH_ROOT` | Parent directory for per-node scratch space |
 | `D0_TRAIN_OBJECT_MOUNTS` | Colon-separated absolute object-store mount roots that GPFS workers must avoid |
 | `D0_HRDEX_ROOT` | Original HRDexDB calibration source tree |
 | `D0_M1_RECORD_ROOT` | Original record mount used only by the legacy mounted reader. The GPFS reader opens the packs directly. |
+
+For existing installations, set `D0_PRETRAIN_LAYOUT` to a local JSON file to use the directories already on disk. Its optional `paths` object maps the relative names above to existing paths. For example, `{"paths": {"vision_language/packs": "/path/to/private-resource"}}` selects the existing pack directory. When using archived training recipes, the optional `identifiers` object maps descriptive identifiers to the exact values recorded by the producing run. All workers must use the same layout.
 
 ### Resuming an interrupted pretraining run
 

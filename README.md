@@ -179,7 +179,7 @@ Once the server is ready, run one episode in a **second terminal** from the D0 r
 
 ```bash
 export PYTHONPATH="$DEXVERSE_REPO/source/dexverse:$DEXVERSE_REPO/scripts/demo_tools${PYTHONPATH:+:$PYTHONPATH}"
-python evaluation/DexVerse/eval_task_v2.py --task Dexverse-BimanualLiftCarton-v0 \
+python evaluation/DexVerse/eval_task.py --task Dexverse-BimanualLiftCarton-v0 \
   --start-episode 0 --episodes 1 --port 19020 --device cuda:0 --headless \
   --output "$PWD/dexverse-episode"
 ```

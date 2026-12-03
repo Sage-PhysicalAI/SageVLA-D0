@@ -4,12 +4,13 @@ Only CE is evaluated in token tiles. No transformer activation checkpointing,
 target filtering, changed reduction, vocabulary approximation or optimizer change.
 The native autocast LM-head result is retained at its original precision.
 """
+from lerobot.datasets.pretraining_layout import identifier
 
 import torch
 from torch.nn import functional as F
 from torch.autograd.function import once_differentiable
 
-VERSION = "native-logits-tiled-fp32-ce-v1"
+VERSION = identifier("tiled-fp32-cross-entropy")
 CHUNK_TOKENS = 64
 
 

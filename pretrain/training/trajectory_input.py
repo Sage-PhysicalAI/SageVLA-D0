@@ -1,15 +1,16 @@
 """Trajectory worker initialization and local-storage access policy."""
+from lerobot.datasets.pretraining_layout import asset_name, identifier
 import os
 from pathlib import Path
 import importlib.util as _formal_importlib
 
 Q = Path(os.environ["D0_TRAIN_QC_ROOT"])
-_formal_spec = _formal_importlib.spec_from_file_location('formal_production_setup', Q / "ego-six-workers-v2/common.py")
+_formal_spec = _formal_importlib.spec_from_file_location('formal_production_setup', Q / asset_name("worker_setup/common.py"))
 _formal_setup = _formal_importlib.module_from_spec(_formal_spec)
 _formal_spec.loader.exec_module(_formal_setup)
 _formal_setup.setup()
 import sys as _formal_sys
-_formal_sys.path.insert(0, str(Q / "ego-six-standard-runtime-v2"))
+_formal_sys.path.insert(0, str(Q / asset_name("input_runtime")))
 import ast
 from collections import deque
 import json
@@ -18,19 +19,27 @@ import re
 import sys
 import traceback
 import torch
-from input_sampling_v3 import SamplingWindowsV3, worker_init as original_worker_init, collate as accepted_collate
-from input_sampling_v5 import SamplingInputV5
+from importlib import import_module
+
+window_module = import_module(identifier("sampling_windows"))
+original_worker_init = window_module.worker_init
+accepted_collate = window_module.collate
+windows_class = identifier("SamplingWindows")
+input_class = identifier("SamplingInput")
+# The supplied worker definitions refer to these classes by their original names.
+globals()[windows_class] = getattr(window_module, windows_class)
+input_module = import_module(identifier("sampling_input"))
 from import_path_bound import bounded_input
 from observer_runtime import make_scope as original_make_scope
 from torch.utils.data import DataLoader
 from sampler import ProbabilitySampler
 
-ORIGINAL_ROOT = Q / 'four-source-accelerated98-v1/formal-ego98-production-v14'
+ORIGINAL_ROOT = Q / asset_name("trajectory_runtime") / asset_name("trajectory_workers")
 ROOT = Path(os.environ['PT_M1_RELEASE'])
 assert ROOT == Path(os.environ["D0_TRAIN_RELEASE_ROOT"])
 HERE = ROOT / os.environ['PT_SCREEN_LANE']
 WORKERS, PREFETCH = 4, 2
-SamplingInputV5 = bounded_input(SamplingInputV5)
+globals()[input_class] = bounded_input(getattr(input_module, input_class))
 
 
 def load(name, path):
@@ -41,17 +50,17 @@ def load(name, path):
     return value
 
 
-hook = load('formal_input_qualified_hook', Q / 'phase-production-composition-v3/hook.py')
+hook = load('formal_input_qualified_hook', Q / asset_name("worker_hooks/hook.py"))
 from alignment_hook import install_worker
 private_hook = install_worker
-bridge = load('formal_input_meta_bridge', Q / 'formal-gpfs-condition-bridge-v1/bridge.py')
+bridge = load('formal_input_meta_bridge', Q / asset_name("conditioning/bridge.py"))
 
 
 def make_scope(source, destination, torch_module, windows, inputs, collate, candidate):
     # Preserve every progress publication and audit. This isolated diagnostic
-    # uses its own bounded per-worker GPFS control files, never v14's telemetry.
+    # uses its own bounded per-worker GPFS control files, separate from other workers' telemetry.
     import types
-    progress = load('formal_release_private_progress', Q / 'formal-gpfs-condition-loader-v2/private_progress.py')
+    progress = load('formal_release_private_progress', Q / asset_name("worker_progress/private_progress.py"))
     namespace = dict(original_make_scope.__globals__)
     namespace['local_directory'] = progress.bind(ROOT).local_directory
     private = types.FunctionType(original_make_scope.__code__, namespace)
@@ -108,7 +117,7 @@ def signature(source, name):
     return ast.dump(next(node for node in ast.parse(source).body
                         if isinstance(node, ast.ClassDef) and node.name == name), include_attributes=False)
 assert signature(original_formal, 'OriginalDrawStream') == signature(unified_formal, 'OriginalDrawStream')
-definitions(unified_formal, ('OriginalDrawStream', 'FormalWindows', 'make_loader'), '<private-production-formal-r3-window>')
+definitions(unified_formal, ('OriginalDrawStream', 'FormalWindows', 'make_loader'), '<trajectory-training-window>')
 
 
 _worker_guard = None
@@ -141,7 +150,7 @@ def worker_guard_receipt():
     return dict(_worker_guard)
 
 def snapshot_progress(destination, candidate, rank, workers=4):
-    progress = load('formal_node_private_progress', Q / 'formal-gpfs-condition-loader-v2/private_progress.py')
+    progress = load('formal_node_private_progress', Q / asset_name("worker_progress/private_progress.py"))
     return progress.bind(ROOT).snapshot_progress(destination, candidate, rank, workers)
 
 # Restore this release first after immutable input bootstrap.
@@ -153,10 +162,10 @@ def annotationlib_receipt():
     cache = _annotationlib_cache
     if cache is None or cache['pid'] != os.getpid() or hub._get_typed_dict_annotations is not cache['getter']:
         raise ValueError('annotationlib worker cache missing or replaced')
-    return dict(pid=cache['pid'], resolutions=cache['resolutions'], available=cache['annotationlib_available'], version='annotationlib-worker-cache-v1')
+    return dict(pid=cache['pid'], resolutions=cache['resolutions'], available=cache['annotationlib_available'], version=identifier("worker-annotation-cache"))
 
 
-_formal_sys.path.insert(0, str(Q / "four-source-accelerated98-v1/formal-ego98-production-v19"))
+_formal_sys.path.insert(0, str(Q / asset_name("trajectory_runtime") / asset_name("node_runtime")))
 from batch_contract import BatchContract, BatchDrawStream
 from batch_progress import snapshot as progress_snapshot, delta as progress_delta, assign_batch_progress
 

@@ -2,7 +2,7 @@
 import torch
 from ego98_posttrain.data98 import TaskNormalization
 from ego98_joint_cont.pipeline import JointPipeline
-from .adapter_v2 import ACTIVE, condition_text
+from .action_adapter import ACTIVE, condition_text
 
 def evaluation_sample(sample,qwen,stats):
  from ego98_posttrain.vendor.annotationlib_worker_cache import initialize_worker

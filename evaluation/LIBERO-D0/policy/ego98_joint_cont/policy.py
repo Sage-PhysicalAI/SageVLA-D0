@@ -6,7 +6,7 @@ import torch
 from ego98_joint.losses import action_mean, future_video_mean
 from ego98_posttrain.inference_cache import independent_prefix_cache
 from ego98_posttrain.posttrain_policy import DexJoCo98Policy, masked
-from video_model_v2 import (
+from video_model import (
     StrictVideoInternVLAA15,
     require_precision,
     strict_video_constructor_scope,
@@ -25,7 +25,7 @@ from .contract import (
     require_cont_config,
 )
 from .objective import weighted_objective
-from .experiment import SOURCE_CHECKPOINT_VERSION, pretraining_student
+from .experiment import pretraining_student
 
 
 class JointModel(StrictVideoInternVLAA15):
@@ -224,7 +224,7 @@ def initialize(policy, checkpoint, expected_step):
         raise ValueError("new_projection_not_trainable_or_finite")
     return {
         "source_step": expected_step,
-        "source_checkpoint_schema": SOURCE_CHECKPOINT_VERSION,
+        "source_checkpoint_schema": payload["versions"]["checkpoint"],
         "source_model_key": "model",
         "student_entries": len(target),
         "shared_student_equal": True,

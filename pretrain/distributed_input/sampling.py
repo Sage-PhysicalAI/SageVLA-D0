@@ -3,6 +3,7 @@
 M1 is uniform over the concatenation of catalog rows (no equal-manifest weight
 or rank%40 sharding). Production integration/64 CUDA admission are separate.
 """
+from lerobot.datasets.pretraining_layout import identifier
 
 from bisect import bisect_right
 from collections import deque
@@ -14,7 +15,7 @@ def tuples(v):
 
 
 class ProductionSampler:
-    VERSION = "m1-elastic-logical64x4-v1"
+    VERSION = identifier("mixed-64x4")
 
     def __init__(
         self,

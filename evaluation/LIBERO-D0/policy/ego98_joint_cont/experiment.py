@@ -1,9 +1,9 @@
-"""Pure frozen C350 fresh-60k contract; no source, tensor or device access."""
+"""Post-training recipe initialized from the 350,000-step checkpoint."""
+from lerobot.datasets.pretraining_layout import identifier
 
 INITIALIZATION_STEP = 350000
-SOURCE_CHECKPOINT_VERSION = "m1-fullpool-v210-complete-phaseinit-v4"
-CHECKPOINT_SCHEMA = "libero_c350_cont_loss111_bs4_60k_complete_v1"
-RECIPE_SCHEMA = "libero_c350_cont_loss111_bs4_60k_v1"
+CHECKPOINT_SCHEMA = identifier("libero-checkpoint")
+RECIPE_SCHEMA = identifier("libero-training-recipe")
 TRAINING_STEPS = 60000
 SAVE_EVERY = 10000
 PEAK_LR = 1e-4
@@ -33,11 +33,9 @@ def require_initialization_step(value):
 
 def pretraining_student(payload, expected_step):
     require_initialization_step(expected_step)
-    if (
-        payload.get("step") != expected_step
-        or payload.get("versions", {}).get("checkpoint") != SOURCE_CHECKPOINT_VERSION
-    ):
-        raise ValueError("bound_v210_v4_pretraining_checkpoint_required")
+    if (payload.get("step") != expected_step
+        or payload.get("versions", {}).get("checkpoint") != identifier("mixed-training-atomic-phase")):
+        raise ValueError("unexpected pretraining checkpoint step")
     if payload.get("recipe", {}).get("tokenize_state") is not True:
         raise ValueError("text_checkpoint_recipe_required")
     source = payload.get("model")
@@ -58,5 +56,5 @@ def storage_requirement(step):
         "remaining_saves_including_current": remaining,
         "required_bytes": (remaining + 1) * 17 * 2**30,
         "required_inodes": remaining * 4 + 256,
-        "policy": "owned_remaining17gib_plus_one17gib_workspace_no_unlaunched_eval_v2",
+        "policy": "remaining-checkpoints-plus-workspace",
     }

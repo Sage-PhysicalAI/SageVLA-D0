@@ -1,4 +1,5 @@
 """Full accepted step5000 recovery to64; retain stopped issued-input cost."""
+from lerobot.datasets.pretraining_layout import asset_name, identifier
 
 from pathlib import Path
 import json, os
@@ -6,7 +7,7 @@ import json, os
 ROOT = Path(__file__).resolve().parent
 M1 = ROOT.parent
 Q = Path(os.environ["D0_TRAIN_QC_ROOT"])
-R = Q / "four-source-accelerated98-v1"
+R = Q / asset_name("trajectory_runtime")
 BASE = os.environ["D0_A15_BASE"]
 RESERVE = 4334695743488
 SLOT = 32 * 2**30
@@ -14,24 +15,24 @@ CONTROL = 2**30
 STEPS = 600000
 SAVE_EVERY = 5000
 VERSIONS = dict(
-    ce_workspace="native-logits-tiled-fp32-ce-v1",
-    state_action="a15-ego-pretrain-state98-action98-rot6d-v3",
-    meta="meta98-v1-20261010-r3",
-    condition="text-v2",
-    m1="h-native-m1-224-650-v1",
-    data="ego98-standard-v3-20261011-v2",
-    storage="gpfs-eleven-packed-v2-shared-sharpa-raw+readonly-M1-mount",
-    m1_index="manifest-index-v2",
-    sampler="m1-elastic-logical64x4-v1",
-    checkpoint="m1-elastic-complete-v1",
-    alignment="a15-aligned98-ce-workspace-v1",
-    trajectory="accepted-v19-gpfs-immutable",
+    ce_workspace=identifier("tiled-fp32-cross-entropy"),
+    state_action=identifier("state98-action98-rotation6d"),
+    meta=identifier("trajectory-metadata-98d"),
+    condition=identifier("tokenized-state"),
+    m1=identifier("vision-language-224px-650-tokens"),
+    data=identifier("standard-98d-samples"),
+    storage=identifier("packed-trajectories-mounted-vision-language-data"),
+    m1_index=identifier("vision-language-row-index"),
+    sampler=identifier("mixed-64x4"),
+    checkpoint=identifier("mixed-training-checkpoint"),
+    alignment=identifier("aligned-state-action-cross-entropy"),
+    trajectory=identifier("original-trajectory-windows"),
     teacher="strict-independent-Wan2.2-TI2V-5B",
     base=BASE,
-    trajectory_truncation="protected_prefix_fast_tail1536_v1",
+    trajectory_truncation=identifier("protected-prefix-fast-tail-1536"),
 )
 RECIPE = dict(
-    ce_workspace="native-logits-tiled-fp32-ce-v1",
+    ce_workspace=identifier("tiled-fp32-cross-entropy"),
     world_size=64,
     microbatch=4,
     accum=1,
@@ -42,7 +43,7 @@ RECIPE = dict(
     start_step=5000,
     base=BASE,
     initialization="official-base-weights-only",
-    resume_checkpoint=str(M1 / "formal16-v2/checkpoints/005000/checkpoint.pt"),
+    resume_checkpoint=str(M1 / asset_name("checkpoints/005000/checkpoint.pt")),
     logical_rng_lanes=64,
     drained_save_boundary=True,
     optimizer=dict(
@@ -59,7 +60,7 @@ RECIPE = dict(
     gradient_checkpointing=False,
     trajectory_max_length=1536,
     m1_max_length=650,
-    trajectory_truncation="protected_prefix_fast_tail1536_v1",
+    trajectory_truncation=identifier("protected-prefix-fast-tail-1536"),
     fast_clipping=False,
     task_loss_reduction="subset_mean_with_98d_masks",
     camera_resize="native_aspect_pad",

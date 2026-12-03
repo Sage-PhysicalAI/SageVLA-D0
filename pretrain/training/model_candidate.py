@@ -21,7 +21,7 @@ def policy_forward(original):
 
 
 def install(policy):
-    import video_model_v2 as video
+    import video_model as video
     from lerobot.policies.internvla_a1_5 import modeling_internvla_a1_5 as stock
 
     base = stock.InternVLAA15

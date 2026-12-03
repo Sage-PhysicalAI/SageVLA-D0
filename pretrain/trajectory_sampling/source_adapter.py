@@ -1,4 +1,5 @@
 """One isolated CPU source/group. Train-only uniform original-window indexing."""
+from lerobot.datasets.pretraining_layout import asset_name
 
 from bisect import bisect_right
 import json
@@ -54,12 +55,12 @@ class SourceAdapter:
         self.name = name
         self.cache = None
         self.runtime = None
-        sys.path.insert(0, str(B / "admission-v201"))
+        sys.path.insert(0, str(B / asset_name("source_profiles")))
         if name == "RoboMIND2":
             from legacy_config_bridge import build as legacy
 
             self.module = legacy(name)
-            self.refs = json.loads((B / "admission-v145/inputs.json").read_text())[
+            self.refs = json.loads((B / asset_name("robomind/inputs.json")).read_text())[
                 "roots"
             ]
             self.cdf = cdf(self.refs, lambda r: r["record"]["train_windows"])
@@ -155,7 +156,7 @@ class SourceAdapter:
             )
         elif self.name == "T-Rex":
             if self.cache is None or self.cache[0] != ref["root"]:
-                sys.path.insert(0, str(B / "admission-v45"))
+                sys.path.insert(0, str(B / asset_name("wave_media_reader")))
                 from wave_media_reader import WaveMediaReader
 
                 self.cache = (

@@ -1,4 +1,5 @@
 """Training recipe, checkpoint compatibility identifiers and restart state."""
+from lerobot.datasets.pretraining_layout import identifier
 import os
 import copy
 import importlib.util
@@ -12,10 +13,10 @@ old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 Q,R,BASE=old.Q,old.R,old.BASE
 PRIVATE=Path(os.environ["D0_TRAIN_RELEASE_ROOT"])
 RESERVE,SLOT,CONTROL,STEPS,SAVE_EVERY=old.RESERVE,old.SLOT,old.CONTROL,600000,5000
-VERSIONS=dict(old.VERSIONS,storage='gpfs-eleven-packed-v2-shared-sharpa-raw+immutable-M1-full-pack-v2',sampler='m1-fullpool-v210-logical64x4-v1',
-    trajectory='v210-disjoint20-family-sqrt+original-accepted-v19',
-    m1_transport='gpfs-immutable-packs-v1',checkpoint='m1-fullpool-v210-complete-gpfs-m1-v6',normalization='r1pro-full-train-window-mask-moments-v211',calibration='hr-calibration-gpfs-exact-v1',
-    media_clock='r1pro-strict-pts-bracket-v1',source_service='v210-36-shared-queue-pts-popnorm-v2')
+VERSIONS=dict(old.VERSIONS,storage=identifier("packed-trajectory-and-vision-language-data"),sampler=identifier("mixed-disjoint-families-64x4"),
+    trajectory=identifier("disjoint-family-sqrt-and-original-windows"),
+    m1_transport=identifier("immutable-gpfs-packs"),checkpoint=identifier("mixed-training-with-packed-vision-language-data"),normalization=identifier("r1pro-training-window-moments"),calibration=identifier("hrdex-calibrated-frame"),
+    media_clock=identifier("r1pro-strict-presentation-time"),source_service=identifier("trajectory-shared-queue"))
 BINDING=json.loads((ROOT/'RESUME_BINDING.json').read_text()) if (ROOT/'RESUME_BINDING.json').exists() else None
 FRONTIER=json.loads((ROOT/'FRONTIER_CAPTURE.json').read_text()) if (ROOT/'FRONTIER_CAPTURE.json').exists() else None
 # The storage-policy label is descriptive metadata, retained when resuming a staged run.
@@ -28,10 +29,10 @@ RECIPE.update(start_step=BINDING['start_step'] if BINDING else None,
     route_start=FRONTIER['new_route_origin'] if FRONTIER else None,versions=VERSIONS,
     initialization='complete-accepted-checkpoint-preserve-optimizer-globalstep',
     capacity_reservation_check=False,capacity_policy=capacity_label,
-    phase_publication='atomic-first-and-subsequent-4096-v4',
+    phase_publication=identifier("atomic-bounded-phase-publication"),
     source_services_per_node=36,source_service_threads=1,
     source_replicas=__import__('source_service').REPLICAS,decoder_cache=True,
-    decoder_cache_entries_per_service=4,json_cache_bytes_per_service=8*2**20,source_metrics='bounded-completed-phase-audit-v2')
+    decoder_cache_entries_per_service=4,json_cache_bytes_per_service=8*2**20,source_metrics=identifier("completed-phase-metrics"))
 atomic=old.atomic
 
 def require_bound():

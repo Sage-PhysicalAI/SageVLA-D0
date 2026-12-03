@@ -6,7 +6,7 @@ import torch
 from ego98_joint.losses import action_mean, future_video_mean
 from ego98_posttrain.inference_cache import independent_prefix_cache
 from ego98_posttrain.posttrain_policy import DexJoCo98Policy, masked
-from video_model_v2 import (
+from video_model import (
     StrictVideoInternVLAA15,
     require_precision,
     strict_video_constructor_scope,
@@ -194,11 +194,12 @@ def construct(qwen, wan, device):
 
 
 def initialize(policy, checkpoint, expected_step):
+    from lerobot.datasets.pretraining_layout import identifier
     """Weights-only posttraining initialization, never pretraining continuation."""
     payload = torch.load(checkpoint, mmap=True, map_location="cpu", weights_only=False)
     if (
         payload["step"] != expected_step
-        or payload["versions"]["checkpoint"] != "m1-elastic-complete-v1"
+        or payload["versions"]["checkpoint"] != identifier("mixed-training-checkpoint")
     ):
         raise ValueError("bound_third_pretraining_checkpoint_required")
     if payload["recipe"].get("tokenize_state") is not True:

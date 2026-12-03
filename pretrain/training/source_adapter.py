@@ -1,4 +1,5 @@
 """Dataset routing and cumulative training-window counts for trajectory sampling."""
+from lerobot.datasets.pretraining_layout import asset_name
 from bisect import bisect_right
 import importlib.util
 import json
@@ -32,9 +33,9 @@ class SourceAdapter:
         if _ROUTE not in (None,name):raise ValueError('fresh process per schema route required')
         _ROUTE=name;self.name=name;self.delegate=None;self.candidate=None
         manifest_dir = Path(os.environ["D0_TRAIN_MANIFEST_DIR"])
-        manifest=read(manifest_dir/'candidate-entry-manifest.json',256*1024)
+        manifest=read(manifest_dir/asset_name("sources.json"),256*1024)
         routes=validate_manifest(manifest)
-        audit=read(manifest_dir/'population-a2/RESULT.json',256*1024)
+        audit=read(manifest_dir/asset_name("population.json"),256*1024)
         assert audit['passed'] and audit['effective_legacy_extension_overlap']==0
         self.audit={r['route']:r for r in audit['records']}
         if name not in GR+NEW:
@@ -53,7 +54,7 @@ class SourceAdapter:
             return
         entry=routes[name];path=Path(entry['adapter']);assert path.is_file()
         sys.path.insert(0,str(path.parent))
-        spec=importlib.util.spec_from_file_location('v210_route_'+name,path)
+        spec=importlib.util.spec_from_file_location('trajectory_route_'+name,path)
         module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module
         spec.loader.exec_module(module)
         if name=='r1pro_default':

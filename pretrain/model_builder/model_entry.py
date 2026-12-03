@@ -32,7 +32,7 @@ def build(stage):
     setup()
     import torch
     from safetensors.torch import load_file
-    import video_model_v2 as video
+    import video_model as video
     from base98_mapping import apply_mapping,TEACHER
     assert torch.cuda.device_count()==1
     torch.cuda.set_device(0); torch.cuda.set_per_process_memory_fraction(0.90)

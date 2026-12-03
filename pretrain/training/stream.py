@@ -1,4 +1,5 @@
 """Track issued and consumed training inputs and verify source identity."""
+from lerobot.datasets.pretraining_layout import asset_name
 import importlib.util
 import json
 from pathlib import Path
@@ -19,7 +20,7 @@ class Stream(base.Stream):
                 assert desc['draw']['sample_index']==a['sample_index']
                 assert all(a[k] for k in ('condition_token_check','progress_identity_verified','no_resampling_on_failure'))
             else:
-                assert a['adapter']=='v210' and a['no_resampling_on_failure']
+                assert a['adapter']=='trajectory_adapter' and a['no_resampling_on_failure']
                 assert all(desc['draw'][k]==a[k] for k in ('sample_index','component','valid_window_ordinal','profile'))
                 assert a['trajectory_sequence']['protected_prefix_complete']
                 assert not a['trajectory_sequence']['synthetic_eos']
@@ -27,6 +28,6 @@ class Stream(base.Stream):
 
 def original(packet):
     from contract import R
-    path=R/'allmixed-sampling-v1/POPULATION_V1.json'
+    path=R/asset_name("sampling")/asset_name("population_windows.json")
     population=json.loads(path.read_text())
     return FullPoolTrajectory(catalog(GR_COUNTS),population,packet)
