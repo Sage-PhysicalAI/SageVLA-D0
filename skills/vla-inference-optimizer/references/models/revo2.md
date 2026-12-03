@@ -113,7 +113,7 @@ python tools/revo2_deliver.py --runs /path/to/runs.json --output /path/to/delive
 
 The report tool takes an existing run, an architecture document and a nonempty
 JSON criteria object. `--run-id` distinguishes generated candidate IDs from the
-historical 20261025 records; use a distinct identifier for each new run. Only
+archived validation records; use a distinct identifier for each new run. Only
 `--publish` writes new variants/cases into the skill's experience catalog, and
 existing acceptance gates still apply. External experiment paths are retained
 as absolute evidence locations; bundled experiment paths remain toolkit-relative.

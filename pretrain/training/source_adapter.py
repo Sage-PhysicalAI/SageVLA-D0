@@ -1,4 +1,4 @@
-"""v210 explicit route isolation and train-window CDF; frozen v6 is not modified."""
+"""Dataset routing and cumulative training-window counts for trajectory sampling."""
 from bisect import bisect_right
 import importlib.util
 import json
@@ -9,7 +9,7 @@ import sys
 from audit_manifest import GR, NEW, read, root_filter, validate_manifest, windows
 
 ROOT=Path(__file__).resolve().parent
-V6=ROOT.parent/'fullpool-v203-resume-v6'
+TRAJECTORY_SAMPLING=ROOT.parent/'trajectory_sampling'
 _ROUTE=None
 
 def locate(cdf,ordinal):
@@ -38,8 +38,8 @@ class SourceAdapter:
         assert audit['passed'] and audit['effective_legacy_extension_overlap']==0
         self.audit={r['route']:r for r in audit['records']}
         if name not in GR+NEW:
-            sys.path.insert(0,str(V6))
-            spec=importlib.util.spec_from_file_location('v6_frozen_source_adapter',V6/'source_adapter.py')
+            sys.path.insert(0,str(TRAJECTORY_SAMPLING))
+            spec=importlib.util.spec_from_file_location('trajectory_source_adapter',TRAJECTORY_SAMPLING/'source_adapter.py')
             module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
             self.delegate=module.SourceAdapter(name)
             if name=='RoboMIND2':

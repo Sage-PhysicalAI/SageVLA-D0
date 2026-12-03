@@ -13,7 +13,7 @@ SEED=2026101317
 
 def setup():
     os.environ.update(HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',TOKENIZERS_PARALLELISM='false',INTERNVLA_QWEN_PATH=VLM)
-    sys.path[:0]=[str(REPO/'src'),str(M1/'fast-quality98-v1'),str(REPO/'d0_runtime'),str(M1)]
+    sys.path[:0]=[str(REPO/'src'),str(M1/'fast_action_model'),str(REPO/'d0_runtime'),str(M1)]
 
 def configuration():
     setup()
@@ -39,7 +39,7 @@ def build(stage):
     torch.manual_seed(SEED); torch.cuda.manual_seed_all(SEED)
     cfg=configuration()
     name='lerobot.policies.internvla_a1_5.m1_full_base_candidate'
-    spec=importlib.util.spec_from_file_location(name,M1/'fast-quality98-v1/modeling_egoverse_pretrain_98.py')
+    spec=importlib.util.spec_from_file_location(name,M1/'fast_action_model/modeling_egoverse_pretrain_98.py')
     mod=importlib.util.module_from_spec(spec);sys.modules[name]=mod;spec.loader.exec_module(mod)
     stage('construct_full_student_and_strict_teacher')
     with video.strict_video_constructor_scope(): policy=mod.EgoPretrain98Policy(cfg)

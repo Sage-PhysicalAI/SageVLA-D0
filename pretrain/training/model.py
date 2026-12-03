@@ -8,7 +8,7 @@ from state_text import text_configuration, require_text_model, install_text_suff
 ROOT = Path(__file__).resolve().parent
 M1 = ROOT.parent
 spec = importlib.util.spec_from_file_location(
-    "text98_complete_base_constructor", M1 / "gpu-base-v1/model_entry.py"
+    "text98_complete_base_constructor", M1 / "model_builder/model_entry.py"
 )
 original = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(original)

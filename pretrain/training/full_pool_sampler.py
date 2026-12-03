@@ -1,4 +1,4 @@
-"""Twenty families, disjoint v210 populations, and one-way issued-frontier migration."""
+"""Sample trajectories from disjoint dataset populations and restore the issued-input frontier."""
 import copy
 import importlib.util
 import math
@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 
 P=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('frozen_v6_sampler',P.parent/'fullpool-v203-resume-v6/full_pool_sampler.py')
+spec=importlib.util.spec_from_file_location('trajectory_sampler',P.parent/'trajectory_sampling/full_pool_sampler.py')
 old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 BASE=old.BASE
 OLD_COUNTS=old.OLD_COUNTS

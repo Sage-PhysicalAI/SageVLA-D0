@@ -1,4 +1,4 @@
-"""Independent speed candidate; unbound until accepted save and sealed frontier."""
+"""Training recipe, checkpoint compatibility identifiers and restart state."""
 import os
 import copy
 import importlib.util
@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent
 M1=ROOT.parent
-spec=importlib.util.spec_from_file_location('predecessor_contract',M1/'formal64-v1/contract.py')
+spec=importlib.util.spec_from_file_location('predecessor_contract',M1/'distributed_input/contract.py')
 old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
 Q,R,BASE=old.Q,old.R,old.BASE
 PRIVATE=Path(os.environ["D0_TRAIN_RELEASE_ROOT"])

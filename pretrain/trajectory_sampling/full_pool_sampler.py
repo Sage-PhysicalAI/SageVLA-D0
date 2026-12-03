@@ -12,9 +12,7 @@ from pathlib import Path
 import random
 
 PARENT = Path(__file__).resolve().parent.parent
-PREDECESSOR = PARENT / "formal64-v1"
-if not PREDECESSOR.is_dir():
-    PREDECESSOR = PARENT / "m1-formal64-v1"  # Published source archive spelling.
+PREDECESSOR = PARENT / "distributed_input"
 SPEC = importlib.util.spec_from_file_location(
     "frozen_m1_sampling", PREDECESSOR / "sampling.py"
 )

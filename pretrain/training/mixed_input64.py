@@ -1,4 +1,4 @@
-"""Original mixed pipeline plus isolated v203 source services, true BS4."""
+"""Construct mixed batches of four samples per rank with isolated trajectory workers."""
 
 import importlib.util
 import os
@@ -11,7 +11,7 @@ from source_service import request
 
 ROOT = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location(
-    "frozen_mixed_input", ROOT.parent / "formal64-v1/mixed_input64.py"
+    "frozen_mixed_input", ROOT.parent / "distributed_input/mixed_input64.py"
 )
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)

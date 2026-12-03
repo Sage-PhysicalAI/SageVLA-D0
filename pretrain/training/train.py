@@ -12,7 +12,7 @@ from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-sys.path[:0] = [str(ROOT), str(ROOT.parent), str(ROOT.parent / "mixed-gpu-v1")]
+sys.path[:0] = [str(ROOT), str(ROOT.parent), str(ROOT.parent / "multimodal_batches")]
 from contract import RECIPE, VERSIONS, R, atomic, capacity, require_recipe
 
 RANK = int(os.environ.get("RANK", "0"))

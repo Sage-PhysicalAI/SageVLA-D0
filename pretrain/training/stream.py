@@ -1,11 +1,11 @@
-"""Retain original issued/consumed protocol; add v203 identity checks."""
+"""Track issued and consumed training inputs and verify source identity."""
 import importlib.util
 import json
 from pathlib import Path
 from full_pool_sampler import FullPoolTrajectory, catalog, GR_COUNTS
 
 ROOT=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('original_stream',ROOT.parent/'formal64-v1/stream.py')
+spec=importlib.util.spec_from_file_location('original_stream',ROOT.parent/'distributed_input/stream.py')
 base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
 
 class Stream(base.Stream):

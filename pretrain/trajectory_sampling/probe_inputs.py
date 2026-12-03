@@ -85,7 +85,7 @@ def main(name, attempt):
             records.append(dict(reference=index, episode=ref.get('episode_index',ref.get('episode')), start=start,
                                 name=ref.get('name'), active_state_slots=out['state_mask'].nonzero().flatten().tolist(), sequence=sequence, state=state))
         # Reuse the production mixed join and exact model key allow-list.
-        sys.path.insert(0, str(ROOT.parent / "mixed-gpu-v1"))
+        sys.path.insert(0, str(ROOT.parent / "multimodal_batches"))
         from mixed_join import join, MODEL_KEYS
         from transformers import AutoTokenizer
         tokenizer = AutoTokenizer.from_pretrained(os.environ["INTERNVLA_QWEN_PATH"], local_files_only=True)

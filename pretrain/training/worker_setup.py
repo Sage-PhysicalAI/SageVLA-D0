@@ -1,4 +1,4 @@
-"""Explicit NEW service hooks only; no live runtime or source mutation."""
+"""Initialize the trajectory worker cache and deduplicate its import paths."""
 import os
 from pathlib import Path
 import sys

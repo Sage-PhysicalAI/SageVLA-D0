@@ -126,7 +126,7 @@ def serve(root, name, replica, fd, baseline=False, fixture=False, audit_rng=Fals
     import torch
 
     torch.set_num_threads(1)
-    from v4_optimizations import initialize, unique_owned_paths
+    from worker_setup import initialize, unique_owned_paths
 
     probe = None
     if not fixture:

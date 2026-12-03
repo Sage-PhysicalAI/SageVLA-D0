@@ -6,7 +6,7 @@ import sys
 import torch
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE / "fullpool-v210-resume-v6"), str(HERE.parent / "d0_runtime")]
+sys.path[:0] = [str(HERE / "training"), str(HERE.parent / "d0_runtime")]
 from model import build
 from benchmark_checkpoint import load_checkpoint
 from release_paths import CHECKPOINT_ROOT
