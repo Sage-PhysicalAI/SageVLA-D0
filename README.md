@@ -115,6 +115,8 @@ export D0_POLICY_PYTHON="$(command -v python)"
 
 Use the Qwen implementation shipped with Transformers 5.2.0 in this environment. The Transformers replacement step in the stock A1.5 tutorial applies only to A1.5.
 
+See the [installation guide](tutorials/installation.md#sagevla-d0-model-environment) for the post-training, server, and client environments.
+
 <a id="quick-start"></a>
 
 ## 🚀 Quick Start
@@ -182,11 +184,11 @@ On success the final JSON line includes `"passed": true`, `"step": 350000` and `
 
 ## 🧩 Pretraining
 
-The original System 1 recipe mixes manipulation trajectories (85%) with vision–language examples (15%). Reproducing it requires the prepared data, dataset adapters, source manifests and distributed runtime. [Pretraining guide](pretrain/README.md)
+The original System 1 recipe mixes manipulation trajectories (85%) with vision–language examples (15%). Reproducing it requires the prepared data, dataset adapters, source manifests and distributed runtime.
 
-System 0 is pretrained on paired end-effector poses and wrist wrenches under guidance from the frozen System 1. [System 0 pretraining recipe](pretrain/sys0/README.md)
+System 0 is pretrained on paired end-effector poses and wrist wrenches under guidance from the frozen System 1.
 
-https://github.com/serene-sivy/AHA-WAM
+See the [pretraining guide](pretrain/README.md) for both systems' training recipes.
 
 <a id="simulation-evaluation"></a>
 
@@ -243,7 +245,7 @@ The [Bench2Dex adapter](evaluation/Bench2Dex/) supports 26 task-specific policie
 
 ## 🎯 Post-training
 
-SageVLA-D0-Base provides the starting weights for System 1. In the post-training environment, fill in the config template with your LeRobot v3 dataset and model paths, then save it as `$HOME/sagevla-d0-posttrain/input.json`. [Environment](tutorials/installation.md#data-preparation-and-post-training) · [Config template](posttrain/configs/sagevla_d0.example.json) · [Data format](posttrain/data-format.md) · [Checkpoint setup](posttrain/README.md#configure-private-assets)
+SageVLA-D0-Base provides the starting weights for System 1. In the [post-training environment](tutorials/installation.md#data-preparation-and-post-training), fill in the [config template](posttrain/configs/sagevla_d0.example.json) with your [LeRobot v3 dataset](posttrain/data-format.md) and model paths, then save it as `$HOME/sagevla-d0-posttrain/input.json`.
 
 From the repository root, prepare the dataset and use the generated `training.json` to train System 1.
 
@@ -260,13 +262,13 @@ After System 1 finishes, set `assets.trained_sys1` in `training.json` to the pat
 bash posttrain/train.sh sys0 --config "$RUN/prepared/training.json" --output "$RUN/sys0"
 ```
 
-For joint training, see the supported modes and launch commands. [Post-training guide](posttrain/README.md#run-training)
+See the [post-training guide](posttrain/README.md) for checkpoint setup and joint training.
 
 <a id="real-robot-deployment"></a>
 
 ## 🦾 Real-Robot Deployment
 
-Use your post-training checkpoints and matching normalization statistics to prepare a private deployment config. Set up the server and client environments. [Deployment guide](deployment/README.md#assets-and-environment)
+Use your post-training checkpoints and matching normalization statistics to prepare a private deployment config. Set up the server and client environments.
 
 From the repository root, start the server in one terminal. Once it is ready, run the mock client in a second terminal to check the full inference loop with synthetic observations.
 
@@ -278,7 +280,7 @@ python -m deployment.serve --config /path/to/station.json
 python -m deployment.client --config /path/to/station.json --mock --duration 20
 ```
 
-Continue to the deployment guide for physical execution. [Run on hardware](deployment/README.md#run-on-hardware) · [Deployment interface](deployment/interface.md)
+See the [deployment guide](deployment/README.md) for environment setup, hardware execution, and the interface contract.
 
 <a id="inference-acceleration-skill"></a>
 
@@ -290,7 +292,9 @@ To optimize VLA inference, open this repository in your coding agent and give it
 Read and follow skills/vla-inference-optimizer/SKILL.md to optimize SageVLA-D0 inference.
 ```
 
-If the skill is registered, invoke it as `$vla-inference-optimizer`. See the skill README for setup and more examples. [English](skills/vla-inference-optimizer/README.md) · [简体中文](skills/vla-inference-optimizer/README.zh-CN.md)
+If the skill is registered, invoke it as `$vla-inference-optimizer`.
+
+See the [inference acceleration guide](skills/vla-inference-optimizer/README.md) for setup and examples.
 
 <a id="license-and-citation"></a>
 
