@@ -38,7 +38,7 @@ def load_student(checkpoint):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=Path, default=CHECKPOINT_ROOT / "pretrain/485000")
+    parser.add_argument("--checkpoint", type=Path, default=CHECKPOINT_ROOT / "pretrain/350000")
     args = parser.parse_args()
     policy, step = _load_student(args.checkpoint)
     print(json.dumps(dict(passed=True, step=step, student_entries=len(policy.state_dict()),

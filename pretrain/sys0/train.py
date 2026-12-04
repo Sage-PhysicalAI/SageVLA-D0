@@ -1,4 +1,4 @@
-"""Pretrain the released SageVLAD0 with an online, frozen 485k Sys1."""
+"""Pretrain SageVLAD0 with online guidance from frozen SageVLA-D0-Base."""
 
 import argparse
 from contextlib import nullcontext
@@ -52,8 +52,6 @@ def make_model(text, stats, device):
 
 def initialize(model, path):
     payload = checkpoint.read_payload(path)
-    if payload.get("step") != 200000:
-        raise ValueError("Expected the original 200k expert initialization")
     weights = payload["model"]
     for module, prefix in (
         (model.sys0.expert, "model.qwen3_5_with_expert.action_expert."),
@@ -61,6 +59,7 @@ def initialize(model, path):
         (model.sys0.time_out, "model.action_time_mlp_out."),
     ):
         module.load_state_dict({key: weights[prefix + key] for key in module.state_dict()}, strict=True)
+    return payload.get("step")
 
 
 def export(path, model, ema, step, stats_hash):
@@ -115,6 +114,9 @@ def main():
     ap.add_argument("--resume", type=Path)
     args = ap.parse_args()
     cfg = read(args.config)
+    steps = 1 if args.smoke else cfg.get("steps")
+    if steps is None or steps < 1:
+        raise ValueError("Set steps to a positive update budget for Sys0 pretraining")
     world = int(os.environ.get("WORLD_SIZE", "1"))
     rank = int(os.environ.get("RANK", "0"))
     device = torch.device("cuda", int(os.environ.get("LOCAL_RANK", "0")))
@@ -131,16 +133,19 @@ def main():
     stats = Quantiles(quant, 13)
     shash = digest(Path(cfg["statistics"]))
     frozen = SageVLAD0Sys1(cfg["qwen"], str(device)).to(device)
-    if frozen.load_student(Path(cfg["vla_checkpoint"])) != 485000:
-        raise ValueError("Expected the frozen 485k student")
+    vla_step = frozen.load_student(Path(cfg["vla_checkpoint"]))
+    if vla_step != 350000:
+        raise ValueError(f"Expected SageVLA-D0-Base at step 350000, got step {vla_step}")
     frozen.eval().requires_grad_(False)
     proc = AutoProcessor.from_pretrained(cfg["qwen"], local_files_only=True)
     model = make_model(frozen.text_model.config, stats, device)
-    initialize(model, Path(cfg["ae_checkpoint"]))
+    ae_step = initialize(model, Path(cfg["ae_checkpoint"]))
+    if rank == 0:
+        print(json.dumps({"ae_checkpoint_step": ae_step}, default=str), flush=True)
     wrapped = DistributedDataParallel(model, device_ids=[device.index]) if world > 1 else model
     ema = checkpoint.JointEMA(model, 0.99)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=0.01)
-    steps, per_rank = cfg["steps"], cfg["batch_per_gpu"]
+    per_rank = cfg["batch_per_gpu"]
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, partial(cosine_warmup_factor, warmup=1000, decay=steps, floor=0.05)
     )
@@ -152,6 +157,7 @@ def main():
     ident = dict(
         stage="sys0_pretrain",
         config=cfg,
+        vla_step=vla_step,
         statistics_sha256=shash,
         world=world,
         prepared={

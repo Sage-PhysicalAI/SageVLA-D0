@@ -1,4 +1,4 @@
-"""Convert the frozen 485k student's native 98-slot prediction to the release trajectory interface."""
+"""Convert the frozen Sys1 student's native 98-slot prediction to the release trajectory interface."""
 
 import numpy as np
 import torch

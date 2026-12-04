@@ -1,7 +1,7 @@
 {
   "assets": {
     "qwen": "/path/to/qwen",
-    "pretrain_sys1": "/path/to/pretrain/485000/checkpoint.pt",
+    "pretrain_sys1": "/path/to/pretrain/350000/posttrain-init.pt",
     "trained_sys1": "/path/to/sys1-run/checkpoint.pt"
   },
   "data": {

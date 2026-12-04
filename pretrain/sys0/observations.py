@@ -1,4 +1,4 @@
-"""Source-native state text, camera order and image preprocessing for the 485k student."""
+"""Source-native state text, camera order and image preprocessing for the frozen Sys1 student."""
 
 from collections import OrderedDict
 
