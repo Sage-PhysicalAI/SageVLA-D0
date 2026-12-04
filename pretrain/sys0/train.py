@@ -16,10 +16,10 @@ from transformers import AutoProcessor
 
 from lerobot.datasets.sagevla_d0.episodes import digest
 from lerobot.datasets.sagevla_d0.observation import Quantiles
+from lerobot.optim.schedulers import cosine_warmup_factor
 from lerobot.policies.sagevla_d0 import checkpoint
 from lerobot.policies.sagevla_d0.sys0 import SageVLAD0
 from lerobot.policies.sagevla_d0.sys1 import SageVLAD0Sys1
-from lerobot.scripts.sagevla_d0_train import _schedule
 from guidance import sys0_inputs, sys1_inputs, trajectory
 from quota_sampler import SourceQuotaShard
 from windows import SourceWindows, read
@@ -141,7 +141,9 @@ def main():
     ema = checkpoint.JointEMA(model, 0.99)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=0.01)
     steps, per_rank = cfg["steps"], cfg["batch_per_gpu"]
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, partial(_schedule, warmup=1000, decay=steps, floor=0.05))
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, partial(cosine_warmup_factor, warmup=1000, decay=steps, floor=0.05)
+    )
     prepared = Path(cfg["prepared"])
     mf = read(prepared / "prepared.json")
     names = mf["sources"]

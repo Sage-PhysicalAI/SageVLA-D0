@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import math
 import os
 from functools import partial
 from pathlib import Path
@@ -14,7 +13,7 @@ from torch.utils.data import DataLoader
 from lerobot.datasets.sagevla_d0.dataset import PreparedDataset, collate_samples
 from lerobot.datasets.sagevla_d0.episodes import digest
 from lerobot.datasets.utils import load_json
-from lerobot.optim.schedulers import CosineDecayWithWarmupSchedulerConfig
+from lerobot.optim.schedulers import CosineDecayWithWarmupSchedulerConfig, cosine_warmup_factor
 from lerobot.policies.sagevla_d0 import checkpoint
 from lerobot.policies.sagevla_d0.sampling import RepeatedEpochShard
 from lerobot.policies.sagevla_d0.sys0 import SageVLAD0
@@ -60,14 +59,6 @@ def _loader(dataset, rank, world, recipe, start, stop):
     )
 
 
-def _schedule(step, *, warmup, decay, floor):
-    update = step + 1
-    if update <= warmup:
-        return update / warmup
-    fraction = min(1, (update - warmup) / max(1, decay - warmup))
-    return floor + (1 - floor) * 0.5 * (1 + math.cos(math.pi * fraction))
-
-
 def _optimizer(system, recipe):
     stage = system.stage
     groups, schedules = [], []
@@ -88,7 +79,7 @@ def _optimizer(system, recipe):
         floor = 1e-6 if stage == "joint" and name == "sys0" else 5e-6
         schedules.append(
             partial(
-                _schedule,
+                cosine_warmup_factor,
                 warmup=2000 if name == "sys1" else 1000,
                 decay=80000 if frozen_stage else recipe["steps"],
                 floor=floor / peak,

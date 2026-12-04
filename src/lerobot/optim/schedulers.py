@@ -132,6 +132,15 @@ class CosineDecayWithWarmupSchedulerConfig(LRSchedulerConfig):
         return LambdaLR(optimizer, lr_lambda, -1)
 
 
+def cosine_warmup_factor(step: int, *, warmup: int, decay: int, floor: float) -> float:
+    """Scale a zero-based scheduler step with linear warmup and fixed-horizon cosine decay."""
+    update = step + 1
+    if update <= warmup:
+        return update / warmup
+    fraction = min(1, (update - warmup) / max(1, decay - warmup))
+    return floor + (1 - floor) * 0.5 * (1 + math.cos(math.pi * fraction))
+
+
 def save_scheduler_state(scheduler: LRScheduler, save_dir: Path) -> None:
     state_dict = scheduler.state_dict()
     write_json(state_dict, save_dir / SCHEDULER_STATE)

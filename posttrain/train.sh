@@ -8,4 +8,4 @@ export CUBLAS_WORKSPACE_CONFIG="${CUBLAS_WORKSPACE_CONFIG:-:4096:8}"
 
 exec "${POSTTRAIN_PYTHON:-python}" -m torch.distributed.run \
   --standalone --nproc-per-node "${POSTTRAIN_NPROC:-8}" \
-  --module lerobot.scripts.sagevla_d0_train "$@"
+  "$root/posttrain/train.py" "$@"
