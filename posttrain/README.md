@@ -1,6 +1,6 @@
 # SageVLA D0 post-training
 
-Fine-tune the arm-and-hand policy (System 1, or Sys1), fit the high-rate arm controller (System 0, or Sys0) using that policy, or train both together. Run the commands from the repository root.
+Fine-tune the arm-and-hand policy (System 1, or Sys1), fit the high-rate arm controller (System 0, or Sys0) using that policy, or train both together. Run the commands from the repository root. [train.sh](train.sh) launches [train.py](train.py) through `torchrun`.
 
 ## Choose the run
 
@@ -8,13 +8,10 @@ Fine-tune the arm-and-hand policy (System 1, or Sys1), fit the high-rate arm con
 | --- | --- | --- | ---: |
 | Train Sys1 | `sys1` | `assets.pretrain_sys1` | 60,000 |
 | Train SageVLA D0 Sys0 with frozen Sys1 | `sys0` | `assets.trained_sys1` from the Sys1 stage | 40,000 |
-| Train both with Full gradients | `joint --mode full` | `assets.pretrain_sys1` | 80,000 |
-| Train both with knowledge isolation | `joint --mode ki` | `assets.pretrain_sys1` | 80,000 |
+| Train both with Sys0 gradients into Sys1 | `joint --mode full` | `assets.pretrain_sys1` | 80,000 |
+| Train both with stop-gradient from Sys0 to Sys1 | `joint --mode ki` | `assets.pretrain_sys1` | 80,000 |
 
-Both joint modes train Sys1 with its own action loss. In `full` mode, gradients from the Sys0 loss also reach the Sys1 vision–language model (VLM)
-prefix and final action-expert evaluation. In knowledge isolation (`ki`) mode, Sys0 receives the Sys1 outputs with gradients detached, so its loss updates only Sys0. Both workflows use the same
-SageVLA D0 Sys0 architecture with an eight-feature metadata token, cached attention keys and values from the VLM, reanchored Sys1 poses and
-causal wrench history.
+Both joint modes train Sys1 with its own continuous-action flow-matching loss. In `full` mode, the Sys0 loss also backpropagates through the Sys1 vision–language model (VLM) prefix and the final Sys1 action-expert evaluation. In `ki` mode, the Sys1 rollout that supplies the pose plan and VLM key/value cache to Sys0 runs with gradients disabled, so the Sys0 loss updates only Sys0. Both modes use the same Sys0 architecture with an eight-feature metadata token, the VLM cache, reanchored Sys1 poses, and causal wrench history.
 
 ## Configure private assets
 
@@ -33,7 +30,7 @@ causal wrench history.
 The [Base download](../README.md#download-the-weights) is a directory. The post-training launcher reads a PyTorch file containing the `model` and `step` entries. If you downloaded the Hugging Face weights, run this once from the repository root in the model environment, using the same `D0_CKPT_ROOT` as in the download commands. Set `assets.pretrain_sys1` to the absolute path printed by the command.
 
 ```bash
-python - "$D0_CKPT_ROOT/pretrain/485000" <<'PYTHON'
+python - "$D0_CKPT_ROOT/pretrain/350000" <<'PYTHON'
 import sys
 from pathlib import Path
 
@@ -78,13 +75,12 @@ selected model and loads the configured initialization on GPU.
 
 ## Check before training
 
-Use the same stage and joint mode as the requested run. The examples below use joint KI. For staged checks,
-substitute `sys1` or `sys0` for `joint --mode ki`.
+Start with `sys1` for staged training. Use `sys0` to check the second stage after setting `assets.trained_sys1`. For a joint run, use `joint` with the planned `--mode`.
 
 ```bash
-POSTTRAIN_NPROC=1 bash posttrain/train.sh joint --mode ki \
+POSTTRAIN_NPROC=1 bash posttrain/train.sh sys1 \
   --config "$POSTTRAIN_CONFIG" --check-data
-POSTTRAIN_NPROC=1 bash posttrain/train.sh joint --mode ki \
+POSTTRAIN_NPROC=1 bash posttrain/train.sh sys1 \
   --config "$POSTTRAIN_CONFIG" --check-weights
 ```
 
@@ -95,7 +91,7 @@ POSTTRAIN_NPROC=1 bash posttrain/train.sh joint --mode ki \
   stage's `batch_size` and `accumulation` to 1 in the smoke config to reduce memory. A one-rank checkpoint
   supports one-rank resume. Start the eight-rank run with the selected initialization weights.
 
-## Run on eight GPUs
+## Run training
 
 Set each output variable to the requested run directory.
 

@@ -7,45 +7,57 @@ for configuration fields and WebSocket requests, responses and timing.
 
 ## Assets and environment
 
-Copy [the example configuration](configs/sagevla_d0.example.json) to a private
-location. Supply your checkpoint paths, Qwen processor, normalization statistics
-and trained task prompt. Install the [model server environment](../tutorials/installation.md#model-server)
-and [client dependencies](../tutorials/installation.md#sagevla-d0-client-environment).
+Copy the deployment template that matches your checkpoint to a private
+`station.json`. Set `assets.qwen` to the Qwen directory used for post-training,
+fill in the task prompt, and keep the camera and joint-slot order used during
+training. [Configuration templates](configs/)
 
-The checkpoint layouts are described in the [post-training guide](../posttrain/README.md).
-For separated training, set `assets.sys1` and `assets.sys0` and provide the original
-`sys1_statistics` and `sys0_statistics`. For joint training, use `assets.joint`
-with the same two statistics files, and remove the staged `assets.sys1` and
-`assets.sys0` entries from the template.
-For separately trained models, the server checks that the Sys1 checkpoint matches the one used during Sys0 training. For joint training it restores both systems from one checkpoint. It uses exponential moving average (EMA) weights when available.
+| Training workflow | Deployment checkpoint fields |
+| --- | --- |
+| Staged | Set `assets.sys1` to the exact frozen checkpoint used by the Sys0 run, and `assets.sys0` to that run's `checkpoint.pt`. |
+| Joint | Set `assets.joint` to the joint run's `checkpoint.pt` and remove `assets.sys1` and `assets.sys0`. |
+
+For `assets.sys1_statistics`, use `data.sys1_statistics` from the training
+config. For `assets.sys0_statistics`, use `data.pretrained_sys0_statistics` if
+the run used it, or `data.sys0_statistics` otherwise. The server verifies that
+the statistics and processor files match the checkpoint. It uses exponential
+moving average (EMA) weights for Sys0 or the joint model when available.
+
+Set up the two environments on the same host. [Model server](../tutorials/installation.md#model-server) · [Client](../tutorials/installation.md#sagevla-d0-client-environment)
 
 Run the commands below from the root of this repository.
 
 ## Start and validate
 
 ```bash
-python -m deployment.serve --config /path/to/private-config.json
-python -m deployment.client --config /path/to/private-config.json --mock --duration 20
+# Server terminal
+python -m deployment.serve --config /path/to/station.json
+
+# Client terminal
+python -m deployment.client --config /path/to/station.json --mock --duration 20
 ```
 
-Use separate terminals on the same host and activate the corresponding environment in each
-terminal. The service listens on loopback and warms the model before reporting
-readiness. The client waits for a complete causal history and the initial Sys1
-cache before starting the control clock. Both commands accept `--port`. The
-client reports completed requests, accepted plans and skipped slots. On CUDA,
-the default path captures vision, Sys1 sampling, and Sys0 conditioning and
-sampling. Set `cuda_graph` to `false` to
-run inference in standard PyTorch eager mode without CUDA Graph capture.
+Activate the corresponding environment in each terminal. Wait for the server to
+print `SageVLA D0 ready` before starting the client. Both commands use port `8004`
+on loopback by default. If you pass `--port`, use the same value in both terminals.
 
-For actual execution, supply the device serials, calibrated tool center point (TCP) and the correct
-camera role order, then explicitly choose `--execute`. Flexiv uses joint-position
-control by default. Set `hardware.arm_control_mode` to `cartesian-impedance` to use
-impedance. For Revo2, configure the six checkpoint hand slots, joint ranges,
-serial port and slave ID. Use the [Wuji template](configs/sagevla_d0.wuji.example.json)
-for a Wuji-trained checkpoint and its statistics. The template uses the
-20 joint slots emitted by the [Wuji training profile](../posttrain/data-format.md#wuji-prepared-episodes).
-Fill the calibrated TCP offset and the 20 per-joint `lower_rad` and
-`upper_rad` values in `hardware.hand` for physical execution.
+Mock mode uses synthetic devices, so the hardware serials and calibration can
+be filled in later. Check that the final client summary reports `plans` greater
+than zero and use `sys1_hz`, `sys0_hz`, and the skipped-slot counts to see the
+cadence achieved on your host. On CUDA, the default path captures vision, Sys1
+sampling, and Sys0 conditioning and sampling. Set `cuda_graph` to `false` to run
+in standard PyTorch eager mode.
+
+## Run on hardware
+
+Install the client dependencies for your station and fill in its calibration
+and device configuration. With the server running, launch the client in execute mode.
+
+```bash
+python -m deployment.client --config /path/to/station.json --execute --duration 20
+```
+
+See the hardware dependencies and field definitions. [Client environment](../tutorials/installation.md#sagevla-d0-client-environment) · [Interface contract](interface.md#configuration)
 
 ## Timing and contract
 
