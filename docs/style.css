@@ -108,6 +108,8 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); ou
 .hero { padding: clamp(2.5rem,5vw,4.5rem) 0 3rem; background: radial-gradient(ellipse 85% 64% at 50% 8%,var(--accent) 0%,transparent 80%); }
 h1 { letter-spacing: 0; font-size: clamp(2.4rem,6.4vw,4.4rem); font-weight: 650; line-height: 1.08; background: linear-gradient(95deg,#005ea8,#1487d0 70%,#2aa8f2); color: transparent; background-clip: text; }
 [data-theme="dark"] h1 { background-image: linear-gradient(95deg,#8ec1ff,#4ebcff); }
+.dual-mark { color: #a74317; text-decoration: none; }
+[data-theme="dark"] .dual-mark { color: #ffb17a; }
 .subtitle { font-size: clamp(1.05rem,1.65vw,1.25rem); font-weight: 400; letter-spacing: 0; line-height: 1.65; color: var(--muted); }
 .authors { font-weight: 650; color: var(--ink); margin-top: 1.4rem; }
 .affiliations { display: flex; justify-content: center; align-items: center; margin: .9rem 0; }
