@@ -5,9 +5,9 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project.urls]
-homepage = "https://github.com/InternRobotics/InternVLA-A1.5"
-source = "https://github.com/InternRobotics/InternVLA-A1.5"
-issues = "https://github.com/InternRobotics/InternVLA-A1.5/issues"
+homepage = "https://sage-physicalai.github.io/SageVLA-D0/"
+source = "https://github.com/Sage-PhysicalAI/SageVLA-D0"
+issues = "https://github.com/Sage-PhysicalAI/SageVLA-D0/issues"
 
 [project]
 name = "internvla-a1-5"

@@ -102,7 +102,7 @@ The policy environment uses **Python 3.11**, **CUDA 12.8** and **PyTorch 2.10.0*
 ### Inference Environment
 
 ```bash
-git clone --branch release_D0 https://github.com/Sage-PhysicalAI/SageVLA-D0.git SageVLA-D0
+git clone https://github.com/Sage-PhysicalAI/SageVLA-D0.git SageVLA-D0
 cd SageVLA-D0
 conda create -y -n d0-policy python=3.11
 conda activate d0-policy

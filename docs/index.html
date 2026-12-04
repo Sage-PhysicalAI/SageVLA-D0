@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SageVLA-D0 combines task-level arm and hand planning with high-frequency force feedback for dexterous manipulation.">
+  <title>SageVLA-D0 · Dexterous Manipulation</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="images/sagevla-d0.svg">
+  <link rel="stylesheet" href="style.css?v=dual">
+  <script defer src="page.js?v=cleaning-full"></script>
+</head>
+<body id="top">
+  <header>
+    <div class="wrap bar">
+      <a class="wordmark" href="#top"><img class="mark" src="images/sagevla-d0.svg" width="36" height="36" alt="">SageVLA-D0</a>
+      <nav aria-label="Sections">
+        <a href="#abstract">Abstract</a><a href="#model">Model</a><a href="#data">Data</a><a href="#experiments">Experiments</a><a href="#benchmarks">Benchmarks</a><a href="#bibtex">BibTeX</a>
+      </nav>
+      <button class="theme" hidden type="button" aria-label="Use dark theme">☾</button>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1 aria-label="SageVLA-D0. D stands for Dual.">SageVLA-<abbr class="dual-mark" title="D stands for Dual">D</abbr>0</h1>
+        <p class="subtitle">A <strong class="dual-mark">Dual</strong>-System Framework for High-Frequency<br class="wide"> Interaction-Aware Dexterous Manipulation</p>
+        <p class="authors">Physical Intelligence Team, Shanghai AI Laboratory</p>
+        <div class="affiliations"><img src="images/lab.png" alt="Shanghai Artificial Intelligence Laboratory"></div>
+        <div class="actions">
+          <a class="button primary" href="https://arxiv.org/abs/2612.02556">Paper</a>
+          <a class="button" href="https://dhow.top/en/posts/d0.html">Blog</a>
+          <a class="button" href="https://huggingface.co/collections/InternRobotics/sagevla-d0">Hugging Face</a>
+          <a class="button" href="https://github.com/Sage-PhysicalAI/SageVLA-D0/tree/main">GitHub</a>
+          <a class="button" href="#bibtex">BibTeX</a>
+        </div>
+        <figure class="teaser"><a href="images/teaser.png"><img src="images/teaser.png" width="2300" height="1295" alt="SageVLA-D0 overview showing data sources, the dual-system policy, real-world tasks, and simulation benchmarks"></a>
+          <figcaption>SageVLA-D0 introduces the first two-stage pretraining paradigm for an asynchronous dual-system policy that couples a general-purpose arm–hand planner (System 1) with a force-native interaction expert (System 0).</figcaption>
+        </figure>
+        <div class="stats">
+          <div><strong>85.71%</strong><h2>Real-world success</h2></div>
+          <div><strong>66.18%</strong><h2>DexJoCo success</h2></div>
+          <div><strong>40 Hz</strong><h2>On-robot System 0 inference</h2></div>
+          <div><strong>1.19B</strong><h2>Training frames</h2></div>
+        </div>
+      </div>
+    </section>
+    <section id="introduction">
+      <div class="wrap">
+        <h2 class="eyebrow" id="abstract">Abstract</h2>
+        <figure class="film">
+          <video aria-label="SageVLA-D0 project overview" controls playsinline preload="none" poster="images/overview.jpg?v=206ed5e40c" src="videos/overview.mp4?v=224d3224a0"></video>
+        </figure>
+        <div class="abstract-copy">
+          <p>Generalist vision–language–action (VLA) policies can generate task-level plans, but dexterous manipulation requires adapting ongoing actions to changing contact conditions while preserving task intent. The report presents SageVLA-D0, an asynchronous dual-system policy, as the first VLA framework to couple a generalist task-level planner with a dedicated high-frequency interaction expert pretrained on paired end-effector pose–wrench data. Pretraining proceeds in two stages. System 1 learns coordinated arm–hand planning from human and robot trajectories with vision–language data, followed by pose–force pretraining of System 0 with System 1 frozen. System 0 learns to predict future end-effector poses from pose–wrench histories, with future wrench prediction as auxiliary supervision. Hybrid guidance, combining cached vision–language context and System 1’s predicted arm trajectory, is shared across pretraining and deployment. At deployment, System 1 plans at 10 Hz, while System 0 refines arm motion at 40 Hz using fresh physical feedback without repeated VLM inference. A reusable agentic skill enables GPT to profile VLA inference, optimize code, and validate numerical equivalence and GPU latency. On an NVIDIA RTX 5090, it achieves 4.29× and 5.6× single-module inference speedups for System 1 and System 0. In simulation, standalone System 1 achieves 66.18% on DexJoCo, leading evaluated policies without tactile input, 53.79% on the 19-task DexVerse benchmark, leading compared methods, and 33.6% stable success on Bench2Dex. Across 6 real-world contact-rich dexterous manipulation tasks and seven evaluation settings, the complete SageVLA-D0 system achieves 85.7% mean success, exceeding System 1 alone by 40.0%, π<sub>0.5</sub> by 32.38%, and ForceVLA by 52.38%.</p>
+        </div>
+      </div>
+    </section>
+    <section id="model">
+      <div class="wrap">
+        <p class="eyebrow">Model</p>
+        <h2>The SageVLA-D0 framework</h2>
+        <p class="lead">SageVLA-D0 is an asynchronous framework in which the task policy (System 1) provides hybrid guidance to the interaction policy (System 0) through cached vision–language context and an arm trajectory.</p>
+        <fieldset class="model-card" aria-label="Model figure">
+          <input class="view-choice" type="radio" name="model-view" id="view-training" aria-controls="training-figure" checked>
+          <label for="view-training">Architecture &amp; training</label>
+          <input class="view-choice" type="radio" name="model-view" id="view-inference" aria-controls="inference-figure">
+          <label for="view-inference">Asynchronous inference</label>
+          <input class="view-choice" type="radio" name="model-view" id="view-runtime" aria-controls="runtime-figure">
+          <label for="view-runtime">Inference acceleration</label>
+          <figure class="paper-model" id="training-figure">
+            <img class="figure-canvas" src="images/method.svg" width="878" height="439" alt="Observations feed the two policies, which produce separate hand and arm trajectories. System 0 also predicts wrist wrench. The lower panels show the 98D action space and two training stages.">
+          </figure>
+          <figure class="paper-model" id="inference-figure">
+            <img class="figure-canvas" src="images/schedule.svg" width="842" height="220" alt="Two 100 ms task cycles. System 0 reads fresh physical feedback four times per cycle while System 1 prepares the next guidance bundle.">
+          </figure>
+          <figure class="paper-model" id="runtime-figure">
+            <img class="figure-canvas" src="images/deployment.svg" width="533" height="514" alt="Agent workflow, native and optimized latency on an RTX 5090, and the three optimizations used by the policies">
+          </figure>
+        </fieldset>
+      </div>
+    </section>
+    <section id="data">
+      <div class="wrap">
+        <p class="eyebrow">Data</p>
+        <h2>1.19B manipulation frames and 9.58M vision–language records</h2>
+        <p class="lead">System 1 learns from 12,016 hours of human and robot motion recorded across 19 datasets. System 0 trains on paired motion and force.</p>
+        <fieldset class="data-mixture" aria-label="Pretraining data">
+          <input class="view-choice" type="radio" id="mix-actions" name="mixture-page" aria-controls="mix-actions-panel" checked>
+          <label for="mix-actions">Action / trajectory</label>
+          <input class="view-choice" type="radio" id="mix-language" name="mixture-page" aria-controls="mix-language-panel">
+          <label for="mix-language">Vision–language</label>
+          <input class="view-choice" type="radio" id="mix-force" name="mixture-page" aria-controls="mix-force-panel">
+          <label for="mix-force">Position–force</label>
+          <div class="mixture-page" id="mix-actions-panel" role="region" aria-labelledby="actions-title">
+            <div class="mixture-heading"><h3 id="actions-title">Manipulation trajectories</h3><span>85% of Stage 1 samples</span></div>
+            <div class="action-layout">
+              <div class="modality">
+                <div class="modality-ring" aria-hidden="true"><img src="images/sagevla-d0.svg" alt=""></div>
+                <dl class="modality-key">
+                  <div style="--swatch:#a8c8e5"><dt>Real robot</dt><dd>51.92%</dd></div>
+                  <div style="--swatch:#b6d5c6"><dt>Simulation</dt><dd>31.14%</dd></div>
+                  <div style="--swatch:#c6b7df"><dt>Egocentric human</dt><dd>16.94%</dd></div>
+                </dl>
+              </div>
+              <div><h4>Sampling share by source</h4>
+                <div class="source-key"><span>A1.5 sources</span><span>Added sources</span></div>
+                <ul class="source-bars">
+                  <li class="added" style="--share:26.71"><span>EgoVerse</span><i aria-hidden="true"></i><b>26.71%</b></li>
+                  <li class="a15" style="--share:18.27"><span>InternData-A1</span><i aria-hidden="true"></i><b>18.27%</b></li>
+                  <li class="a15" style="--share:15.35"><span>AgiBotWorld</span><i aria-hidden="true"></i><b>15.35%</b></li>
+                  <li class="added" style="--share:12.87"><span>GR00T-X Sim</span><i aria-hidden="true"></i><b>12.87%</b></li>
+                  <li class="a15" style="--share:8.64"><span>RoboMIND</span><i aria-hidden="true"></i><b>8.64%</b></li>
+                  <li class="added" style="--share:5.19"><span>Sharpa</span><i aria-hidden="true"></i><b>5.19%</b></li>
+                  <li class="a15" style="--share:4.77"><span>Galaxea</span><i aria-hidden="true"></i><b>4.77%</b></li>
+                  <li class="added" style="--share:2.17"><span>T-Rex</span><i aria-hidden="true"></i><b>2.17%</b></li>
+                  <li class="added" style="--share:1.52"><span>ManuFacet (gripper)</span><i aria-hidden="true"></i><b>1.52%</b></li>
+                  <li class="added" style="--share:1.37"><span>LabDex</span><i aria-hidden="true"></i><b>1.37%</b></li>
+                  <li class="added" style="--share:1.16"><span>Dexora</span><i aria-hidden="true"></i><b>1.16%</b></li>
+                  <li class="added" style="--share:0.83"><span>HRDexDB (robot)</span><i aria-hidden="true"></i><b>0.83%</b></li>
+                  <li class="added" style="--share:0.47"><span>FMB</span><i aria-hidden="true"></i><b>0.47%</b></li>
+                  <li class="added" style="--share:0.39"><span>T-DEX</span><i aria-hidden="true"></i><b>0.39%</b></li>
+                  <li class="added" style="--share:0.28"><span>HRDexDB (human)</span><i aria-hidden="true"></i><b>0.28%</b></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="mixture-page" id="mix-language-panel" role="region" aria-labelledby="language-title">
+            <div class="mixture-heading"><h3 id="language-title">9.582M vision–language records</h3><span>15% of Stage 1 samples</span></div>
+            <div class="mixture-proportions" aria-hidden="true">
+              <span style="flex-grow:1.468; background:#a8c8e5"></span>
+              <span style="flex-grow:1.717; background:#b6d5c6"></span>
+              <span style="flex-grow:2.63; background:#e7c788"></span>
+              <span style="flex-grow:3.767; background:#c6b7df"></span>
+            </div>
+            <div class="qa-grid">
+              <div class="qa-example" style="--swatch:#a8c8e5">
+                <h4>General QA</h4><p class="qa-count">1.468M <span>· 15.3%</span></p><p>VQA, captions, and OCR</p>
+                <figure><img loading="lazy" src="images/mixture/general.jpg" alt="How many cats in the picture?"><figcaption>How many cats in the picture?<strong>2</strong></figcaption></figure>
+              </div>
+              <div class="qa-example" style="--swatch:#b6d5c6">
+                <h4>Box QA</h4><p class="qa-count">1.717M <span>· 17.9%</span></p><p>Object and region grounding</p>
+                <figure><img loading="lazy" src="images/mixture/box.jpg" alt="Locate the orange at the bottom."><figcaption>Locate the orange at the bottom.<strong>[341, 232, 406, 297]</strong></figcaption></figure>
+              </div>
+              <div class="qa-example" style="--swatch:#e7c788">
+                <h4>Point QA</h4><p class="qa-count">2.630M <span>· 27.4%</span></p><p>Point and spatial grounding</p>
+                <figure><img loading="lazy" src="images/mixture/point.jpg" alt="Where is the coffee maker?"><figcaption>Where is the coffee maker?<strong>[(458, 178)]</strong></figcaption></figure>
+              </div>
+              <div class="qa-example" style="--swatch:#c6b7df">
+                <h4>Trajectory QA</h4><p class="qa-count">3.767M <span>· 39.3%</span></p><p>Ordered motion waypoints</p>
+                <figure><img loading="lazy" src="images/mixture/trajectory.jpg" alt="Predict the path to upright the bottle."><figcaption>Predict the path to upright the bottle.<strong>[(128, 167), (144, 167), …]</strong></figcaption></figure>
+              </div>
+            </div>
+          </div>
+          <div class="mixture-page" id="mix-force-panel" role="region" aria-labelledby="force-title">
+            <div class="mixture-heading"><h3 id="force-title">7.402M position–force windows</h3><span>System 0 pretraining</span></div>
+            <div class="mixture-proportions" aria-hidden="true">
+              <span style="flex-grow:50; background:#d7b877"></span>
+              <span style="flex-grow:25; background:#a8cfc0"></span>
+              <span style="flex-grow:25; background:#a8c8e5"></span>
+            </div>
+            <div class="force-grid">
+              <div class="force-example" style="--swatch:#d7b877">
+                <h4>RH20T</h4><p class="qa-count">4,500,718 <span>windows</span></p>
+                <img class="force-photo" loading="lazy" src="images/mixture/rh20t.jpg" alt="Robot observation from RH20T">
+                <figure><figcaption>Recorded force magnitude (N)</figcaption><img loading="lazy" src="images/mixture/rh20t-force.svg" alt="RH20T force trace from −1.5 to +1.5 seconds"></figure>
+                <p class="sampling-weight"><strong>50%</strong> of sampled windows</p>
+              </div>
+              <div class="force-example" style="--swatch:#a8cfc0">
+                <h4>FMB</h4><p class="qa-count">293,065 <span>windows</span></p>
+                <img class="force-photo" loading="lazy" src="images/mixture/fmb.jpg" alt="Robot observation from FMB">
+                <figure><figcaption>Recorded force magnitude (N)</figcaption><img loading="lazy" src="images/mixture/fmb-force.svg" alt="FMB force trace from −1.5 to +1.5 seconds"></figure>
+                <p class="sampling-weight"><strong>25%</strong> of sampled windows</p>
+              </div>
+              <div class="force-example" style="--swatch:#a8c8e5">
+                <h4>ManuFacet</h4><p class="qa-count">2,608,613 <span>windows</span></p>
+                <img class="force-photo" loading="lazy" src="images/mixture/manufacet.jpg" alt="Robot observation from ManuFacet">
+                <figure><figcaption>Recorded force magnitude (N)</figcaption><img loading="lazy" src="images/mixture/manufacet-force.svg" alt="ManuFacet force trace from −1.5 to +1.5 seconds"></figure>
+                <p class="sampling-weight"><strong>25%</strong> of sampled windows</p>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+        <figure id="data-cleaning" class="curation">
+          <figcaption class="curation-copy">
+            <h3>Data cleaning</h3>
+            <p>Before training windows are sampled, 37 filtering rules check trajectory structure, motion, recorded signals, and camera views.</p>
+          </figcaption>
+          <div class="curation-visual">
+            <a href="images/data-cleaning.png" aria-label="Open full-resolution data cleaning diagram">
+              <img src="images/data-cleaning.png" width="2200" height="1318" loading="lazy" alt="Trajectory cleaning from intake and quality checks to splitting at invalid frames and validation for export">
+            </a>
+          </div>
+        </figure>
+      </div>
+    </section>
+    <section id="experiments">
+      <div class="wrap">
+        <p class="eyebrow">Experiments</p>
+        <h2>Contact-rich manipulation on a real robot</h2>
+        <p class="lead">Across six tasks and seven settings, the full policy succeeds in 85.71% of trials on average, compared with 45.71% for System 1 alone. SageVLA-D0 also outperforms π<sub>0.5</sub> (53.33%), InternVLA-A1.5 (40.95%), and the force-conditioned ForceVLA (33.33%).</p>
+        <div class="real-results" id="real-world-results">
+          <h3>Real-world success rates</h3>
+          <div class="result-charts">
+            <figure><figcaption>Mean across seven settings</figcaption>
+              <img src="images/real-world-means.png" width="1555" height="1224" alt="SageVLA-D0 leads the seven methods at 85.71% mean success. The next highest is π₀.₅ at 53.33%.">
+            </figure>
+            <figure><figcaption>Effect of arm refinement by task</figcaption>
+              <img src="images/real-world-tasks.png" width="1555" height="1224" alt="The full system improves on System 1 in every setting. The largest gain is in cross extraction, from 13.33% to 93.33%.">
+            </figure>
+          </div>
+        </div>
+        <h3 class="gallery-heading">Six real-world tasks</h3>
+        <div class="gallery">
+          <div class="task-pair" id="cross-extraction">
+            <h4>Cross extraction</h4>
+            <figure>
+              <figcaption>Success</figcaption>
+              <video aria-label="Cross extraction · Success" controls playsinline preload="none" poster="images/cross-extraction.jpg?v=6d4afe2ddf" src="videos/cross-extraction.mp4?v=cab05ce789"></video>
+            </figure>
+            <figure>
+              <figcaption>Failure · InternVLA-A1.5</figcaption>
+              <video aria-label="Cross extraction · Failure · InternVLA-A1.5" controls playsinline preload="none" poster="images/cross-extraction-fail.jpg?v=0e2a2e8b82" src="videos/cross-extraction-fail.mp4?v=630f604f74"></video>
+            </figure>
+          </div>
+          <div class="task-pair" id="box-flipping">
+            <h4>Box flipping</h4>
+            <figure>
+              <figcaption>Success</figcaption>
+              <video aria-label="Box flipping · Success" controls playsinline preload="none" poster="images/box-flipping.jpg?v=ac8a51d4d8" src="videos/box-flipping.mp4?v=a5a429b090"></video>
+            </figure>
+            <figure>
+              <figcaption>Failure · InternVLA-A1.5</figcaption>
+              <video aria-label="Box flipping · Failure · InternVLA-A1.5" controls playsinline preload="none" poster="images/box-flipping-fail.jpg?v=c6adcd3268" src="videos/box-flipping-fail.mp4?v=fb1cc05197"></video>
+            </figure>
+          </div>
+          <div class="task-pair" id="deep-hole-insertion">
+            <h4>Deep-hole insertion</h4>
+            <figure>
+              <figcaption>Success</figcaption>
+              <video aria-label="Deep-hole insertion · Success" controls playsinline preload="none" poster="images/deep-hole-insertion.jpg?v=3c4eb4ae1e" src="videos/deep-hole-insertion.mp4?v=b021cbc1ce"></video>
+            </figure>
+            <figure>
+              <figcaption>Failure · InternVLA-A1.5</figcaption>
+              <video aria-label="Deep-hole insertion · Failure · InternVLA-A1.5" controls playsinline preload="none" poster="images/deep-hole-insertion-fail.jpg?v=6825c8bac5" src="videos/deep-hole-insertion-fail.mp4?v=84c9078b00"></video>
+            </figure>
+          </div>
+          <div class="task-pair" id="test-tube-insertion">
+            <h4>Test-tube insertion</h4>
+            <figure>
+              <figcaption>Success</figcaption>
+              <video aria-label="Test-tube insertion · Success" controls playsinline preload="none" poster="images/test-tube-insertion.jpg?v=9832aeeaf4" src="videos/test-tube-insertion.mp4?v=84aa984211"></video>
+            </figure>
+            <figure>
+              <figcaption>Failure</figcaption>
+              <video aria-label="Test-tube insertion · Failure" controls playsinline preload="none" poster="images/test-tube-insertion-fail.jpg?v=8fd34988a3" src="videos/test-tube-insertion-fail.mp4?v=b7f39650e0"></video>
+            </figure>
+          </div>
+          <div class="task-pair" id="pipetting">
+            <h4>Pipetting</h4>
+            <figure>
+              <figcaption>Success</figcaption>
+              <video aria-label="Pipetting · Success" controls playsinline preload="none" poster="images/pipetting.jpg?v=693c80a8f1" src="videos/pipetting.mp4?v=e5d69a09cc"></video>
+            </figure>
+            <figure>
+              <figcaption>Failure</figcaption>
+              <video aria-label="Pipetting · Failure" controls playsinline preload="none" poster="images/pipetting-fail.jpg?v=437637bbd2" src="videos/pipetting-fail.mp4?v=61be107326"></video>
+            </figure>
+          </div>
+          <div class="task-pair" id="whiteboard-wiping">
+            <h4>Whiteboard wiping · Familiar heights (ID)</h4>
+            <figure>
+              <figcaption>Success</figcaption>
+              <video aria-label="Whiteboard wiping · Familiar heights (ID) · Success" controls playsinline preload="none" poster="images/whiteboard-wiping.jpg?v=c7a6e9f3db" src="videos/whiteboard-wiping.mp4?v=ffaed62e24"></video>
+            </figure>
+            <figure>
+              <figcaption>Failure</figcaption>
+              <video aria-label="Whiteboard wiping · Familiar heights (ID) · Failure" controls playsinline preload="none" poster="images/whiteboard-wiping-fail.jpg?v=a3d8d08b8b" src="videos/whiteboard-wiping-fail.mp4?v=05690ca52c"></video>
+            </figure>
+          </div>
+          <div class="task-pair" id="whiteboard-wiping-ood">
+            <h4>Whiteboard wiping · Held-out heights (OOD)</h4>
+            <figure>
+              <figcaption>Success</figcaption>
+              <video aria-label="Whiteboard wiping · Held-out heights (OOD) · Success" controls playsinline preload="none" poster="images/whiteboard-wiping-ood.jpg?v=775d337304" src="videos/whiteboard-wiping-ood.mp4?v=d44eeb46bd"></video>
+            </figure>
+            <figure>
+              <figcaption>Failure</figcaption>
+              <video aria-label="Whiteboard wiping · Held-out heights (OOD) · Failure" controls playsinline preload="none" poster="images/whiteboard-wiping-ood-fail.jpg?v=2023531752" src="videos/whiteboard-wiping-ood-fail.mp4?v=b9b042bc8e"></video>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="benchmarks">
+      <div class="wrap">
+        <p class="eyebrow">Benchmarks</p>
+        <h2>System 1 on three simulation benchmarks</h2>
+        <p class="lead">System 1 achieves SOTA in both imitation-learning comparisons, scoring 66.18% on DexJoCo’s 11-task rand-obj split and 53.79% on DexVerse’s 19-task split. Without tactile input, it surpasses tactile-enabled ME-Dex-1.0 on DexJoCo (65.30%) and remains competitive on Bench2Dex.</p>
+        <table class="benchmark-list"><thead><tr><th scope="col">Benchmark</th><th scope="col">Metric</th><th scope="col">D0-S1</th></tr></thead><tbody>
+          <tr><th scope="row"><a href="#table-dexjoco">DexJoCo</a></th><td>Randomized objects · 11 tasks</td><td>66.18%</td></tr>
+          <tr><th scope="row"><a href="#table-dexverse">DexVerse</a></th><td>Success on the 19-task split</td><td>53.79%</td></tr>
+          <tr><th scope="row"><a href="#table-bench2dex">Bench2Dex</a></th><td>Stable success</td><td>33.6%</td></tr>
+        </tbody></table>
+        <details class="benchmark-detail" id="table-dexjoco">
+          <summary>DexJoCo comparison table</summary>
+          <p>Each task has 50 evaluation episodes. A dagger (†) marks methods with tactile input. The other methods use no tactile input.</p>
+          <div class="table-pan" role="region" tabindex="0" aria-label="DexJoCo comparison">
+            <table><caption>DexJoCo results (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Pinch tongs</th><th scope="col">Click mouse</th><th scope="col">Fold glasses</th><th scope="col">Hammer nail</th><th scope="col">Pick bucket</th><th scope="col">Water plant</th><th scope="col">Unlock iPad</th><th scope="col">Hanoi</th><th scope="col">Assembly</th><th scope="col">Microwave</th><th scope="col">Photograph</th><th scope="col">Single-arm</th><th scope="col">Bimanual</th><th scope="col">All</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">DP-T</th><td>6.00</td><td>38.70</td><td>11.30</td><td>58.70</td><td>55.30</td><td>60.00</td><td>0.00</td><td>8.00</td><td>1.30</td><td>42.70</td><td>28.00</td><td>38.33</td><td>16.00</td><td>28.20</td></tr>
+                <tr><th scope="row">π₀.₅</th><td>16.00</td><td>76.00</td><td>24.00</td><td>40.00</td><td>82.00</td><td>66.00</td><td>8.00</td><td>14.00</td><td>4.00</td><td>70.00</td><td>4.00</td><td>50.67</td><td>20.00</td><td>36.70</td></tr>
+                <tr><th scope="row">DECO</th><td>46.00</td><td>90.00</td><td>50.00</td><td>68.00</td><td>80.00</td><td>88.00</td><td>40.00</td><td>18.00</td><td>0.00</td><td>64.00</td><td>76.00</td><td>70.33</td><td>39.60</td><td>56.40</td></tr>
+                <tr><th scope="row">π₀.₅ + tactile †</th><td>0.00</td><td>80.00</td><td>40.00</td><td>10.00</td><td>46.00</td><td>82.00</td><td>0.00</td><td>2.00</td><td>6.00</td><td>44.00</td><td>22.00</td><td>43.00</td><td>14.80</td><td>30.20</td></tr>
+                <tr><th scope="row">ME-Dex-1.0 †</th><td>92.00</td><td>76.00</td><td>56.00</td><td>86.00</td><td>92.00</td><td>72.00</td><td>48.00</td><td>32.00</td><td>28.00</td><td>88.00</td><td>48.00</td><td>79.00</td><td>48.80</td><td>65.30</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td>56.00</td><td>62.00</td><td>46.00</td><td>60.00</td><td>78.00</td><td>70.00</td><td>20.00</td><td>20.00</td><td>4.00</td><td>86.00</td><td>52.00</td><td>62.00</td><td>36.40</td><td>50.36</td></tr>
+                <tr><th scope="row">System 1</th><td>70.00</td><td>92.00</td><td>80.00</td><td>56.00</td><td>86.00</td><td>88.00</td><td>56.00</td><td>46.00</td><td>6.00</td><td>70.00</td><td>78.00</td><td>78.67</td><td>51.20</td><td>66.18</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details class="benchmark-detail" id="table-dexverse">
+          <summary>DexVerse comparison table</summary>
+          <p>A1.5 and D0-S1 each trained for 60K steps on the same 950 demonstrations. Evaluation covered 50 episodes per task for each policy. Category means weight tasks equally.</p>
+          <div class="table-pan" role="region" tabindex="0" aria-label="DexVerse comparison">
+            <table><caption>DexVerse results (%)</caption><thead><tr><th scope="col">Task</th><th scope="col">π₀.₅</th><th scope="col">OpenVLA</th><th scope="col">DP3</th><th scope="col">DP</th><th scope="col">A1.5</th><th scope="col">D0-S1</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Pick-and-Lift mean (7)</th><td>39.4</td><td>23.7</td><td>43.1</td><td>51.4</td><td>54.29</td><td>47.43</td></tr>
+                <tr><th scope="row">BimanualLiftCarton</th><td>100.0</td><td>60.0</td><td>90.0</td><td>94.0</td><td>100.0</td><td>100.0</td></tr>
+                <tr><th scope="row">BimanualLiftTray</th><td>84.0</td><td>72.0</td><td>56.0</td><td>60.0</td><td>88.0</td><td>76.0</td></tr>
+                <tr><th scope="row">GraspBleach</th><td>10.0</td><td>6.0</td><td>32.0</td><td>10.0</td><td>2.0</td><td>10.0</td></tr>
+                <tr><th scope="row">GraspCup</th><td>16.0</td><td>8.0</td><td>22.0</td><td>50.0</td><td>28.0</td><td>34.0</td></tr>
+                <tr><th scope="row">GraspKettle</th><td>58.0</td><td>16.0</td><td>80.0</td><td>90.0</td><td>86.0</td><td>86.0</td></tr>
+                <tr><th scope="row">GraspPan</th><td>6.0</td><td>2.0</td><td>16.0</td><td>52.0</td><td>50.0</td><td>16.0</td></tr>
+                <tr><th scope="row">RetrieveCup</th><td>2.0</td><td>2.0</td><td>6.0</td><td>4.0</td><td>26.0</td><td>10.0</td></tr>
+                <tr><th scope="row">Articulated mean (6)</th><td>35.0</td><td>25.3</td><td>33.3</td><td>23.3</td><td>50.67</td><td>65.33</td></tr>
+                <tr><th scope="row">OpenFaucet</th><td>84.0</td><td>36.0</td><td>76.0</td><td>28.0</td><td>84.0</td><td>94.0</td></tr>
+                <tr><th scope="row">OpenFlatFolder</th><td>0.0</td><td>0.0</td><td>18.0</td><td>16.0</td><td>48.0</td><td>86.0</td></tr>
+                <tr><th scope="row">OpenLaptop</th><td>4.0</td><td>2.0</td><td>2.0</td><td>10.0</td><td>44.0</td><td>60.0</td></tr>
+                <tr><th scope="row">OpenStapler</th><td>86.0</td><td>92.0</td><td>84.0</td><td>86.0</td><td>84.0</td><td>90.0</td></tr>
+                <tr><th scope="row">SlideUtilityKnife</th><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>8.0</td><td>4.0</td></tr>
+                <tr><th scope="row">SqueezeScissors</th><td>36.0</td><td>22.0</td><td>20.0</td><td>0.0</td><td>36.0</td><td>58.0</td></tr>
+                <tr><th scope="row">Tool Use mean (3)</th><td>26.0</td><td>14.7</td><td>34.7</td><td>21.3</td><td>58.00</td><td>63.33</td></tr>
+                <tr><th scope="row">FunctionalHammerStrike</th><td>22.0</td><td>18.0</td><td>26.0</td><td>0.0</td><td>68.0</td><td>80.0</td></tr>
+                <tr><th scope="row">FunctionalPourCan</th><td>4.0</td><td>10.0</td><td>14.0</td><td>38.0</td><td>72.0</td><td>82.0</td></tr>
+                <tr><th scope="row">FunctionalPourMug</th><td>52.0</td><td>16.0</td><td>64.0</td><td>26.0</td><td>34.0</td><td>28.0</td></tr>
+                <tr><th scope="row">Precision mean (3)</th><td>29.3</td><td>2.7</td><td>12.0</td><td>12.0</td><td>30.00</td><td>36.00</td></tr>
+                <tr><th scope="row">InsertPen</th><td>6.0</td><td>0.0</td><td>8.0</td><td>0.0</td><td>16.0</td><td>36.0</td></tr>
+                <tr><th scope="row">PushSmallSphereObstacleSlope</th><td>82.0</td><td>8.0</td><td>28.0</td><td>36.0</td><td>74.0</td><td>72.0</td></tr>
+                <tr><th scope="row">PushT</th><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+                <tr><th scope="row">Overall (19 tasks)</th><td>34.0</td><td>19.0</td><td>34.0</td><td>32.0</td><td>49.89</td><td>53.79</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details class="benchmark-detail" id="table-bench2dex">
+          <summary>Bench2Dex comparison table</summary>
+          <p>Stable success and latched stage completion rate (LSCR) are averaged across tasks and four perturbation channels. The in-house A1.5 and D0-S1 runs use 10K adaptation steps.</p>
+          <div class="table-pan" role="region" tabindex="0" aria-label="Bench2Dex comparison">
+            <table><caption>Bench2Dex results (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Tactile</th><th scope="col">None</th><th scope="col">Equivariant</th><th scope="col">Invariant</th><th scope="col">Full</th><th scope="col">Stable SR</th><th scope="col">LSCR</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">ACT</th><td>No</td><td>29.3</td><td>15.5</td><td>14.8</td><td>12.8</td><td>18.1</td><td>34.9</td></tr>
+                <tr><th scope="row">DP</th><td>No</td><td>8.9</td><td>3.0</td><td>3.2</td><td>3.4</td><td>4.6</td><td>18.3</td></tr>
+                <tr><th scope="row">π₀.₅</th><td>No</td><td>35.2</td><td>21.2</td><td>26.8</td><td>26.2</td><td>27.4</td><td>44.7</td></tr>
+                <tr><th scope="row">GR00T N1.5</th><td>No</td><td>38.0</td><td>16.3</td><td>24.3</td><td>20.8</td><td>24.9</td><td>45.2</td></tr>
+                <tr><th scope="row">GR00T N1.5</th><td>Yes</td><td>38.5</td><td>17.2</td><td>23.3</td><td>22.8</td><td>25.5</td><td>46.5</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td>No</td><td>39.4</td><td>13.2</td><td>28.5</td><td>27.9</td><td>27.2</td><td>45.5</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td>Yes</td><td>44.2</td><td>14.5</td><td>30.7</td><td>29.2</td><td>29.7</td><td>48.4</td></tr>
+                <tr><th scope="row">InternVLA-A1.5 (in-house)</th><td>No</td><td>8.8</td><td>7.0</td><td>7.2</td><td>7.8</td><td>7.7</td><td>27.8</td></tr>
+                <tr><th scope="row">System 1</th><td>No</td><td>36.9</td><td>30.2</td><td>35.1</td><td>32.3</td><td>33.6</td><td>53.8</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section id="contributors" aria-labelledby="contributors-title">
+      <div class="wrap">
+        <h2 id="contributors-title">Contributors</h2>
+        <dl class="contributor-list">
+            <dt>Project Lead</dt>
+            <dd>Weinan&nbsp;Zhang</dd>
+            <dt>Research Area Leads</dt>
+            <dd>Shiquan&nbsp;Wang, Cewu&nbsp;Lu</dd>
+            <dt>Technical Leads</dt>
+            <dd>Yangkun&nbsp;Zhu, Qiaojun&nbsp;Yu</dd>
+            <dt>Core Contributors</dt>
+            <dd>Yifan&nbsp;Zhu, Chengyu&nbsp;Lin, Jiaqi&nbsp;Quan, Zilong&nbsp;Xie, Wensi&nbsp;Huang, Yang&nbsp;Li, Minghao&nbsp;Liu, Jinda&nbsp;Du, Xingyu&nbsp;Ji, Yao&nbsp;Mu, Tutian&nbsp;Tang</dd>
+            <dt>Other Contributors</dt>
+            <dd>Haoxiang&nbsp;Ma, Junhao&nbsp;Cai, Dong&nbsp;Wei, Jianwei&nbsp;Niu, Xiaoxu&nbsp;Xu, Yuan&nbsp;Xie, Fengming&nbsp;Shi, Wenqiang&nbsp;Xu, Xueyue&nbsp;Zhu, Yifu&nbsp;Yuan, Ce&nbsp;Hao, Jinhui&nbsp;Ye</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="bibtex">
+      <div class="wrap">
+        <p class="eyebrow">Citation</p>
+        <h2>BibTeX</h2>
+        <div class="citation-card">
+          <pre><code id="citation-entry">@techreport{sagevla_d0_2026,
+  title       = {{SageVLA-D0}: A Dual-System Framework for High-Frequency Interaction-Aware Dexterous Manipulation},
+  author      = {{Physical Intelligence Team, Shanghai AI Laboratory}},
+  institution = {Shanghai AI Laboratory},
+  year        = {2026}
+}</code></pre>
+          <button type="button" class="button" id="copy-citation" hidden>Copy BibTeX</button>
+          <span role="status" id="citation-status"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><strong>SageVLA-D0</strong><a href="#top">Back to top</a></div></footer>
+</body>
+</html>

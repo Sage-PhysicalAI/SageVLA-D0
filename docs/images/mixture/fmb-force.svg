@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="866 277.29 164 70" role="img">
+  <title>FMB recorded force magnitude in newtons over three seconds</title>
+  <g stroke="#cbd5df" stroke-width=".6">
+    <path d="M892.58 286.29h128.27 M892.58 330.54h128.27"/>
+    <path stroke-dasharray="2 2" d="M956.72 286.29v44.25"/>
+  </g>
+  <g fill="none" stroke="#407e70" stroke-width=".85" stroke-linejoin="round">
+    <polyline points="892.58,302.62 896.86,289.21 901.15,286.91 905.42,301.28 909.71,316.14 913.96,330.20 918.24,323.17 922.52,319.99 926.80,322.46 931.08,320.82 935.33,327.39 939.61,327.11 943.89,326.17 948.17,328.61 952.45,329.29 956.70,328.70 960.98,322.18 965.27,322.83 969.54,318.38 973.83,314.44 978.08,313.16 982.36,300.01 986.64,301.88 990.92,309.19 995.20,318.46 999.48,326.17 1003.73,322.06 1008.01,318.49 1012.29,315.23 1016.57,319.99 1020.85,313.76"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="7.4" fill="#31475c">
+    <text x="887" y="288.59" text-anchor="end">7</text>
+    <text x="887" y="332.84" text-anchor="end">5</text>
+    <text x="892.58" y="341.69">−1.5</text><text x="956.72" y="341.69" text-anchor="middle">0</text>
+    <text x="1020.85" y="341.69" text-anchor="end">+1.5 s</text>
+  </g>
+</svg>
