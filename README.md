@@ -184,7 +184,7 @@ On success the final JSON line includes `"passed": true`, `"step": 350000` and `
 
 ## 🧩 Pretraining
 
-The original System 1 recipe mixes manipulation trajectories (85%) with vision–language examples (15%). Reproducing it requires the prepared data, dataset adapters, source manifests and distributed runtime.
+We pretrain SageVLA-D0's System 1 on manipulation trajectories (85%) and vision–language examples (15%). Reproducing this recipe requires the prepared data, dataset adapters, source manifests and distributed runtime. The System 1 architecture is based on [InternVLA-A1.5](https://github.com/Sage-PhysicalAI/SageVLA-A-series/tree/internvla-a15).
 
 System 0 is pretrained on paired end-effector poses and wrist wrenches under guidance from the frozen System 1.
 
@@ -293,6 +293,8 @@ Read and follow skills/vla-inference-optimizer/SKILL.md to optimize SageVLA-D0 i
 ```
 
 If the skill is registered, invoke it as `$vla-inference-optimizer`.
+
+Parts of the inference acceleration implementation draw on [RealtimeVLA](https://github.com/dexmal/realtime-vla) and [FluxVLA](https://github.com/FluxVLA/FluxVLA).
 
 See the [inference acceleration guide](skills/vla-inference-optimizer/README.md) for setup and examples.
 
